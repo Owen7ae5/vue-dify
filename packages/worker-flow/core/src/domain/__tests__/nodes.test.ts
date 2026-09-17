@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { addNodeBefore, canAddPrevTo, createStartGraph, addNodeAfter } from '@mg/worker-flow-core/domain/graph'
+import {
+  addNodeBefore,
+  canAddPrevTo,
+  createStartGraph,
+  addNodeAfter,
+} from '@mg/worker-flow-core/domain/graph'
 import {
   getAvailableNextBlocks,
   getAvailablePrevBlocks,

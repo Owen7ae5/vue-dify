@@ -372,10 +372,10 @@ export type NodeDataPatch<K extends BlockEnum> = Partial<Omit<NodeByType[K], 'ty
  */
 export type ListFieldKey<K extends BlockEnum> = {
   [F in keyof NodeByType[K]]-?: F extends 'default_value'
-  ? never
-  : NonNullable<NodeByType[K][F]> extends readonly unknown[]
-  ? F
-  : never
+    ? never
+    : NonNullable<NodeByType[K][F]> extends readonly unknown[]
+      ? F
+      : never
 }[keyof NodeByType[K]]
 
 export type ListItemOf<K extends BlockEnum, F extends ListFieldKey<K>> =

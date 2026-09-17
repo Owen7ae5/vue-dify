@@ -8,9 +8,7 @@ const props = defineProps<{
 }>()
 
 const host = tryUsePanelHost()
-const issues = computed(
-  () => props.issues ?? host?.issuesOfField(props.field) ?? [],
-)
+const issues = computed(() => props.issues ?? host?.issuesOfField(props.field) ?? [])
 </script>
 
 <template>

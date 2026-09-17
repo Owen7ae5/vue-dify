@@ -1,11 +1,14 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
-import { RESERVED_CANVAS_WIDTH, panePx, NODE_PANEL_MIN_WIDTH } from '@mg/worker-flow-core/domain/chrome'
+import {
+  RESERVED_CANVAS_WIDTH,
+  panePx,
+  NODE_PANEL_MIN_WIDTH,
+} from '@mg/worker-flow-core/domain/chrome'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import EditorDock from '../EditorDock.vue'
 import { EXAMPLE_DSL } from '@mg/worker-flow-dsl'
 import { withEditorStores } from '@mg/worker-flow-editor/stores/__tests__/with-editor-stores'
-
 
 let useWorkflowStore: ReturnType<typeof withEditorStores>['use']['useWorkflowStore']
 let useUiStore: ReturnType<typeof withEditorStores>['use']['useUiStore']

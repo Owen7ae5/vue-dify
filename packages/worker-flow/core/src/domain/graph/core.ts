@@ -2,11 +2,20 @@
  * 图的浅/深拷贝与选中投影。`snapshotGraph` 只换壳不拷节点，给不可变更新复用身份；
  * `cloneGraph` 才是历史 / 剪贴板要的深拷贝。不要混用。
  */
-import { CUSTOM_EDGE, CUSTOM_NODE, START_INITIAL_POSITION } from '@mg/worker-flow-core/constants/workflow'
+import {
+  CUSTOM_EDGE,
+  CUSTOM_NODE,
+  START_INITIAL_POSITION,
+} from '@mg/worker-flow-core/constants/workflow'
 import { persistLayers } from '@mg/worker-flow-core/domain/canvas/layers'
 import { getDefaultNodeData } from '@mg/worker-flow-core/domain/node-rules'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
-import type { AnyNodePatch, PersistentGraph, WorkflowGraph, WorkflowNode } from '@mg/worker-flow-core/types/workflow'
+import type {
+  AnyNodePatch,
+  PersistentGraph,
+  WorkflowGraph,
+  WorkflowNode,
+} from '@mg/worker-flow-core/types/workflow'
 import { anyReplaced } from '@mg/worker-flow-core/utils/array'
 
 function clonePlain<T>(value: T): T {

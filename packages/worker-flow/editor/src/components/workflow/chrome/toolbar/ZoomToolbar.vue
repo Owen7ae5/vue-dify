@@ -21,7 +21,7 @@ const PRESETS: ReadonlyArray<{ label: string; value: number; chord?: ChordId }> 
 ]
 
 const canvas = useCanvasStore()
-  const { zoomIn, zoomOut, zoomTo, fitView, viewport } = useVueFlow()
+const { zoomIn, zoomOut, zoomTo, fitView, viewport } = useVueFlow()
 const menuOpen = ref(false)
 const menuAnchor = shallowRef<PopoverBox | null>(null)
 const percent = computed(() => Math.round((viewport.value.zoom || 1) * 100))

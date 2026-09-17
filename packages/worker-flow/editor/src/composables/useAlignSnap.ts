@@ -3,7 +3,12 @@ import { tryOnScopeDispose } from '@vueuse/core'
 import { useVueFlow } from '@vue-flow/core'
 import { SNAP_THRESHOLD } from '@mg/worker-flow-core/constants/workflow'
 import { otherBoxes, snapDrag } from '@mg/worker-flow-core/domain/canvas/snap'
-import type { HelperLine, SnapBox, SnapResult, SnapSourceNode } from '@mg/worker-flow-core/domain/canvas/snap'
+import type {
+  HelperLine,
+  SnapBox,
+  SnapResult,
+  SnapSourceNode,
+} from '@mg/worker-flow-core/domain/canvas/snap'
 import type { NodeChange, NodePositionChange, XYPosition } from '@vue-flow/core'
 
 /**

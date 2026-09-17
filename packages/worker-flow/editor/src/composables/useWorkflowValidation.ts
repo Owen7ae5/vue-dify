@@ -15,10 +15,7 @@ import {
   useValidationStore,
   type ValidationStore,
 } from '@mg/worker-flow-editor/stores/validation/index'
-import {
-  useWorkflowStore,
-  type WorkflowStore,
-} from '@mg/worker-flow-editor/stores/workflow/index'
+import { useWorkflowStore, type WorkflowStore } from '@mg/worker-flow-editor/stores/workflow/index'
 
 /** 校验 / 检查清单数据 + 定位节点。浮层开合由宿主自管。 */
 export function useWorkflowValidation(

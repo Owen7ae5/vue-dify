@@ -178,12 +178,15 @@ export const triggerWebhookFormSchema: FormSchema = {
   fields: [
     { name: 'webhook_url', label: 'Webhook URL', type: 'text', placeholder: '由运行时生成' },
     {
-      name: 'method', label: '方法', type: 'select', options: [
+      name: 'method',
+      label: '方法',
+      type: 'select',
+      options: [
         { label: 'POST', value: 'POST' },
         { label: 'GET', value: 'GET' },
         { label: 'PUT', value: 'PUT' },
         { label: 'DELETE', value: 'DELETE' },
-      ]
+      ],
     },
     { name: 'content_type', label: 'Content-Type', type: 'text' },
     { name: 'response_body', label: '响应体', type: 'textarea', rows: 3 },

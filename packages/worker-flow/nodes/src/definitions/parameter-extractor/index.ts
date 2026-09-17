@@ -1,4 +1,9 @@
-import { mapSchemaType, chatModel, requireText, requireSelector } from '@mg/worker-flow-nodes/core/shared'
+import {
+  mapSchemaType,
+  chatModel,
+  requireText,
+  requireSelector,
+} from '@mg/worker-flow-nodes/core/shared'
 import { defineNode } from '@mg/worker-flow-nodes/core/registry/define'
 import { BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
 

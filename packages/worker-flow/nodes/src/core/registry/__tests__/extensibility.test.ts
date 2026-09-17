@@ -8,11 +8,7 @@ import {
   validateNodeData,
 } from '@mg/worker-flow-core/domain/node-rules'
 import { createNodeRulesAdapter } from '@mg/worker-flow-nodes/core/registry/index'
-import {
-  fixtureAlpha,
-  fixtureOmega,
-  fixturePanel,
-} from '@mg/worker-flow-core/test/fixtures/nodes'
+import { fixtureAlpha, fixtureOmega, fixturePanel } from '@mg/worker-flow-core/test/fixtures/nodes'
 import { fixtureRegistry } from './fixtures'
 import { AppMode, BlockEnum } from '@mg/worker-flow-core/types/workflow'
 

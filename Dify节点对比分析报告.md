@@ -17,40 +17,40 @@
 
 以下节点在文档和实现中完全对应：
 
-| 序号 | 文档节点名称 | 实现节点类型 | 实现文件路径 | 状态 |
-|------|------------|------------|------------|------|
-| 1 | Start | `start` | `nodes/src/start/index.ts` | ✅ 完全匹配 |
-| 2 | StartPlaceholder | `start-placeholder` | `nodes/src/start-placeholder/index.ts` | ✅ 完全匹配 |
-| 3 | End | `end` | `nodes/src/end/index.ts` | ✅ 完全匹配 |
-| 4 | Answer | `answer` | `nodes/src/answer/index.ts` | ✅ 完全匹配 |
-| 5 | LLM | `llm` | `nodes/src/llm/index.ts` | ✅ 完全匹配 |
-| 6 | Agent | `agent` | `nodes/src/agent/index.ts` | ✅ 完全匹配 |
-| 7 | AgentV2 | `agent-v2` | `nodes/src/agent-v2/index.ts` | ✅ 完全匹配 |
-| 8 | KnowledgeRetrieval | `knowledge-retrieval` | `nodes/src/knowledge-retrieval/index.ts` | ✅ 完全匹配 |
-| 9 | KnowledgeBase/KnowledgeIndex | `knowledge-index` | `nodes/src/knowledge-index/index.ts` | ✅ 完全匹配 |
-| 10 | DataSource | `datasource` | `nodes/src/datasource/index.ts` | ✅ 完全匹配 |
-| 11 | DataSourceEmpty | `datasource-empty` | `nodes/src/datasource-empty/index.ts` | ✅ 完全匹配 |
-| 12 | IfElse | `if-else` | `nodes/src/if-else/index.ts` | ✅ 完全匹配 |
-| 13 | QuestionClassifier | `question-classifier` | `nodes/src/question-classifier/index.ts` | ✅ 完全匹配 |
-| 14 | Iteration | `iteration` | `nodes/src/iteration/index.ts` | ✅ 完全匹配 |
-| 15 | IterationStart | `iteration-start` | `nodes/src/iteration-start/index.ts` | ✅ 完全匹配 |
-| 16 | Loop | `loop` | `nodes/src/loop/index.ts` | ✅ 完全匹配 |
-| 17 | LoopStart | `loop-start` | `nodes/src/loop-start/index.ts` | ✅ 完全匹配 |
-| 18 | LoopEnd | `loop-end` | `nodes/src/loop-end/index.ts` | ✅ 完全匹配 |
-| 19 | Code | `code` | `nodes/src/code/index.ts` | ✅ 完全匹配 |
-| 20 | TemplateTransform | `template-transform` | `nodes/src/template-transform/index.ts` | ✅ 完全匹配 |
-| 21 | VariableAggregator | `variable-aggregator` | `nodes/src/variable-aggregator/index.ts` | ✅ 完全匹配 |
-| 22 | Assigner | `assigner` | `nodes/src/assigner/index.ts` | ✅ 完全匹配 |
-| 23 | ParameterExtractor | `parameter-extractor` | `nodes/src/parameter-extractor/index.ts` | ✅ 完全匹配 |
-| 24 | DocExtractor | `document-extractor` | `nodes/src/document-extractor/index.ts` | ✅ 完全匹配 |
-| 25 | ListFilter | `list-operator` | `nodes/src/list-operator/index.ts` | ✅ 完全匹配 |
-| 26 | HttpRequest | `http-request` | `nodes/src/http-request/index.ts` | ✅ 完全匹配 |
-| 27 | Tool | `tool` | `nodes/src/tool/index.ts` | ✅ 完全匹配 |
-| 28 | HumanInput | `human-input` | `nodes/src/human-input/index.ts` | ✅ 完全匹配 |
-| 29 | TriggerSchedule | `trigger-schedule` | `nodes/src/trigger-schedule/index.ts` | ✅ 完全匹配 |
-| 30 | TriggerWebhook | `trigger-webhook` | `nodes/src/trigger-webhook/index.ts` | ✅ 完全匹配 |
-| 31 | TriggerPlugin | `trigger-plugin` | `nodes/src/trigger-plugin/index.ts` | ✅ 完全匹配 |
-| 32 | Note/CustomNote | `note` | `nodes/src/note/index.ts` | ✅ 完全匹配 |
+| 序号 | 文档节点名称                 | 实现节点类型          | 实现文件路径                             | 状态        |
+| ---- | ---------------------------- | --------------------- | ---------------------------------------- | ----------- |
+| 1    | Start                        | `start`               | `nodes/src/start/index.ts`               | ✅ 完全匹配 |
+| 2    | StartPlaceholder             | `start-placeholder`   | `nodes/src/start-placeholder/index.ts`   | ✅ 完全匹配 |
+| 3    | End                          | `end`                 | `nodes/src/end/index.ts`                 | ✅ 完全匹配 |
+| 4    | Answer                       | `answer`              | `nodes/src/answer/index.ts`              | ✅ 完全匹配 |
+| 5    | LLM                          | `llm`                 | `nodes/src/llm/index.ts`                 | ✅ 完全匹配 |
+| 6    | Agent                        | `agent`               | `nodes/src/agent/index.ts`               | ✅ 完全匹配 |
+| 7    | AgentV2                      | `agent-v2`            | `nodes/src/agent-v2/index.ts`            | ✅ 完全匹配 |
+| 8    | KnowledgeRetrieval           | `knowledge-retrieval` | `nodes/src/knowledge-retrieval/index.ts` | ✅ 完全匹配 |
+| 9    | KnowledgeBase/KnowledgeIndex | `knowledge-index`     | `nodes/src/knowledge-index/index.ts`     | ✅ 完全匹配 |
+| 10   | DataSource                   | `datasource`          | `nodes/src/datasource/index.ts`          | ✅ 完全匹配 |
+| 11   | DataSourceEmpty              | `datasource-empty`    | `nodes/src/datasource-empty/index.ts`    | ✅ 完全匹配 |
+| 12   | IfElse                       | `if-else`             | `nodes/src/if-else/index.ts`             | ✅ 完全匹配 |
+| 13   | QuestionClassifier           | `question-classifier` | `nodes/src/question-classifier/index.ts` | ✅ 完全匹配 |
+| 14   | Iteration                    | `iteration`           | `nodes/src/iteration/index.ts`           | ✅ 完全匹配 |
+| 15   | IterationStart               | `iteration-start`     | `nodes/src/iteration-start/index.ts`     | ✅ 完全匹配 |
+| 16   | Loop                         | `loop`                | `nodes/src/loop/index.ts`                | ✅ 完全匹配 |
+| 17   | LoopStart                    | `loop-start`          | `nodes/src/loop-start/index.ts`          | ✅ 完全匹配 |
+| 18   | LoopEnd                      | `loop-end`            | `nodes/src/loop-end/index.ts`            | ✅ 完全匹配 |
+| 19   | Code                         | `code`                | `nodes/src/code/index.ts`                | ✅ 完全匹配 |
+| 20   | TemplateTransform            | `template-transform`  | `nodes/src/template-transform/index.ts`  | ✅ 完全匹配 |
+| 21   | VariableAggregator           | `variable-aggregator` | `nodes/src/variable-aggregator/index.ts` | ✅ 完全匹配 |
+| 22   | Assigner                     | `assigner`            | `nodes/src/assigner/index.ts`            | ✅ 完全匹配 |
+| 23   | ParameterExtractor           | `parameter-extractor` | `nodes/src/parameter-extractor/index.ts` | ✅ 完全匹配 |
+| 24   | DocExtractor                 | `document-extractor`  | `nodes/src/document-extractor/index.ts`  | ✅ 完全匹配 |
+| 25   | ListFilter                   | `list-operator`       | `nodes/src/list-operator/index.ts`       | ✅ 完全匹配 |
+| 26   | HttpRequest                  | `http-request`        | `nodes/src/http-request/index.ts`        | ✅ 完全匹配 |
+| 27   | Tool                         | `tool`                | `nodes/src/tool/index.ts`                | ✅ 完全匹配 |
+| 28   | HumanInput                   | `human-input`         | `nodes/src/human-input/index.ts`         | ✅ 完全匹配 |
+| 29   | TriggerSchedule              | `trigger-schedule`    | `nodes/src/trigger-schedule/index.ts`    | ✅ 完全匹配 |
+| 30   | TriggerWebhook               | `trigger-webhook`     | `nodes/src/trigger-webhook/index.ts`     | ✅ 完全匹配 |
+| 31   | TriggerPlugin                | `trigger-plugin`      | `nodes/src/trigger-plugin/index.ts`      | ✅ 完全匹配 |
+| 32   | Note/CustomNote              | `note`                | `nodes/src/note/index.ts`                | ✅ 完全匹配 |
 
 ### 1.2 节点数量统计
 
@@ -65,9 +65,10 @@
 ### 2.1 BlockEnum (节点类型枚举)
 
 **文档中的节点类型**:
+
 ```typescript
 // 文档描述的32种节点类型
-start, start-placeholder, end, answer, llm, agent, agent-v2, 
+start, start-placeholder, end, answer, llm, agent, agent-v2,
 knowledge-retrieval, knowledge-index, datasource, datasource-empty,
 if-else, question-classifier, iteration, iteration-start, loop, loop-start, loop-end,
 code, template-transform, variable-aggregator, assigner, parameter-extractor,
@@ -76,6 +77,7 @@ trigger-schedule, trigger-webhook, trigger-plugin, note
 ```
 
 **实际实现中的 BlockEnum**:
+
 ```typescript
 // packages/worker-flow/core/src/types/workflow.ts
 const BlockEnum = {
@@ -90,7 +92,7 @@ const BlockEnum = {
   Code: 'code',
   TemplateTransform: 'template-transform',
   HttpRequest: 'http-request',
-  VariableAssigner: 'variable-assigner',  // 历史别名
+  VariableAssigner: 'variable-assigner', // 历史别名
   VariableAggregator: 'variable-aggregator',
   Tool: 'tool',
   ParameterExtractor: 'parameter-extractor',
@@ -112,26 +114,41 @@ const BlockEnum = {
   TriggerSchedule: 'trigger-schedule',
   TriggerWebhook: 'trigger-webhook',
   TriggerPlugin: 'trigger-plugin',
-  Unknown: 'unknown',  // 本地扩展，用于处理未知类型
+  Unknown: 'unknown', // 本地扩展，用于处理未知类型
 }
 ```
 
 **差异分析**:
+
 1. **额外字段**: 实现中多了 `Unknown: 'unknown'` 字段，用于处理未注册的节点类型
 2. **历史别名**: 实现中保留了 `VariableAssigner: 'variable-assigner'` 作为历史别名，文档中提到的 VariableAssigner/VariableAggregator 在实现中统一映射为 `variable-aggregator`
-3. **命名差异**: 
+3. **命名差异**:
    - 文档: `KnowledgeBase / KnowledgeIndex`
    - 实现: `KnowledgeBase: 'knowledge-index'`
 
 ### 2.2 InputVarType (输入变量类型)
 
 **文档描述** (14种):
+
 ```typescript
-textInput, paragraph, select, number, url, files, singleFile, multiFiles, 
-json, jsonObject, contexts, iterator, loop, checkbox
+;(textInput,
+  paragraph,
+  select,
+  number,
+  url,
+  files,
+  singleFile,
+  multiFiles,
+  json,
+  jsonObject,
+  contexts,
+  iterator,
+  loop,
+  checkbox)
 ```
 
 **实际实现**:
+
 ```typescript
 const InputVarType = {
   textInput: 'text-input',
@@ -156,12 +173,27 @@ const InputVarType = {
 ### 2.3 VarType (数据流变量类型)
 
 **文档描述** (16种):
+
 ```typescript
-string, number, integer, secret, boolean, object, file, array,
-arrayString, arrayNumber, arrayObject, arrayBoolean, arrayFile, arrayAny, any
+;(string,
+  number,
+  integer,
+  secret,
+  boolean,
+  object,
+  file,
+  array,
+  arrayString,
+  arrayNumber,
+  arrayObject,
+  arrayBoolean,
+  arrayFile,
+  arrayAny,
+  any)
 ```
 
 **实际实现**:
+
 ```typescript
 const VarType = {
   string: 'string',
@@ -187,6 +219,7 @@ const VarType = {
 ### 2.4 ComparisonOperator (比较运算符)
 
 **文档描述** (22种):
+
 ```typescript
 contains, notContains, startWith, endWith, is, isNot, empty, notEmpty,
 equal, notEqual, largerThan, lessThan, largerThanOrEqual, lessThanOrEqual,
@@ -194,6 +227,7 @@ isNull, isNotNull, in, notIn, allOf, exists, notExists, before, after
 ```
 
 **实际实现**:
+
 ```typescript
 const ComparisonOperator = {
   contains: 'contains',
@@ -227,12 +261,13 @@ const ComparisonOperator = {
 ### 2.5 WriteMode (变量写入模式)
 
 **文档描述** (11种):
+
 ```typescript
-overwrite, clear, append, extend, set, increment, decrement, 
-multiply, divide, removeFirst, removeLast
+;(overwrite, clear, append, extend, set, increment, decrement, multiply, divide, removeFirst, removeLast)
 ```
 
 **实际实现**:
+
 ```typescript
 const WriteMode = {
   overwrite: 'over-write',
@@ -254,12 +289,13 @@ const WriteMode = {
 ### 2.6 NodeRunningStatus (运行状态)
 
 **文档描述** (10种):
+
 ```typescript
-not-start, waiting, listening, running, succeeded, failed, 
-exception, retry, stopped, paused
+;(not - start, waiting, listening, running, succeeded, failed, exception, retry, stopped, paused)
 ```
 
 **实际实现**:
+
 ```typescript
 const NodeRunningStatus = {
   NotStart: 'not-start',
@@ -284,6 +320,7 @@ const NodeRunningStatus = {
 ### 3.1 CommonNodeType (通用节点类型)
 
 **文档描述**:
+
 ```typescript
 export type CommonNodeType = {
   title: string
@@ -310,10 +347,11 @@ export type CommonNodeType = {
 }
 ```
 
-**实际实现**: 
+**实际实现**:
 实际实现中节点数据结构通过 `defineNode` 函数定义，每个节点都有各自的数据结构。基础节点类型在 `@mg/worker-flow-core/types/node-data.ts` 中定义。
 
 **关键差异**:
+
 1. 实现使用更模块化的方式，通过 `defineNode` 统一接口定义节点
 2. 实现中节点的数据结构通过 `defaults()` 函数提供默认值
 3. 实现中增加了 `order` 字段用于节点排序
@@ -322,15 +360,17 @@ export type CommonNodeType = {
 ### 3.2 LLM 节点对比
 
 **文档描述的输出变量**:
+
 ```typescript
 输出变量：text: string, usage: object (prompt_tokens, completion_tokens, total_tokens)
 ```
 
 **实际实现的输出变量**:
+
 ```typescript
 const LLM_OUTPUT: Var[] = [
   { variable: 'text', type: VarType.string },
-  { variable: 'reasoning_content', type: VarType.string },  // 额外字段
+  { variable: 'reasoning_content', type: VarType.string }, // 额外字段
   { variable: 'usage', type: VarType.object },
 ]
 ```
@@ -340,11 +380,13 @@ const LLM_OUTPUT: Var[] = [
 ### 3.3 Start 节点对比
 
 **文档描述的默认变量**:
+
 ```typescript
 variables: InputVar[]  // 用户自定义
 ```
 
 **实际实现的默认变量**:
+
 ```typescript
 function startVariables(): InputVar[] {
   return [
@@ -369,7 +411,8 @@ function startVariables(): InputVar[] {
 
 **文档描述**: 基于静态的节点类型枚举和 DSL 规范
 
-**实际实现**: 
+**实际实现**:
+
 ```typescript
 // 使用动态注册表机制
 export const nodeRegistry = createNodeRegistry(loadDefinitions())
@@ -379,17 +422,22 @@ export default defineNode({
   type: BlockEnum.LLM,
   order: 10,
   kind: 'base',
-  meta: { /* ... */ },
-  rules: { /* ... */ },
-  defaults: () => ({ /* ... */ }),
-  outputVars: () => [ /* ... */ ],
-  preview: (data) => { /* ... */ },
-  validate: (data) => { /* ... */ },
+  meta: {/* ... */},
+  rules: {/* ... */},
+  defaults: () => ({/* ... */}),
+  outputVars: () => [/* ... */],
+  preview: (data) => {
+    /* ... */
+  },
+  validate: (data) => {
+    /* ... */
+  },
   panel: () => import('./Panel.vue'),
 })
 ```
 
-**优势**: 
+**优势**:
+
 - 更好的扩展性，可以动态注册新节点
 - 统一的节点定义接口
 - 内置验证和预览机制
@@ -400,9 +448,9 @@ export default defineNode({
 **文档描述**: 按功能分类的节点列表
 
 **实际实现**:
+
 ```typescript
-export type BlockGroup =
-  'trigger' | 'model' | 'knowledge' | 'tool' | 'transform' | 'logic' | 'container' | 'output'
+export type BlockGroup = 'trigger' | 'model' | 'knowledge' | 'tool' | 'transform' | 'logic' | 'container' | 'output'
 
 const BLOCK_GROUP_TITLE: Record<BlockGroup, string> = {
   trigger: '触发器',
@@ -420,12 +468,14 @@ const BLOCK_GROUP_TITLE: Record<BlockGroup, string> = {
 
 ### 4.3 错误处理机制
 
-**文档描述**: 
+**文档描述**:
+
 ```typescript
 error_strategy?: ErrorHandleTypeEnum // none | continue-on-error | retry | default-value
 ```
 
 **实际实现**:
+
 ```typescript
 const ErrorHandleType = {
   none: 'none',
@@ -468,33 +518,41 @@ const ErrorHandleMode = {
 
 ### 6.1 实现中的额外功能
 
-1. **节点预览机制**: 
+1. **节点预览机制**:
+
    ```typescript
    preview: (data) => ({ kind: 'text', text: '...' })
    ```
+
    支持在画布上显示节点内容的预览
 
 2. **节点验证机制**:
+
    ```typescript
    validate: (data) => [{ level: 'error', field: '...', message: '...' }]
    ```
+
    内置表单验证逻辑
 
 3. **动态源桩**:
+
    ```typescript
    sourceHandles: (data) => [...]
    ```
+
    支持根据节点数据动态生成连接桩
 
 4. **异步面板加载**:
+
    ```typescript
    panel: () => import('./Panel.vue')
    ```
+
    支持按需加载节点配置面板
 
 5. **未知类型处理**:
    ```typescript
-   Unknown: 'unknown'  // 本地扩展
+   Unknown: 'unknown' // 本地扩展
    ```
    处理未注册的节点类型，提供更好的兼容性
 
@@ -512,6 +570,7 @@ const ErrorHandleMode = {
 ### 7.1 DSL 导入兼容性
 
 **实现特性**:
+
 - 支持导入标准 Dify DSL 格式
 - 处理历史别名 (如 `variable-assigner` → `variable-aggregator`)
 - 未知节点类型降级处理
@@ -520,6 +579,7 @@ const ErrorHandleMode = {
 ### 7.2 DSL 导出兼容性
 
 **实现特性**:
+
 - 导出标准 Dify DSL 格式
 - 过滤本地扩展字段 (如 `unknown`)
 - 保持与 Dify 平台的兼容性

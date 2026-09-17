@@ -14,7 +14,6 @@ import { presentGraph } from '@mg/worker-flow-core/domain/canvas'
  * 不同上下文渲染不同项，点击后走到对应 action。
  */
 
-
 let useWorkflowStore: ReturnType<typeof withEditorStores>['use']['useWorkflowStore']
 let useCanvasStore: ReturnType<typeof withEditorStores>['use']['useCanvasStore']
 let useGraphActions: ReturnType<typeof withEditorStores>['use']['useGraphActions']

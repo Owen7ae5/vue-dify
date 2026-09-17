@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { addNodeAfter, canConnect, createStartGraph, patchNodeData, addFreeNode } from '@mg/worker-flow-core/domain/graph'
+import {
+  addNodeAfter,
+  canConnect,
+  createStartGraph,
+  patchNodeData,
+  addFreeNode,
+} from '@mg/worker-flow-core/domain/graph'
 import { ISSUE_CODES, validateGraph, validateNode } from '@mg/worker-flow-core/domain/validation'
 import { getDefaultNodeData } from '@mg/worker-flow-core/domain/node-rules'
 import { canConnect as canConnectEdge } from '@mg/worker-flow-core/domain/graph/index'

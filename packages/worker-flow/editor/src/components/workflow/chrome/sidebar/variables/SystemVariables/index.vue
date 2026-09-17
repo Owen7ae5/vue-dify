@@ -12,9 +12,7 @@ const rows = computed(() => systemVarCatalog(appMode.value))
 
 <template>
   <div class="system-variables" data-system-variables-pane>
-    <p class="system-variables__desc">
-      系统变量是全局只读变量，可在任意节点中直接引用，无需连线。
-    </p>
+    <p class="system-variables__desc">系统变量是全局只读变量，可在任意节点中直接引用，无需连线。</p>
     <div class="system-variables__list">
       <VariableListCard
         v-for="item in rows"

@@ -7333,7 +7333,7 @@ workflow:
           default_value:
             - key: text
               type: string
-              value: ''''''
+              value: "''"
             - key: json
               type: array[object]
               value: '[]'
@@ -16982,7 +16982,7 @@ workflow:
           default_value:
             - key: text
               type: string
-              value: ''''''
+              value: "''"
             - key: json
               type: array[object]
               value: '[]'

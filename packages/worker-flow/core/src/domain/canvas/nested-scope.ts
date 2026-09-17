@@ -14,12 +14,12 @@ export type ParentLockSnapshot = {
 export function snapshotParentLock(
   parent:
     | {
-      id: string
-      position: { x: number; y: number }
-      width?: number
-      height?: number
-      style?: Record<string, string>
-    }
+        id: string
+        position: { x: number; y: number }
+        width?: number
+        height?: number
+        style?: Record<string, string>
+      }
     | null
     | undefined,
 ): ParentLockSnapshot | null {

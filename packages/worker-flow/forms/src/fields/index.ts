@@ -10,10 +10,6 @@ export {
   VarPicker,
   VarSelect,
 } from './components'
-export {
-  registerField,
-  getFieldComponent,
-  listRegisteredFields,
-} from './registry'
+export { registerField, getFieldComponent, listRegisteredFields } from './registry'
 export type { FieldRegistryKey } from './registry'
 export { ensureBuiltinFields } from './register-builtins'

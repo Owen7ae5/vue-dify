@@ -47,9 +47,7 @@ export default function useContext<T>(
    * @returns The context value.
    */
   const useInject = ((consumerName?: string | null, defaultValue?: Context) => {
-    const value = (
-      hasInjectionContext() ? inject(key, defaultValue) : defaultValue
-    ) ?? null
+    const value = (hasInjectionContext() ? inject(key, defaultValue) : defaultValue) ?? null
 
     if (consumerName != null && value === null) {
       throw new Error(`\`${consumerName}\` must be used within \`${name}\``)
