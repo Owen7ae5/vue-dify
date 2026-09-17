@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(npm run)",
+      "Exec(sed)",
+      "Exec(pnpm extract)",
+      "Exec(python3)",
+      "Exec(pnpm vitest)",
+      "Exec(pnpm typecheck)",
+      "Exec(pnpm build)",
+      "Exec(rm)",
+      "Exec(npx vue-tsc)",
+      "Exec(npx tsc)",
+      "Exec(pnpm)",
+      "Exec(wc)",
+      "Exec(npx)"
+    ]
+  }
+}

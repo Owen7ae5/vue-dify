@@ -1,0 +1,18 @@
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+  "compilerOptions": {
+    "paths": {
+      "@mg/worker-flow-core": ["./packages/worker-flow/core/src/index.ts"],
+      "@mg/worker-flow-core/*": ["./packages/worker-flow/core/src/*"],
+      "@mg/worker-flow-dsl": ["./packages/worker-flow/dsl/src/index.ts"],
+      "@mg/worker-flow-dsl/*": ["./packages/worker-flow/dsl/src/*"],
+      "@mg/worker-flow-forms": ["./packages/worker-flow/forms/src/index.ts"],
+      "@mg/worker-flow-forms/*": ["./packages/worker-flow/forms/src/*"],
+      "@mg/worker-flow-nodes": ["./packages/worker-flow/nodes/src/index.ts"],
+      "@mg/worker-flow-nodes/*": ["./packages/worker-flow/nodes/src/*"],
+      "@mg/worker-flow-editor": ["./packages/worker-flow/editor/src/index.ts"],
+      "@mg/worker-flow-editor/*": ["./packages/worker-flow/editor/src/*"]
+    }
+  }
+}

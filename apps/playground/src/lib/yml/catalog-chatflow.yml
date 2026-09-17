@@ -1,0 +1,669 @@
+version: 0.7.0
+kind: app
+app:
+  name: 全量节点目录 (Chatflow)
+  mode: advanced-chat
+  description: Chatflow 模式下的全量可添加节点目录（25 个节点）
+  icon: 💬
+  icon_type: emoji
+  icon_background: '#FCE7F6'
+  use_icon_as_answer_icon: false
+workflow:
+  version: '0.1'
+  graph:
+    nodes:
+      - id: node_000
+        type: custom
+        data:
+          title: 开始
+          desc: ''
+          type: start
+          variables:
+            - variable: query
+              label: Query
+              type: paragraph
+              required: true
+              max_length: 1000
+        position:
+          x: 40
+          'y': 40
+        positionAbsolute:
+          x: 40
+          'y': 40
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_001
+        type: custom
+        data:
+          title: 定时触发
+          desc: ''
+          type: trigger-schedule
+          mode: cron
+          cron_expression: 0 8 * * *
+          timezone: Asia/Shanghai
+        position:
+          x: 360
+          'y': 40
+        positionAbsolute:
+          x: 360
+          'y': 40
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_002
+        type: custom
+        data:
+          title: Webhook 触发
+          desc: ''
+          type: trigger-webhook
+          webhook_url: ''
+          method: POST
+          content_type: application/json
+          async_mode: false
+          status_code: 200
+          response_body: '{"status":"success"}'
+          headers: []
+          params: []
+          body: []
+        position:
+          x: 680
+          'y': 40
+        positionAbsolute:
+          x: 680
+          'y': 40
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_003
+        type: custom
+        data:
+          title: 插件触发
+          desc: ''
+          type: trigger-plugin
+          provider_id: ''
+          provider_type: builtin
+          provider_name: ''
+          event_name: ''
+          event_label: ''
+          plugin_unique_identifier: ''
+          event_parameters: {}
+          event_configurations: {}
+          output_schema: {}
+        position:
+          x: 1000
+          'y': 40
+        positionAbsolute:
+          x: 1000
+          'y': 40
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_004
+        type: custom
+        data:
+          title: LLM
+          desc: ''
+          type: llm
+          model:
+            provider: ''
+            name: ''
+            mode: chat
+            completion_params:
+              temperature: 0.7
+          prompt_template:
+            - role: system
+              text: ''
+          context:
+            enabled: false
+            variable_selector: []
+          vision:
+            enabled: false
+          memory:
+            window:
+              enabled: false
+              size: 10
+            query_prompt_template: ''
+          structured_output_enabled: false
+          reasoning_format: separated
+        position:
+          x: 40
+          'y': 240
+        positionAbsolute:
+          x: 40
+          'y': 240
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_005
+        type: custom
+        data:
+          title: 知识检索
+          desc: ''
+          type: knowledge-retrieval
+          query_variable_selector: []
+          dataset_ids: []
+          retrieval_mode: multiple
+          multiple_retrieval_config:
+            top_k: 4
+            score_threshold: 0.5
+            reranking_enable: false
+          metadata_filtering_mode: disabled
+        position:
+          x: 360
+          'y': 240
+        positionAbsolute:
+          x: 360
+          'y': 240
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_006
+        type: custom
+        data:
+          title: 知识入库
+          desc: ''
+          type: knowledge-index
+          index_chunk_variable_selector: []
+          chunk_structure: text_model
+          indexing_technique: high_quality
+          embedding_model: ''
+          embedding_model_provider: ''
+          keyword_number: 8
+          retrieval_model:
+            search_method: semantic_search
+            top_k: 3
+        position:
+          x: 680
+          'y': 240
+        positionAbsolute:
+          x: 680
+          'y': 240
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_007
+        type: custom
+        data:
+          title: 数据源
+          desc: ''
+          type: datasource
+          provider_type: ''
+          provider_name: ''
+          datasource_name: ''
+          datasource_label: ''
+          plugin_id: ''
+          fileExtensions: []
+          datasource_parameters: {}
+        position:
+          x: 1000
+          'y': 240
+        positionAbsolute:
+          x: 1000
+          'y': 240
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_008
+        type: custom
+        data:
+          title: Agent
+          desc: ''
+          type: agent
+          agent_strategy_name: function_calling
+          agent_strategy_provider_name: ''
+          agent_parameters:
+            model:
+              provider: ''
+              name: ''
+              mode: chat
+              completion_params:
+                temperature: 0.7
+            instruction: ''
+            max_iteration: 5
+            tools: []
+          output_schema:
+            type: object
+            properties:
+              text:
+                type: string
+        position:
+          x: 40
+          'y': 440
+        positionAbsolute:
+          x: 40
+          'y': 440
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_009
+        type: custom
+        data:
+          title: Agent v2
+          desc: ''
+          type: agent-v2
+          agent_node_kind: dify_agent
+          version: '2'
+          agent_binding:
+            binding_type: roster_agent
+            agent_id: ''
+            current_snapshot_id: ''
+          agent_task: ''
+          agent_declared_outputs: []
+        position:
+          x: 360
+          'y': 440
+        positionAbsolute:
+          x: 360
+          'y': 440
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_010
+        type: custom
+        data:
+          title: 工具
+          desc: ''
+          type: tool
+          provider_id: ''
+          provider_type: builtin
+          provider_name: ''
+          tool_name: ''
+          tool_label: ''
+          plugin_unique_identifier: ''
+          tool_parameters: {}
+          tool_configurations: {}
+        position:
+          x: 680
+          'y': 440
+        positionAbsolute:
+          x: 680
+          'y': 440
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_011
+        type: custom
+        data:
+          title: 条件分支
+          desc: ''
+          type: if-else
+          cases:
+            - case_id: 'true'
+              logical_operator: and
+              conditions: []
+        position:
+          x: 1000
+          'y': 440
+        positionAbsolute:
+          x: 1000
+          'y': 440
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_012
+        type: custom
+        data:
+          title: 代码执行
+          desc: ''
+          type: code
+          code_language: python3
+          code: |
+            def main(arg1: str) -> dict:
+                return {
+                    "result": arg1,
+                }
+          variables: []
+          outputs:
+            result:
+              type: string
+        position:
+          x: 40
+          'y': 640
+        positionAbsolute:
+          x: 40
+          'y': 640
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_013
+        type: custom
+        data:
+          title: HTTP 请求
+          desc: ''
+          type: http-request
+          method: get
+          url: ''
+          headers: ''
+          params: ''
+          body:
+            type: none
+            data: ''
+          authorization:
+            type: none
+            config: {}
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 60
+            max_write_timeout: 30
+          ssl_verify: true
+        position:
+          x: 360
+          'y': 640
+        positionAbsolute:
+          x: 360
+          'y': 640
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_014
+        type: custom
+        data:
+          title: 模板转换
+          desc: ''
+          type: template-transform
+          template: '{{ arg1 }}'
+          variables: []
+        position:
+          x: 680
+          'y': 640
+        positionAbsolute:
+          x: 680
+          'y': 640
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_015
+        type: custom
+        data:
+          title: 问题分类
+          desc: ''
+          type: question-classifier
+          query_variable_selector: []
+          instruction: ''
+          classes:
+            - id: class_1
+              name: 类别 1
+            - id: class_2
+              name: 类别 2
+          model:
+            provider: ''
+            name: ''
+            mode: chat
+            completion_params:
+              temperature: 0.7
+          vision:
+            enabled: false
+        position:
+          x: 1000
+          'y': 640
+        positionAbsolute:
+          x: 1000
+          'y': 640
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_016
+        type: custom
+        data:
+          title: 参数提取
+          desc: ''
+          type: parameter-extractor
+          query: []
+          instruction: ''
+          reasoning_mode: function_call
+          parameters:
+            - name: name
+              type: string
+              description: ''
+              required: true
+          model:
+            provider: ''
+            name: ''
+            mode: chat
+            completion_params:
+              temperature: 0.7
+        position:
+          x: 40
+          'y': 840
+        positionAbsolute:
+          x: 40
+          'y': 840
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_017
+        type: custom
+        data:
+          title: 文档提取
+          desc: ''
+          type: document-extractor
+          variable_selector: []
+          is_array_file: false
+        position:
+          x: 360
+          'y': 840
+        positionAbsolute:
+          x: 360
+          'y': 840
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_018
+        type: custom
+        data:
+          title: 列表操作
+          desc: ''
+          type: list-operator
+          variable: []
+          var_type: array[object]
+          item_var_type: object
+          filter_by:
+            enabled: false
+            conditions: []
+          order_by:
+            enabled: false
+            key: ''
+            value: asc
+          limit:
+            enabled: true
+            size: 10
+        position:
+          x: 680
+          'y': 840
+        positionAbsolute:
+          x: 680
+          'y': 840
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_019
+        type: custom
+        data:
+          title: 变量赋值
+          desc: ''
+          type: assigner
+          version: '2'
+          items: []
+        position:
+          x: 1000
+          'y': 840
+        positionAbsolute:
+          x: 1000
+          'y': 840
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_020
+        type: custom
+        data:
+          title: 变量聚合
+          desc: ''
+          type: variable-aggregator
+          output_type: string
+          variables: []
+          advanced_settings:
+            group_enabled: false
+            groups: []
+        position:
+          x: 40
+          'y': 1040
+        positionAbsolute:
+          x: 40
+          'y': 1040
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_021
+        type: custom
+        data:
+          title: 迭代
+          desc: ''
+          type: iteration
+          iterator_selector: []
+          iterator_input_type: any
+          output_selector: []
+          output_type: array[any]
+          is_parallel: false
+          parallel_nums: 1
+          error_handle_mode: terminated
+          flatten_output: false
+        position:
+          x: 360
+          'y': 1040
+        positionAbsolute:
+          x: 360
+          'y': 1040
+        width: 520
+        height: 228
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_022
+        type: custom
+        data:
+          title: 循环
+          desc: ''
+          type: loop
+          loop_count: 10
+          break_conditions: []
+          logical_operator: and
+          loop_variables: []
+          error_handle_mode: terminated
+        position:
+          x: 680
+          'y': 1040
+        positionAbsolute:
+          x: 680
+          'y': 1040
+        width: 520
+        height: 228
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_023
+        type: custom
+        data:
+          title: 人工输入
+          desc: ''
+          type: human-input
+          inputs:
+            - variable: user_input
+              label: 用户输入
+              type: paragraph
+              required: true
+          form_content: ''
+          user_actions:
+            - id: action_approve
+              title: 确认
+              button_type: primary
+            - id: action_reject
+              title: 驳回
+              button_type: ghost
+          delivery_methods:
+            - id: dm_webapp
+              type: webapp
+              enabled: true
+          timeout: 24
+          timeout_unit: hour
+        position:
+          x: 1000
+          'y': 1040
+        positionAbsolute:
+          x: 1000
+          'y': 1040
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+      - id: node_024
+        type: custom
+        data:
+          title: 直接回复
+          desc: ''
+          type: answer
+          answer: ''
+          variables: []
+        position:
+          x: 40
+          'y': 1240
+        positionAbsolute:
+          x: 40
+          'y': 1240
+        width: 240
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        zIndex: 2
+    edges: []
+    viewport:
+      x: 0
+      'y': 0
+      zoom: 0.7
+  features: {}
+  environment_variables: []
+  conversation_variables: []
+dependencies: []

@@ -1,0 +1,66 @@
+@mixin node-hover-chrome {
+  &:hover {
+    box-shadow: var(--el-box-shadow-light);
+  }
+
+  &:hover :deep(.add-node-btn),
+  &--clicked :deep(.add-node-btn),
+  &--adding :deep(.add-node-btn),
+  &:hover :deep(.node-more),
+  &--clicked :deep(.node-more) {
+    display: flex;
+  }
+}
+
+@mixin node-handle {
+  :deep(.vue-flow__handle:not([data-connect-layer])) {
+    z-index: 5;
+    width: 10px;
+    height: 10px;
+    background: var(--el-color-white);
+    border: 2px solid var(--el-border-color);
+  }
+}
+
+@mixin node-issue-dot {
+  &__issue {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+
+    &--error {
+      background: var(--el-color-danger);
+    }
+
+    &--el-color-warning {
+      background: var(--el-color-warning);
+    }
+  }
+}
+
+@mixin ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin node-title-ellipsis {
+  &__title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    min-width: 0;
+
+    :deep(.ellipsis) {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__desc {
+    color: var(--el-text-color-secondary);
+  }
+}

@@ -1,0 +1,319 @@
+version: 0.7.0
+kind: app
+app:
+  name: '企业级合规问答全功能流水线'
+  mode: workflow
+  icon: '⚖️'
+  icon_type: emoji
+  icon_background: '#FEF3C7'
+  description: '端到端演示 Start -> KnowledgeRetrieval -> IfElse -> LLM/Code -> End 完整流程'
+  use_icon_as_answer_icon: false
+
+workflow:
+  version: '0.1'
+  graph:
+    viewport:
+      x: 30.0
+      y: 60.0
+      zoom: 0.85
+    nodes:
+      - id: 'node_start'
+        type: custom
+        position: { x: 60, y: 240 }
+        positionAbsolute: { x: 60, y: 240 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: start
+          title: '开始'
+          desc: '录入问题与参数'
+          variables:
+            - variable: question
+              label: '用户咨询内容'
+              type: paragraph
+              required: true
+              max_length: 1000
+            - variable: enable_strict_mode
+              label: '是否启用严格审查模式'
+              type: checkbox
+              required: false
+              default: false
+
+      - id: 'node_retrieval'
+        type: custom
+        position: { x: 360, y: 240 }
+        positionAbsolute: { x: 360, y: 240 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: knowledge-retrieval
+          title: '法规知识检索'
+          desc: '检索规章制度切片'
+          query_variable_selector: ['node_start', 'question']
+          dataset_ids:
+            - 'dataset_encrypted_hash_01'
+          retrieval_mode: multiple
+          multiple_retrieval_config:
+            top_k: 4
+            score_threshold: 0.65
+            reranking_enable: true
+            reranking_model:
+              provider: bce
+              model: bge-reranker-large
+            weights:
+              weight_type: custom_type
+              vector_setting:
+                vector_weight: 0.7
+                embedding_provider_name: openai
+                embedding_model_name: text-embedding-3-large
+              keyword_setting:
+                keyword_weight: 0.3
+          metadata_filtering_mode: disabled
+
+      - id: 'node_ifelse'
+        type: custom
+        position: { x: 660, y: 240 }
+        positionAbsolute: { x: 660, y: 240 }
+        width: 244
+        height: 120
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: if-else
+          title: '严格度判断'
+          desc: '路由到不同模型'
+          cases:
+            - case_id: 'strict_case'
+              logical_operator: and
+              conditions:
+                - id: 'cond_1'
+                  varType: boolean
+                  variable_selector: ['node_start', 'enable_strict_mode']
+                  comparison_operator: '='
+                  value: true
+
+      - id: 'node_llm_strict'
+        type: custom
+        position: { x: 980, y: 120 }
+        positionAbsolute: { x: 980, y: 120 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: '严格合规审查 LLM'
+          desc: '采用高质量模型严谨审查'
+          model:
+            provider: deepseek
+            name: deepseek-reasoner
+            mode: chat
+            completion_params:
+              temperature: 0.1
+          prompt_template:
+            - role: system
+              text: '你是一名权威法律合规总监，请依据参考文档以极度审慎客观的态度审查问题。'
+            - role: user
+              text: "咨询问题：{{#node_start.question#}}\n\n参考依据：{{#node_retrieval.result#}}"
+          context:
+            enabled: false
+          vision:
+            enabled: false
+
+      - id: 'node_llm_fast'
+        type: custom
+        position: { x: 980, y: 360 }
+        positionAbsolute: { x: 980, y: 360 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: '通用快速响应 LLM'
+          desc: '采用通用快速大模型'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0.6
+          prompt_template:
+            - role: system
+              text: '你是一名企业答疑助手，请根据资料清晰简要回答。'
+            - role: user
+              text: "问题：{{#node_start.question#}}\n\n资料：{{#node_retrieval.result#}}"
+          context:
+            enabled: false
+          vision:
+            enabled: false
+
+      - id: 'node_aggregator'
+        type: custom
+        position: { x: 1280, y: 240 }
+        positionAbsolute: { x: 1280, y: 240 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: variable-aggregator
+          title: '合并回答分支'
+          desc: '汇聚双分支输出'
+          output_type: string
+          variables:
+            - ['node_llm_strict', 'text']
+            - ['node_llm_fast', 'text']
+
+      - id: 'node_code_stats'
+        type: custom
+        position: { x: 1580, y: 240 }
+        positionAbsolute: { x: 1580, y: 240 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: '指标统计'
+          desc: '计算回答字数与校验完整性'
+          code_language: python3
+          code: |
+            def main(answer_text: str) -> dict:
+                clean = answer_text.strip()
+                return {
+                    "final_reply": clean,
+                    "char_count": len(clean),
+                    "is_valid": len(clean) > 0
+                }
+          variables:
+            - variable: answer_text
+              value_selector: ['node_aggregator', 'output']
+          outputs:
+            final_reply:
+              type: string
+            char_count:
+              type: number
+            is_valid:
+              type: boolean
+
+      - id: 'node_end'
+        type: custom
+        position: { x: 1880, y: 240 }
+        positionAbsolute: { x: 1880, y: 240 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: end
+          title: '结束'
+          desc: '返回结构化报告'
+          outputs:
+            - variable: answer
+              value_selector: ['node_code_stats', 'final_reply']
+            - variable: length
+              value_selector: ['node_code_stats', 'char_count']
+            - variable: references
+              value_selector: ['node_retrieval', 'result']
+
+    edges:
+      - id: 'e_start_retrieval'
+        source: 'node_start'
+        target: 'node_retrieval'
+        sourceHandle: 'source'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: start
+          targetType: knowledge-retrieval
+      - id: 'e_retrieval_ifelse'
+        source: 'node_retrieval'
+        target: 'node_ifelse'
+        sourceHandle: 'source'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: knowledge-retrieval
+          targetType: if-else
+      - id: 'e_ifelse_strict'
+        source: 'node_ifelse'
+        target: 'node_llm_strict'
+        sourceHandle: 'strict_case'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: llm
+      - id: 'e_ifelse_fast'
+        source: 'node_ifelse'
+        target: 'node_llm_fast'
+        sourceHandle: 'false'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: llm
+      - id: 'e_strict_aggregator'
+        source: 'node_llm_strict'
+        target: 'node_aggregator'
+        sourceHandle: 'source'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: 'e_fast_aggregator'
+        source: 'node_llm_fast'
+        target: 'node_aggregator'
+        sourceHandle: 'source'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: 'e_aggregator_code'
+        source: 'node_aggregator'
+        target: 'node_code_stats'
+        sourceHandle: 'source'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: variable-aggregator
+          targetType: code
+      - id: 'e_code_end'
+        source: 'node_code_stats'
+        target: 'node_end'
+        sourceHandle: 'source'
+        targetHandle: 'target'
+        type: custom
+        data:
+          sourceType: code
+          targetType: end
+
+  features:
+    file_upload:
+      enabled: true
+      allowed_file_types: [document]
+      allowed_file_extensions: [pdf, docx, txt]
+      allowed_file_upload_methods: [local_file]
+      number_limits: 3
+    retriever_resource:
+      enabled: true
+    speech_to_text:
+      enabled: false
+    text_to_speech:
+      enabled: false
+
+  environment_variables:
+    - id: 'env_sys'
+      name: 'AUDIT_PIPELINE_VER'
+      value_type: string
+      value: '2026.09.PROD'
+      description: '生产发布流水线标识'
+
+  conversation_variables: []

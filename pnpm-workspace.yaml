@@ -1,0 +1,12 @@
+packages:
+  - packages/worker-flow/*
+  - apps/*
+
+# allowBuilds 显式声明哪些依赖可以执行安装脚本（pnpm 默认全部拦截）。
+#   vue-demi       postinstall 切换 Vue 2/3 入口，@vueuse 依赖它，必须放行
+#   unrs-resolver  eslint-plugin-import-x 的解析器，需要原生 binding，必须放行
+#   @parcel/watcher 可选的原生文件监听器，禁用后回退到轮询，不放行以减少原生编译
+allowBuilds:
+  '@parcel/watcher': false
+  unrs-resolver: true
+  vue-demi: true

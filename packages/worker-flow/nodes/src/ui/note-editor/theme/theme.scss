@@ -1,0 +1,71 @@
+.note-editor-theme_paragraph {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: inherit;
+  white-space: pre-wrap;
+}
+
+.note-editor__input {
+  height: 100%;
+  min-height: 18px;
+  outline: none;
+  color: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  caret-color: var(--el-color-primary);
+  word-break: break-word;
+  cursor: grab;
+  user-select: text;
+}
+
+.note-editor--active .note-editor__input {
+  cursor: text;
+}
+
+.note-editor--active .note-editor-theme_link {
+  cursor: pointer;
+}
+
+.note-editor-theme_text-bold {
+  font-weight: 700;
+}
+
+.note-editor-theme_list-ul {
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 18px;
+  list-style: disc;
+}
+
+.note-editor-theme_list-li {
+  margin-right: 8px;
+  margin-left: 18px;
+}
+
+.note-editor-theme_link {
+  color: var(--el-color-primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--el-color-primary) 60%, transparent);
+  cursor: grab;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.note-editor-theme_link:hover {
+  color: var(--el-color-primary);
+  text-decoration-color: currentColor;
+}
+
+.note-editor-theme_text-strikethrough {
+  text-decoration: line-through;
+}
+
+.note-editor-theme_text-italic {
+  font-style: italic;
+}
