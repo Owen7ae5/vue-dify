@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  addNodeAfter,
-  canConnect,
-  createStartGraph,
-} from '@mg/worker-flow-core/domain/graph/index'
+import { addNodeAfter, canConnect, createStartGraph } from '@mg/worker-flow-core/domain/graph/index'
 import {
   bindNodeRules,
   getDefaultNodeData,

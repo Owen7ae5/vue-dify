@@ -28,7 +28,9 @@ export function toType(type: string): FormFieldType {
 /**
  * 将类型数组转换为 FormFieldType
  */
-export function typesToFormFields(types: Array<{ name: string; type: string; label?: string; required?: boolean }>) {
+export function typesToFormFields(
+  types: Array<{ name: string; type: string; label?: string; required?: boolean }>,
+) {
   return types.map((item) => ({
     name: item.name,
     label: item.label || item.name,

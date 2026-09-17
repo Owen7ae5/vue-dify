@@ -3,7 +3,11 @@
  * 坐标用 `computedPosition`（绝对），子节点相对坐标不能拿来和兄弟比。
  * 被拖根的子孙、父容器本身都不进对照盒，否则会吸到自己身上。
  */
-import { nodeAbsolutePosition, nodeOccupiedHeight, nodeOccupiedWidth } from '@mg/worker-flow-core/domain/canvas/layout'
+import {
+  nodeAbsolutePosition,
+  nodeOccupiedHeight,
+  nodeOccupiedWidth,
+} from '@mg/worker-flow-core/domain/canvas/layout'
 import { getNodeKind } from '@mg/worker-flow-core/domain/node-rules'
 import type { BlockEnum, WorkflowNode, XYPosition } from '@mg/worker-flow-core/types/workflow'
 

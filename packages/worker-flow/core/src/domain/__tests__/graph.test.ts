@@ -1,6 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import { NODE_HEIGHT, NODE_WIDTH, CUSTOM_NODE } from '@mg/worker-flow-core/constants/workflow'
-import { canConnect, cloneGraph, connectNodes, createStartGraph, duplicateNode, geometryChanged, contentsChanged, indexChildrenByParent, indexIncomingTargets, insertNode, insertNodeOnEdge, markEdgeSelected, markSelected, pasteNode, patchNodeData, removeEdge, removeNode, withNodeSize, wouldCreateCycle, addNodeAfter } from '@mg/worker-flow-core/domain/graph'
+import {
+  canConnect,
+  cloneGraph,
+  connectNodes,
+  createStartGraph,
+  duplicateNode,
+  geometryChanged,
+  contentsChanged,
+  indexChildrenByParent,
+  indexIncomingTargets,
+  insertNode,
+  insertNodeOnEdge,
+  markEdgeSelected,
+  markSelected,
+  pasteNode,
+  patchNodeData,
+  removeEdge,
+  removeNode,
+  withNodeSize,
+  wouldCreateCycle,
+  addNodeAfter,
+} from '@mg/worker-flow-core/domain/graph'
 import { getUpstreamVars } from '@mg/worker-flow-core/domain/variable'
 import {
   nodeOccupiedHeight,

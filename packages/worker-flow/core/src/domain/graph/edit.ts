@@ -29,11 +29,7 @@ import {
   withoutDescendants,
 } from '@mg/worker-flow-core/domain/container/index'
 import type { EdgeContainerFlags } from '@mg/worker-flow-core/domain/container/index'
-import {
-  persistLayers,
-  nextStack,
-  withNextStack,
-} from '@mg/worker-flow-core/domain/canvas/layers'
+import { persistLayers, nextStack, withNextStack } from '@mg/worker-flow-core/domain/canvas/layers'
 import { copyNodes, pasteNodes } from '@mg/worker-flow-core/domain/graph/clipboard'
 import {
   getAvailableNextBlocks,

@@ -10,7 +10,12 @@ import {
   canDeleteNode,
   canDuplicateNode,
 } from '@mg/worker-flow-core/domain/container'
-import type { NodeMenuAction, NodeMenuEntry, PopoverBox, PopoverPlacement } from '@mg/worker-flow-core/domain/chrome'
+import type {
+  NodeMenuAction,
+  NodeMenuEntry,
+  PopoverBox,
+  PopoverPlacement,
+} from '@mg/worker-flow-core/domain/chrome'
 import { opensConfigPanel } from '@mg/worker-flow-core/domain/node-rules'
 import { nodeRegistry } from '@mg/worker-flow-nodes'
 import { useWorkflowStore } from '@mg/worker-flow-editor/stores/workflow/index'

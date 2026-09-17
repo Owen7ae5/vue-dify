@@ -241,7 +241,9 @@ describe('架构守卫', () => {
       importsOf('packages/worker-flow/core/src/test/setup-logic.ts').some(pkgPath(PKG.nodes)),
     ).toBe(false)
     expect(
-      existsSync(path.join(repoRoot, 'packages/worker-flow/nodes/src/core/test/setup-node-rules.ts')),
+      existsSync(
+        path.join(repoRoot, 'packages/worker-flow/nodes/src/core/test/setup-node-rules.ts'),
+      ),
     ).toBe(true)
   })
 

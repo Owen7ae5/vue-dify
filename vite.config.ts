@@ -99,7 +99,9 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: '0.0.0.0',
     warmup: {
-      clientFiles: [path.join(root, 'packages/worker-flow/nodes/src/ui/shells/NoteEditorSession.vue')],
+      clientFiles: [
+        path.join(root, 'packages/worker-flow/nodes/src/ui/shells/NoteEditorSession.vue'),
+      ],
     },
   },
 }))

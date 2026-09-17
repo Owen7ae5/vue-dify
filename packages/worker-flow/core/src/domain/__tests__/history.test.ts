@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { classifyHistoryEvent, HistoryEvent, historyEventLabel, historyItemLabel, listHistoryEntries } from '@mg/worker-flow-core/domain/history'
-import { connectNodes, createStartGraph, patchNodeData, removeEdge, removeNode, withNodeSize, addNodeAfter } from '@mg/worker-flow-core/domain/graph'
+import {
+  classifyHistoryEvent,
+  HistoryEvent,
+  historyEventLabel,
+  historyItemLabel,
+  listHistoryEntries,
+} from '@mg/worker-flow-core/domain/history'
+import {
+  connectNodes,
+  createStartGraph,
+  patchNodeData,
+  removeEdge,
+  removeNode,
+  withNodeSize,
+  addNodeAfter,
+} from '@mg/worker-flow-core/domain/graph'
 import { getDefaultNodeData } from '@mg/worker-flow-core/domain/node-rules'
 import { CUSTOM_NODE } from '@mg/worker-flow-core/constants/workflow'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'

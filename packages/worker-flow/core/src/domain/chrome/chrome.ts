@@ -143,10 +143,6 @@ export function locksCanvasScroll(input: {
   selectorOpen: boolean
 }) {
   return Boolean(
-    input.nodeMenu ??
-      input.edgeMenu ??
-      input.selectionMenu ??
-      input.paneMenu ??
-      input.selectorOpen,
+    input.nodeMenu ?? input.edgeMenu ?? input.selectionMenu ?? input.paneMenu ?? input.selectorOpen,
   )
 }

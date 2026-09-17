@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import {
-  WORKFLOW_HOST_KEY,
-  provideWorkflowHost,
-  useWorkflowHost,
-} from '@mg/worker-flow-nodes'
+import { WORKFLOW_HOST_KEY, provideWorkflowHost, useWorkflowHost } from '@mg/worker-flow-nodes'
 
 /* eslint-disable vue/one-component-per-file -- 隔离树夹具 */
 describe('workflow host per-tree isolation', () => {

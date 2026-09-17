@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { CommonNodeType } from '@mg/worker-flow-core/types/workflow'
 import { ContainerNode } from '../index'
-import { EXAMPLE_DSL, type NodeGraphActions, withNodeHarness, type NodeTestProvides } from '../../test/harness'
+import {
+  EXAMPLE_DSL,
+  type NodeGraphActions,
+  withNodeHarness,
+  type NodeTestProvides,
+} from '../../test/harness'
 
 let useWorkflowStore: ReturnType<typeof withNodeHarness>['use']['useWorkflowStore']
 let useGraphActions: ReturnType<typeof withNodeHarness>['use']['useGraphActions']

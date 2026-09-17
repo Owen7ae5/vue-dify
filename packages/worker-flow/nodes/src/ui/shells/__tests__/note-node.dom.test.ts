@@ -4,7 +4,12 @@ import { defineAsyncComponent, nextTick } from 'vue'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { NodeByType } from '@mg/worker-flow-core/types/workflow'
 import { NoteNode } from '../index'
-import { EXAMPLE_DSL, type NodeGraphActions, withNodeHarness, type NodeTestProvides } from '../../test/harness'
+import {
+  EXAMPLE_DSL,
+  type NodeGraphActions,
+  withNodeHarness,
+  type NodeTestProvides,
+} from '../../test/harness'
 
 let useWorkflowStore: ReturnType<typeof withNodeHarness>['use']['useWorkflowStore']
 let useCanvasStore: ReturnType<typeof withNodeHarness>['use']['useCanvasStore']

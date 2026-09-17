@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { createStartGraph, patchNodeData, removeNode, addNodeAfter } from '@mg/worker-flow-core/domain/graph'
-import { createVariableResolver, parsePromptTokens, serializePromptTokens } from '@mg/worker-flow-core/domain/variable'
+import {
+  createStartGraph,
+  patchNodeData,
+  removeNode,
+  addNodeAfter,
+} from '@mg/worker-flow-core/domain/graph'
+import {
+  createVariableResolver,
+  parsePromptTokens,
+  serializePromptTokens,
+} from '@mg/worker-flow-core/domain/variable'
 import { BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
 
 describe('Prompt token', () => {

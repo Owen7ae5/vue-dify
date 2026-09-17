@@ -4,7 +4,11 @@
  * Copy / Delete 的优先级在这里解析，composable 只执行。
  */
 import { BOX_SELECT_THRESHOLD } from '@mg/worker-flow-core/constants/workflow'
-import { nodeAbsolutePosition, nodeOccupiedHeight, nodeOccupiedWidth } from '@mg/worker-flow-core/domain/canvas/layout'
+import {
+  nodeAbsolutePosition,
+  nodeOccupiedHeight,
+  nodeOccupiedWidth,
+} from '@mg/worker-flow-core/domain/canvas/layout'
 import type { WorkflowNode, XYPosition } from '@mg/worker-flow-core/types/workflow'
 
 function clamp(value: number, min: number, max: number) {

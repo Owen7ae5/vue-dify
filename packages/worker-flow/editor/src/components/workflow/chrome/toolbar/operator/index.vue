@@ -23,7 +23,7 @@ defineOptions({ name: 'OperatorToolbar' })
 useRegisterImageExport()
 
 const canvas = useCanvasStore()
-  const ui = useUiStore()
+const ui = useUiStore()
 const actions = useGraphActions()
 const moreAnchor = ref<PopoverBox | null>(null)
 

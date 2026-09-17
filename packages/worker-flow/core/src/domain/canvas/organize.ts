@@ -4,10 +4,7 @@
  * Note 不进分层（钉在原地）。根层归一到原点，镜头交给画布 fitView。
  */
 import { CONTAINER_PADDING } from '@mg/worker-flow-core/constants/workflow'
-import {
-  growContainerToFit,
-  isInsideContainer,
-} from '@mg/worker-flow-core/domain/container/index'
+import { growContainerToFit, isInsideContainer } from '@mg/worker-flow-core/domain/container/index'
 import { geometryChanged, snapshotGraph } from '@mg/worker-flow-core/domain/graph/core'
 import { assertPresent, mustGet } from '@mg/worker-flow-core/domain/invariant'
 import {

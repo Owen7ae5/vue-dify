@@ -3,13 +3,18 @@ import { ElSplitter, ElSplitterPanel } from 'element-plus'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import NodeInspector from './NodeInspector.vue'
 import VariablesPanel from './VariablesPanel.vue'
-import { isDockCollapsed, nodeWidthFromSplitterSizes, paneMinPx, panePx } from '@mg/worker-flow-core/domain/chrome'
+import {
+  isDockCollapsed,
+  nodeWidthFromSplitterSizes,
+  paneMinPx,
+  panePx,
+} from '@mg/worker-flow-core/domain/chrome'
 import { useUiStore } from '@mg/worker-flow-editor/stores/ui/index'
 
 /** 窗口拖完再卸 Splitter，避免拖的过程中每像素重挂节点栏。 */
 const SPLITTER_RESET_MS = 80
 
-  const ui = useUiStore()
+const ui = useUiStore()
 const root = useTemplateRef<HTMLElement>('root')
 const splitterEpoch = ref(0)
 let observer: ResizeObserver | null = null

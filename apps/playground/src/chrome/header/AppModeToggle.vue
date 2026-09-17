@@ -7,10 +7,7 @@ const { appMode, setAppMode } = useWorkflowMeta()
 
 <template>
   <div class="app-mode-toggle" role="group" aria-label="应用模式">
-    <ToolbarButton
-      :active="appMode === AppMode.Workflow"
-      @click="setAppMode(AppMode.Workflow)"
-    >
+    <ToolbarButton :active="appMode === AppMode.Workflow" @click="setAppMode(AppMode.Workflow)">
       Workflow
     </ToolbarButton>
     <ToolbarButton

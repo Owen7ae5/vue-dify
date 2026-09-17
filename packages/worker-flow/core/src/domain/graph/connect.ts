@@ -3,10 +3,7 @@
  * 只允许同一父级（或都在顶层）；容器壳和内部子节点不能互连。
  */
 import { CUSTOM_EDGE } from '@mg/worker-flow-core/constants/workflow'
-import {
-  edgeContainerFlags,
-  isInsideContainer,
-} from '@mg/worker-flow-core/domain/container/index'
+import { edgeContainerFlags, isInsideContainer } from '@mg/worker-flow-core/domain/container/index'
 import { persistLayers } from '@mg/worker-flow-core/domain/canvas/layers'
 import {
   canBeConnectionSource,

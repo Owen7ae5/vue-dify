@@ -19,7 +19,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
-  const ui = useUiStore()
+const ui = useUiStore()
 const actions = useGraphActions()
 const dsl = useWorkflowDsl()
 const uploadRef = useTemplateRef<UploadInstance>('uploadRef')

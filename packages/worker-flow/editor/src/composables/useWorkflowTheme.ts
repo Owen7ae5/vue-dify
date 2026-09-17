@@ -1,5 +1,10 @@
 import { toRefs } from 'vue'
-import { ThemeMode, useThemeStore, applyTheme, resolveInitialTheme } from '@mg/worker-flow-editor/stores/theme/index'
+import {
+  ThemeMode,
+  useThemeStore,
+  applyTheme,
+  resolveInitialTheme,
+} from '@mg/worker-flow-editor/stores/theme/index'
 
 /**
  * 工作流树内主题：改 store → 画布根 / ConfigProvider 根 `.wf-theme.dark` / 派生色。

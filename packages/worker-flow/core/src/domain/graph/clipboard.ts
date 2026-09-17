@@ -3,7 +3,12 @@
  * 粘贴按嵌套深度先父后子、重发 id，顶层根 `withNextStack`；还在 clip 里的子节点
  * 保持相对坐标，不要再加偏移，否则内部图会散开。
  */
-import { CONTAINER_CHILD_EXTENT, CUSTOM_EDGE, CUSTOM_NODE, DSL_VERSION } from '@mg/worker-flow-core/constants/workflow'
+import {
+  CONTAINER_CHILD_EXTENT,
+  CUSTOM_EDGE,
+  CUSTOM_NODE,
+  DSL_VERSION,
+} from '@mg/worker-flow-core/constants/workflow'
 import {
   canDuplicateNode,
   canPasteCopiedNode,

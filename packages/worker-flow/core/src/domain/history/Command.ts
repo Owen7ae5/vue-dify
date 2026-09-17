@@ -1,5 +1,9 @@
 import { persistLayers } from '@mg/worker-flow-core/domain/canvas/layers'
-import type { PersistentGraph, WorkflowEdge, WorkflowNode } from '@mg/worker-flow-core/types/workflow'
+import type {
+  PersistentGraph,
+  WorkflowEdge,
+  WorkflowNode,
+} from '@mg/worker-flow-core/types/workflow'
 
 export const WorkflowCommandType = {
   AddNode: 'add-node',

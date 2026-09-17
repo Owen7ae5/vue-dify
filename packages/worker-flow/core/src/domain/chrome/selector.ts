@@ -12,7 +12,11 @@ import {
 } from '@mg/worker-flow-core/domain/node-rules'
 import type { InsertAt } from '@mg/worker-flow-core/domain/graph/types'
 import type { AppMode, BlockGroup } from '@mg/worker-flow-core/types/workflow'
-import { BLOCK_GROUP_ORDER, BLOCK_GROUP_TITLE, BlockEnum } from '@mg/worker-flow-core/types/workflow'
+import {
+  BLOCK_GROUP_ORDER,
+  BLOCK_GROUP_TITLE,
+  BlockEnum,
+} from '@mg/worker-flow-core/types/workflow'
 
 export type SelectorMode = InsertAt
 

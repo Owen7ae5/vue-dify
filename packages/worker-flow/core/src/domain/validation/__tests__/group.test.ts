@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { addNodeAfter, createStartGraph, patchNodeData, addFreeNode } from '@mg/worker-flow-core/domain/graph'
+import {
+  addNodeAfter,
+  createStartGraph,
+  patchNodeData,
+  addFreeNode,
+} from '@mg/worker-flow-core/domain/graph'
 import { groupIssues, nodeIssueBadge, validateGraph } from '@mg/worker-flow-core/domain/validation'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 

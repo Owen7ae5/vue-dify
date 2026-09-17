@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { bindNodeRules } from '@mg/worker-flow-core/domain/node-rules'
 import { parseDsl } from '@mg/worker-flow-dsl'
 import { validateGraphStructure, validateNode } from '@mg/worker-flow-core/domain/validation'
-import {
-  createVariableResolver,
-  getAvailableVariables,
-} from '@mg/worker-flow-core/domain/variable'
+import { createVariableResolver, getAvailableVariables } from '@mg/worker-flow-core/domain/variable'
 import { createStubNodeRules, stubNode } from '@mg/worker-flow-core/test/fixtures/node-rules.stub'
 import { BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
 import type { WorkflowGraph } from '@mg/worker-flow-core/types/workflow'

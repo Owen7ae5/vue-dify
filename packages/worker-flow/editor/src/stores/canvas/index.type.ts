@@ -1,4 +1,9 @@
-import type { PopoverBox, PopoverPlacement, SelectorAnchor, SelectorMode } from '@mg/worker-flow-core/domain/chrome'
+import type {
+  PopoverBox,
+  PopoverPlacement,
+  SelectorAnchor,
+  SelectorMode,
+} from '@mg/worker-flow-core/domain/chrome'
 import type { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { createCanvasStore, createWorkflowChrome } from './store'
 

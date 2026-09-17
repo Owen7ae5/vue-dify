@@ -12,7 +12,7 @@ import { MAX_HISTORY, useHistoryStore } from '@mg/worker-flow-editor/stores/hist
 defineOptions({ name: 'HistoryToolbar' })
 
 const canvas = useCanvasStore()
-  const history = useHistoryStore()
+const history = useHistoryStore()
 const actions = useGraphActions()
 const undoLabel = computed(() =>
   history.canUndo ? `撤销（${history.historyCount} / ${MAX_HISTORY}）` : '撤销',

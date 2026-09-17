@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { addNodeAfter, createStartGraph, insertNodeOnEdge, addFreeNode } from '@mg/worker-flow-core/domain/graph'
+import {
+  addNodeAfter,
+  createStartGraph,
+  insertNodeOnEdge,
+  addFreeNode,
+} from '@mg/worker-flow-core/domain/graph'
 import { nodeFitsInContainer } from '@mg/worker-flow-core/domain/container'
 import { organizeFocusNodeId, organizeLayout } from '@mg/worker-flow-core/domain/canvas'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'

@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { containerChildIds } from '@mg/worker-flow-editor/composables/graph-actions/session'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
-import {
-  createStubNodeRules,
-  stubNode,
-} from '@mg/worker-flow-core/test/fixtures/node-rules.stub'
+import { createStubNodeRules, stubNode } from '@mg/worker-flow-core/test/fixtures/node-rules.stub'
 
 describe('containerChildIds', () => {
   it('uses explicit rules instead of global binding', () => {

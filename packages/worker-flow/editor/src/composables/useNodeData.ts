@@ -1,9 +1,6 @@
 import { computed, inject } from 'vue'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
-import {
-  useWorkflowStore,
-  type WorkflowStore,
-} from '@mg/worker-flow-editor/stores/workflow/index'
+import { useWorkflowStore, type WorkflowStore } from '@mg/worker-flow-editor/stores/workflow/index'
 import { useUiStore, type UiStore } from '@mg/worker-flow-editor/stores/ui/index'
 import { isNodeType } from '@mg/worker-flow-core/types/node-data'
 import type { BlockEnum, NodeByType } from '@mg/worker-flow-core/types/workflow'
