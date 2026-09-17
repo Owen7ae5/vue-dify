@@ -1,0 +1,466 @@
+version: 0.7.0
+kind: app
+app:
+  name: '多渠道内容生产车间'
+  mode: workflow
+  icon: '✍️'
+  icon_type: emoji
+  icon_background: '#EDE9FE'
+  description: '检索素材 → 大纲 → 按篇幅分支成稿 → 润色排版 → SEO 指标'
+  use_icon_as_answer_icon: false
+
+workflow:
+  version: '0.1'
+  graph:
+    viewport:
+      x: 20.0
+      y: 60.0
+      zoom: 0.62
+    nodes:
+      - id: 'note_intro'
+        type: custom-note
+        position: { x: 80, y: -140 }
+        width: 480
+        height: 140
+        data:
+          type: note
+          title: ''
+          desc: ''
+          theme: violet
+          author: 运营
+          showAuthor: true
+          text: |
+            内容生产车间
+            先搜事实再写大纲，长文/短讯分路成稿，
+            汇聚后统一润色、套模板，最后用代码算可读性指标。
+
+      - id: 'node_start'
+        type: custom
+        position: { x: 80, y: 280 }
+        width: 244
+        height: 118
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: start
+          title: '开始'
+          desc: '选题与渠道参数'
+          variables:
+            - variable: topic
+              label: '选题'
+              type: paragraph
+              required: true
+              max_length: 400
+            - variable: channel
+              label: '发布渠道'
+              type: select
+              required: true
+              options: [公众号, 微博, 官网]
+              default: 公众号
+            - variable: tone
+              label: '语气'
+              type: select
+              required: false
+              options: [专业, 亲和, 活泼]
+              default: 专业
+            - variable: min_words
+              label: '最少字数'
+              type: number
+              required: false
+              default: 600
+
+      - id: 'node_search'
+        type: custom
+        position: { x: 380, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: tool
+          title: '检索公开资料'
+          desc: '补齐选题相关事实'
+          provider_id: google
+          provider_type: builtin
+          provider_name: Google
+          tool_name: google_search
+          tool_label: Google Search
+          plugin_unique_identifier: 'langgenius/google:0.0.2'
+          tool_parameters:
+            query:
+              type: variable
+              value: ['node_start', 'topic']
+            num:
+              type: constant
+              value: 6
+          tool_configurations: {}
+          error_strategy: continue-on-error
+          default_value:
+            - key: text
+              value: ''
+
+      - id: 'node_outline'
+        type: custom
+        position: { x: 680, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: '生成大纲'
+          desc: '先列结构再进入成稿'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0.5
+          prompt_template:
+            - role: system
+              text: '你是内容策划。只输出 Markdown 大纲，含标题、3-6 个小节、每节要点。不要写正文。'
+            - role: user
+              text: "选题：{{#node_start.topic#}}\n渠道：{{#node_start.channel#}}\n语气：{{#node_start.tone#}}\n资料：{{#node_search.text#}}"
+          context:
+            enabled: false
+          vision:
+            enabled: false
+
+      - id: 'node_if_len'
+        type: custom
+        position: { x: 980, y: 260 }
+        width: 244
+        height: 120
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: if-else
+          title: '篇幅分流'
+          desc: '公众号/官网走长文，微博走短讯'
+          cases:
+            - case_id: 'longform'
+              logical_operator: or
+              conditions:
+                - id: 'cond_mp'
+                  varType: string
+                  variable_selector: ['node_start', 'channel']
+                  comparison_operator: is
+                  value: 公众号
+                - id: 'cond_site'
+                  varType: string
+                  variable_selector: ['node_start', 'channel']
+                  comparison_operator: is
+                  value: 官网
+
+      - id: 'node_llm_long'
+        type: custom
+        position: { x: 1300, y: 140 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: '长文成稿'
+          desc: '按大纲写完整稿'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0.7
+              max_tokens: 4096
+          prompt_template:
+            - role: system
+              text: '你是中文内容编辑。按大纲写成一篇完整稿，含小标题。事实以检索资料为准，不确定的标「待核实」。'
+            - role: user
+              text: "最少字数：{{#node_start.min_words#}}\n语气：{{#node_start.tone#}}\n大纲：{{#node_outline.text#}}\n资料：{{#node_search.text#}}"
+          context:
+            enabled: false
+          vision:
+            enabled: false
+
+      - id: 'node_llm_short'
+        type: custom
+        position: { x: 1300, y: 400 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: '短讯成稿'
+          desc: '140 字内带话题标签'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0.8
+          prompt_template:
+            - role: system
+              text: '你是社交媒体编辑。写 1 条不超过 140 字的短讯，末尾给 2 个话题标签。'
+            - role: user
+              text: "选题：{{#node_start.topic#}}\n语气：{{#node_start.tone#}}\n大纲：{{#node_outline.text#}}"
+          context:
+            enabled: false
+          vision:
+            enabled: false
+
+      - id: 'node_agg'
+        type: custom
+        position: { x: 1600, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: variable-aggregator
+          title: '汇聚初稿'
+          desc: '长文 / 短讯合一'
+          output_type: string
+          variables:
+            - ['node_llm_long', 'text']
+            - ['node_llm_short', 'text']
+
+      - id: 'node_polish'
+        type: custom
+        position: { x: 1900, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: '润色定稿'
+          desc: '统一语气并去掉口头禅'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0.35
+          prompt_template:
+            - role: system
+              text: '你是审稿编辑。保持原意，修正病句与重复，语气与指定风格一致。只输出定稿正文。'
+            - role: user
+              text: "渠道：{{#node_start.channel#}}\n语气：{{#node_start.tone#}}\n初稿：{{#node_agg.output#}}"
+          context:
+            enabled: false
+          vision:
+            enabled: false
+          error_strategy: retry
+          retry_config:
+            max_retries: 2
+            retry_interval: 800
+
+      - id: 'node_template'
+        type: custom
+        position: { x: 2200, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: template-transform
+          title: '套发布模板'
+          desc: '补标题区与免责声明'
+          template: |
+            ---
+            channel: {{ channel }}
+            tone: {{ tone }}
+            topic: {{ topic }}
+            ---
+
+            {{ body }}
+
+            ——
+            素材来源已检索公开网页，发布前请人工核验数字与引述。
+          variables:
+            - variable: channel
+              value_selector: ['node_start', 'channel']
+            - variable: tone
+              value_selector: ['node_start', 'tone']
+            - variable: topic
+              value_selector: ['node_start', 'topic']
+            - variable: body
+              value_selector: ['node_polish', 'text']
+
+      - id: 'node_stats'
+        type: custom
+        position: { x: 2500, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: 'SEO 指标'
+          desc: '字数、标题、是否达标'
+          code_language: python3
+          code: |
+            def main(article: str, min_words: int) -> dict:
+                text = (article or "").strip()
+                words = len(text.replace(" ", "").replace("\n", ""))
+                title = next((ln[2:].strip() for ln in text.splitlines() if ln.startswith("# ")), "")
+                return {
+                    "char_count": words,
+                    "title": title,
+                    "meets_min": words >= int(min_words or 0),
+                    "final_article": text,
+                }
+          variables:
+            - variable: article
+              value_selector: ['node_template', 'output']
+            - variable: min_words
+              value_selector: ['node_start', 'min_words']
+          outputs:
+            char_count:
+              type: number
+            title:
+              type: string
+            meets_min:
+              type: boolean
+            final_article:
+              type: string
+
+      - id: 'node_end'
+        type: custom
+        position: { x: 2800, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: end
+          title: '结束'
+          desc: '返回定稿与指标'
+          outputs:
+            - variable: article
+              value_selector: ['node_stats', 'final_article']
+            - variable: title
+              value_selector: ['node_stats', 'title']
+            - variable: char_count
+              value_selector: ['node_stats', 'char_count']
+            - variable: meets_min
+              value_selector: ['node_stats', 'meets_min']
+            - variable: outline
+              value_selector: ['node_outline', 'text']
+
+    edges:
+      - id: 'e_start_search'
+        source: 'node_start'
+        target: 'node_search'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: start
+          targetType: tool
+      - id: 'e_search_outline'
+        source: 'node_search'
+        target: 'node_outline'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: tool
+          targetType: llm
+      - id: 'e_outline_if'
+        source: 'node_outline'
+        target: 'node_if_len'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: llm
+          targetType: if-else
+      - id: 'e_if_long'
+        source: 'node_if_len'
+        target: 'node_llm_long'
+        sourceHandle: longform
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: llm
+      - id: 'e_if_short'
+        source: 'node_if_len'
+        target: 'node_llm_short'
+        sourceHandle: 'false'
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: llm
+      - id: 'e_long_agg'
+        source: 'node_llm_long'
+        target: 'node_agg'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: 'e_short_agg'
+        source: 'node_llm_short'
+        target: 'node_agg'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: 'e_agg_polish'
+        source: 'node_agg'
+        target: 'node_polish'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: variable-aggregator
+          targetType: llm
+      - id: 'e_polish_tpl'
+        source: 'node_polish'
+        target: 'node_template'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: llm
+          targetType: template-transform
+      - id: 'e_tpl_stats'
+        source: 'node_template'
+        target: 'node_stats'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: template-transform
+          targetType: code
+      - id: 'e_stats_end'
+        source: 'node_stats'
+        target: 'node_end'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: code
+          targetType: end
+
+  features:
+    file_upload:
+      enabled: false
+    retriever_resource:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    text_to_speech:
+      enabled: false
+
+  environment_variables: []
+  conversation_variables: []
+
+dependencies:
+  - type: plugin
+    plugin_unique_identifier: 'langgenius/google:0.0.2'

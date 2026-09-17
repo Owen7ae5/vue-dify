@@ -1,0 +1,327 @@
+app:
+  description: ''
+  icon: 💬
+  icon_background: '#E1EFFE'
+  icon_type: emoji
+  mode: advanced-chat
+  name: Chatflow：AI 聊天机器人
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+        - .JPG
+        - .JPEG
+        - .PNG
+        - .GIF
+        - .WEBP
+        - .SVG
+      allowed_file_types:
+        - image
+      allowed_file_upload_methods:
+        - local_file
+        - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        knowledge_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        skill_file_size_limit: 50
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+          - local_file
+          - remote_url
+      number_limits: 3
+    opening_statement: 你好！👋 我是你的 AI 助手。你可以问我任何问题，我会记住这次聊天里我们聊过的内容。有什么我可以帮你的吗？
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions:
+      - 用简单的话解释一个复杂主题
+      - 帮我写一封简短友好的邮件
+      - 给我 5 个周末项目灵感
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges: []
+    nodes:
+      - data:
+          author: Dify
+          desc: ''
+          height: 255
+          selected: false
+          showAuthor: false
+          text:
+            '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            16px;","text":"👋 ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            16px;","text":" 你好，这是一个基础 Chatflow！","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            16px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"它能做什么：","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":" 这是一个可以和你对话的聊天机器人。除了基础的回复，它还会","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"记住","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"你在同一次聊天中说过的话。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"这是 Dify 中第二个种核心应用类型，与第一个模板（工作流：文本摘要器）运行一次就结束不同，Chatflow","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":" ","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"可以让对话一轮接一轮持续下去。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"试试看：","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"点击右上角的“预览”，然后开始聊天。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+          theme: blue
+          title: ''
+          type: ''
+          width: 683
+        height: 255
+        id: note_intro
+        position:
+          x: 118.41987698721096
+          y: -365.87350805242176
+        positionAbsolute:
+          x: 118.41987698721096
+          y: -365.87350805242176
+        selected: false
+        type: custom-note
+        width: 683
+        zIndex: 0
+      - data:
+          desc: ''
+          selected: false
+          title: 开始
+          type: start
+          variables: []
+        height: 73
+        id: start_node
+        position:
+          x: 1198.5216165038469
+          y: -15.428145442640872
+        positionAbsolute:
+          x: 1198.5216165038469
+          y: -15.428145442640872
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+      - data:
+          author: Dify
+          desc: ''
+          height: 448
+          selected: false
+          showAuthor: false
+          text:
+            '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            16px;","text":"1️⃣  ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            16px;","text":"起点","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            16px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":0,"mode":"normal","style":"","text":"在聊天机器人里，用户的消息会直接来自","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"","text":"聊天框","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"","text":"，所以这里没有需要填写的内容。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":1,"mode":"normal","style":"","text":"可选：","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"","text":"你仍然可以添加输入项（比如用户姓名），在聊天开始前收集一次。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":""}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+          theme: yellow
+          title: ''
+          type: ''
+          width: 559
+        height: 448
+        id: note_start
+        position:
+          x: 118.41987698721096
+          y: -7.519791302933612
+        positionAbsolute:
+          x: 118.41987698721096
+          y: -7.519791302933612
+        selected: false
+        type: custom-note
+        width: 559
+        zIndex: 0
+      - data:
+          author: Dify
+          desc: ''
+          height: 295
+          selected: false
+          showAuthor: false
+          text:
+            '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            16px;","text":"2️⃣  ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            16px;","text":"大脑","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            16px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"这里是 AI 思考回复的地方。里面的","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"系统提示词","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"会设定机器人的角色和规则。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"重要提示：","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"• 如果你还没有安装大语言模型，请先进行安装。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"确保记忆功能已开启","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"。这就是聊天机器人能记住前面消息的原因，也是它和普通工作流最大的区别。","type":"text","version":1}],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"按你的想法调整：","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"编辑这个节点内的提示词，把它变成任何角色，比如编程助手、旅行规划师、学习伙伴、客服助手等。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+          theme: yellow
+          title: ''
+          type: ''
+          width: 673
+        height: 295
+        id: note_llm
+        position:
+          x: 487.51802713046163
+          y: 1085.9527187062617
+        positionAbsolute:
+          x: 487.51802713046163
+          y: 1085.9527187062617
+        selected: false
+        type: custom-note
+        width: 673
+        zIndex: 0
+      - data:
+          author: Dify
+          desc: ''
+          height: 218
+          selected: false
+          showAuthor: false
+          text:
+            '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            16px;","text":"3️⃣  ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            16px;","text":"回复","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            16px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"这里会把 AI 的回答展示在聊天窗口内，并在生成时流式输出。在 Chatflow 里，使用","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"回答","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"节点作为结束（而不是像工作流那样用“结束”节点）。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+          theme: yellow
+          title: ''
+          type: ''
+          width: 405
+        height: 218
+        id: note_answer
+        position:
+          x: 1344.6040787724519
+          y: 444.76733251472893
+        positionAbsolute:
+          x: 1344.6040787724519
+          y: 444.76733251472893
+        selected: false
+        type: custom-note
+        width: 405
+        zIndex: 0
+      - data:
+          author: Dify
+          desc: ''
+          height: 293
+          selected: false
+          showAuthor: false
+          text:
+            '{"root":{"children":[{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            16px;","text":"接下来你可以做什么","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            16px;"},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"• ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"编辑角色设定","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"，你可以在大语言模型节点里进行调整。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"• ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"修改对话开场白","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"和开场问题。它们在右上角“发布”按钮旁边的“功能”里。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"• ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"发布为网页应用","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"，这样任何人都可以和它聊天。点击右上角的“发布”。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":""},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            16px;","text":"💡 ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            16px;","text":"想让它根据你自己的文档生成回答吗？","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            16px;","text":"那就继续学习下一个“知识检索”模板，搭建一个基于你数据回答的聊天机器人。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            16px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+          theme: violet
+          title: ''
+          type: ''
+          width: 673
+        height: 293
+        id: note_next
+        position:
+          x: 487.51802713046163
+          y: 667.0655394183624
+        positionAbsolute:
+          x: 487.51802713046163
+          y: 667.0655394183624
+        selected: false
+        type: custom-note
+        width: 673
+        zIndex: 0
+      - data:
+          author: Dify
+          desc: ''
+          height: 295
+          isInIteration: false
+          isInLoop: false
+          selected: false
+          showAuthor: false
+          text:
+            '{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            16px;","text":"2️⃣  ","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            16px;","text":"大脑","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            16px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":""},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"这里是 AI 思考回复的地方。里面的","type":"text","version":1},{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"系统提示词","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"会设定机器人的角色和规则。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"重要提示：","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"},{"children":[{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"• 如果你还没有安装大语言模型，请先进行安装。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":0,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"确保记忆功能已开启","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"。这就是聊天机器人能记住前面消息的原因，也是它和普通工作流最大的区别。","type":"text","version":1}],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"},{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1,"textStyle":"font-size:
+            14px;","textFormat":0},{"children":[{"detail":0,"format":1,"mode":"normal","style":"font-size:
+            14px;","text":"按你的想法调整：","type":"text","version":1},{"detail":0,"format":0,"mode":"normal","style":"font-size:
+            14px;","text":"编辑这个节点内的提示词，把它变成任何角色，比如编程助手、旅行规划师、学习伙伴、客服助手等。","type":"text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1,"textFormat":1,"textStyle":"font-size:
+            14px;"}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}'
+          theme: yellow
+          title: ' (1)'
+          type: ''
+          width: 673
+        height: 295
+        id: '17877199500040'
+        position:
+          x: 895.0854142869499
+          y: 205.08804250741852
+        positionAbsolute:
+          x: 895.0854142869499
+          y: 205.08804250741852
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom-note
+        width: 673
+        zIndex: 0
+    viewport:
+      x: 166.38719011741
+      y: 259.4836548857684
+      zoom: 0.43722890296442996
+  rag_pipeline_variables: []

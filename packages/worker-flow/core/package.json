@@ -1,0 +1,17 @@
+{
+  "name": "@mg/worker-flow-core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.vue",
+      "./src/*.d.ts",
+      "./src/*/index.ts",
+      "./src/*/index.vue"
+    ]
+  }
+}

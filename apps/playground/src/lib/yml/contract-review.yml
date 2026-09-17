@@ -1,0 +1,701 @@
+version: 0.7.0
+kind: app
+app:
+  name: '合同风险审查审批'
+  mode: workflow
+  icon: '📄'
+  icon_type: emoji
+  icon_background: '#FEF3C7'
+  description: '上传合同 → 解析切片 → 逐条审查 → 高风险人工审批 → 汇总通知'
+  use_icon_as_answer_icon: false
+
+workflow:
+  version: '0.1'
+  graph:
+    viewport:
+      x: 10.0
+      y: 40.0
+      zoom: 0.42
+    nodes:
+      - id: 'note_flow'
+        type: custom-note
+        position: { x: 80, y: -140 }
+        width: 560
+        height: 150
+        data:
+          type: note
+          title: ''
+          desc: ''
+          theme: yellow
+          author: 法务
+          showAuthor: true
+          text: |
+            合同风险审查
+            文档解析 → 条款切分 → 迭代审查
+            高风险条款过滤后抽取得分，超阈值挂起人工审批，再渲染报告并回调 OA。
+
+      - id: 'node_start'
+        type: custom
+        position: { x: 80, y: 280 }
+        width: 244
+        height: 118
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: start
+          title: '开始'
+          desc: '合同文件与审查参数'
+          variables:
+            - variable: contract_file
+              label: '合同文件'
+              type: file
+              required: true
+            - variable: contract_type
+              label: '合同类型'
+              type: select
+              required: true
+              options: [采购, 销售, 保密协议, 劳务]
+            - variable: party_name
+              label: '相对方名称'
+              type: text-input
+              required: true
+              max_length: 80
+            - variable: urgency
+              label: '加急审查'
+              type: checkbox
+              required: false
+              default: false
+            - variable: max_clause
+              label: '最多审查条款数'
+              type: number
+              required: false
+              default: 20
+
+      - id: 'node_doc'
+        type: custom
+        position: { x: 380, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: document-extractor
+          title: '解析合同正文'
+          desc: 'PDF / Word 抽成纯文本'
+          variable_selector: ['node_start', 'contract_file']
+          is_array_file: false
+
+      - id: 'node_kb'
+        type: custom
+        position: { x: 680, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: knowledge-retrieval
+          title: '检索审查要点'
+          desc: '按合同类型召回红线条款'
+          query_variable_selector: ['node_start', 'contract_type']
+          dataset_ids:
+            - 'dataset_legal_playbook_01'
+          retrieval_mode: multiple
+          multiple_retrieval_config:
+            top_k: 6
+            score_threshold: 0.55
+            reranking_enable: true
+            reranking_model:
+              provider: bce
+              model: bge-reranker-large
+          metadata_filtering_mode: manual
+          metadata_filtering_conditions:
+            logical_operator: or
+            conditions:
+              - id: 'mf_type'
+                name: contract_type
+                comparison_operator: is
+                value: '{{#node_start.contract_type#}}'
+
+      - id: 'node_split'
+        type: custom
+        position: { x: 980, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: '切分审查条款'
+          desc: '按标题/空行切成条款列表'
+          code_language: python3
+          code: |
+            def main(raw_text: str, max_items: int) -> dict:
+                chunks = [p.strip() for p in (raw_text or "").split("\n\n") if p.strip()]
+                items = chunks[: max(1, int(max_items))]
+                return {
+                    "clauses": items,
+                    "clause_count": len(items),
+                }
+          variables:
+            - variable: raw_text
+              value_selector: ['node_doc', 'text']
+            - variable: max_items
+              value_selector: ['node_start', 'max_clause']
+          outputs:
+            clauses:
+              type: array[string]
+            clause_count:
+              type: number
+
+      - id: 'node_iteration'
+        type: custom
+        position: { x: 1280, y: 160 }
+        width: 640
+        height: 320
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: iteration
+          title: '逐条风险审查'
+          desc: '并发审查每一条条款'
+          iterator_selector: ['node_split', 'clauses']
+          iterator_input_type: string
+          output_selector: ['node_llm_clause', 'text']
+          output_type: array[string]
+          start_node_id: 'node_iter_start'
+          is_parallel: true
+          parallel_nums: 4
+          error_handle_mode: continue-on-error
+          flatten_output: false
+
+      - id: 'node_iter_start'
+        type: custom-iteration-start
+        parentId: 'node_iteration'
+        extent: parent
+        expandParent: false
+        zIndex: 1001
+        position: { x: 36, y: 120 }
+        width: 180
+        height: 60
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: iteration-start
+          title: '迭代开始'
+          desc: '当前条款与序号'
+
+      - id: 'node_llm_clause'
+        type: custom
+        parentId: 'node_iteration'
+        extent: parent
+        expandParent: false
+        zIndex: 1001
+        position: { x: 280, y: 110 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: '单条条款评审'
+          desc: '输出风险等级与理由 JSON'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0.15
+          prompt_template:
+            - role: system
+              text: '你是合同审查律师。只审查当前这一条，输出 JSON：level(high|medium|low)、score(0-100)、reason、clause。'
+            - role: user
+              text: "合同类型：{{#node_start.contract_type#}}\n相对方：{{#node_start.party_name#}}\n红线资料：{{#node_kb.result#}}\n当前条款：{{#node_iter_start.item#}}"
+          context:
+            enabled: true
+            variable_selector: ['node_kb', 'result']
+          vision:
+            enabled: false
+          structured_output_enabled: true
+
+      - id: 'node_filter'
+        type: custom
+        position: { x: 2000, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: '筛高风险条款'
+          desc: '保留含 high 的评审，最多 8 条'
+          code_language: python3
+          code: |
+            def main(reviews) -> dict:
+                items = reviews if isinstance(reviews, list) else [reviews]
+                highs = [str(item) for item in items if item and "high" in str(item)]
+                return {"result": highs[:8], "high_count": len(highs)}
+          variables:
+            - variable: reviews
+              value_selector: ['node_iteration', 'output']
+          outputs:
+            result:
+              type: array[string]
+            high_count:
+              type: number
+
+      - id: 'node_extract'
+        type: custom
+        position: { x: 2300, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: parameter-extractor
+          title: '汇总风险分'
+          desc: '从审查结果抽最高分与结论'
+          query: ['node_iteration', 'output']
+          reasoning_mode: prompt
+          instruction: '根据全部条款评审 JSON，给出最高分、是否建议拒签、一句话结论。'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0
+          parameters:
+            - name: max_score
+              type: number
+              description: '最高风险分 0-100'
+              required: true
+            - name: recommend_reject
+              type: boolean
+              description: '是否建议拒签或退回修改'
+              required: true
+            - name: summary
+              type: string
+              description: '一句话审查结论'
+              required: true
+
+      - id: 'node_if_risk'
+        type: custom
+        position: { x: 2600, y: 260 }
+        width: 244
+        height: 120
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: if-else
+          title: '是否升级审批'
+          desc: '高分、建议拒签或加急都升级'
+          cases:
+            - case_id: 'need_human'
+              logical_operator: or
+              conditions:
+                - id: 'cond_score'
+                  varType: number
+                  variable_selector: ['node_extract', 'max_score']
+                  comparison_operator: '≥'
+                  value: 70
+                - id: 'cond_reject'
+                  varType: boolean
+                  variable_selector: ['node_extract', 'recommend_reject']
+                  comparison_operator: '='
+                  value: true
+                - id: 'cond_urgent'
+                  varType: boolean
+                  variable_selector: ['node_start', 'urgency']
+                  comparison_operator: '='
+                  value: true
+
+      - id: 'node_human'
+        type: custom
+        position: { x: 2920, y: 140 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: human-input
+          title: '法务人工审批'
+          desc: '挂起等待法务签署意见'
+          form_content: |
+            相对方：{{#node_start.party_name#}}
+            类型：{{#node_start.contract_type#}}
+            结论：{{#node_extract.summary#}}
+            最高分：{{#node_extract.max_score#}}
+            高风险条款：{{#node_filter.result#}}
+          inputs:
+            - type: paragraph
+              variable: counsel_note
+              label: '批注意见'
+              required: true
+              max_length: 800
+          user_actions:
+            - id: action_approve
+              title: '有条件通过'
+              button_type: primary
+            - id: action_reject
+              title: '退回修改'
+              button_type: ghost
+          delivery_methods:
+            - id: dm_web
+              type: webapp
+              enabled: true
+            - id: dm_email
+              type: email
+              enabled: true
+              config:
+                subject: '合同审查待审批'
+                debug_mode: false
+          timeout: 48
+          timeout_unit: hour
+
+      - id: 'node_code_human'
+        type: custom
+        position: { x: 3220, y: 140 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: '整理审批结果'
+          desc: '把按钮与批注收成一段话'
+          code_language: python3
+          code: |
+            def main(action: str, note: str, summary: str) -> dict:
+                decision = "有条件通过" if action == "action_approve" else "退回修改"
+                text = f"{decision}。法务意见：{(note or '').strip() or '无'}。机器结论：{summary}"
+                return {"decision_text": text, "need_oa": True}
+          variables:
+            - variable: action
+              value_selector: ['node_human', 'action']
+            - variable: note
+              value_selector: ['node_human', 'form_data']
+            - variable: summary
+              value_selector: ['node_extract', 'summary']
+          outputs:
+            decision_text:
+              type: string
+            need_oa:
+              type: boolean
+
+      - id: 'node_code_auto'
+        type: custom
+        position: { x: 2920, y: 400 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: '自动通过说明'
+          desc: '低风险走自动结论'
+          code_language: python3
+          code: |
+            def main(summary: str, score) -> dict:
+                return {
+                    "decision_text": f"自动通过（最高分 {score}）。{summary}",
+                    "need_oa": False,
+                }
+          variables:
+            - variable: summary
+              value_selector: ['node_extract', 'summary']
+            - variable: score
+              value_selector: ['node_extract', 'max_score']
+          outputs:
+            decision_text:
+              type: string
+            need_oa:
+              type: boolean
+
+      - id: 'node_agg'
+        type: custom
+        position: { x: 3520, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: variable-aggregator
+          title: '汇聚审查结论'
+          desc: '人工 / 自动两路合一'
+          output_type: string
+          variables:
+            - ['node_code_human', 'decision_text']
+            - ['node_code_auto', 'decision_text']
+
+      - id: 'node_template'
+        type: custom
+        position: { x: 3820, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: template-transform
+          title: '渲染审查报告'
+          desc: '拼出可回传 OA 的正文'
+          template: |
+            # 合同审查报告
+            - 相对方：{{ party }}
+            - 类型：{{ ctype }}
+            - 条款数：{{ count }}
+            - 最高风险分：{{ score }}
+            - 高风险摘录：
+            {{ highs }}
+            ## 结论
+            {{ decision }}
+          variables:
+            - variable: party
+              value_selector: ['node_start', 'party_name']
+            - variable: ctype
+              value_selector: ['node_start', 'contract_type']
+            - variable: count
+              value_selector: ['node_split', 'clause_count']
+            - variable: score
+              value_selector: ['node_extract', 'max_score']
+            - variable: highs
+              value_selector: ['node_filter', 'result']
+            - variable: decision
+              value_selector: ['node_agg', 'output']
+
+      - id: 'node_http'
+        type: custom
+        position: { x: 4120, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: http-request
+          title: '回写 OA'
+          desc: '把报告推到审批系统'
+          method: post
+          url: 'https://oa.internal.example.com/api/v1/contract-reviews'
+          headers: 'Content-Type: application/json'
+          params: ''
+          body:
+            type: json
+            data: |
+              {
+                "party": "{{#node_start.party_name#}}",
+                "type": "{{#node_start.contract_type#}}",
+                "report": {{#node_template.output#}}
+              }
+          authorization:
+            type: api-key
+            config:
+              type: bearer
+              api_key: replace-me
+              header: Authorization
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 30
+            max_write_timeout: 15
+          ssl_verify: true
+          error_strategy: retry
+          retry_config:
+            max_retries: 2
+            retry_interval: 1500
+
+      - id: 'node_end'
+        type: custom
+        position: { x: 4420, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: end
+          title: '结束'
+          desc: '返回报告与回写状态'
+          outputs:
+            - variable: report
+              value_selector: ['node_template', 'output']
+            - variable: decision
+              value_selector: ['node_agg', 'output']
+            - variable: high_risk_clauses
+              value_selector: ['node_filter', 'result']
+            - variable: oa_status
+              value_selector: ['node_http', 'status_code']
+
+    edges:
+      - id: 'e_start_doc'
+        source: 'node_start'
+        target: 'node_doc'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: start
+          targetType: document-extractor
+      - id: 'e_doc_kb'
+        source: 'node_doc'
+        target: 'node_kb'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: document-extractor
+          targetType: knowledge-retrieval
+      - id: 'e_kb_split'
+        source: 'node_kb'
+        target: 'node_split'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: knowledge-retrieval
+          targetType: code
+      - id: 'e_split_iter'
+        source: 'node_split'
+        target: 'node_iteration'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: code
+          targetType: iteration
+      - id: 'e_iter_start_llm'
+        source: 'node_iter_start'
+        target: 'node_llm_clause'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: iteration-start
+          targetType: llm
+      - id: 'e_iter_filter'
+        source: 'node_iteration'
+        target: 'node_filter'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: iteration
+          targetType: code
+      - id: 'e_filter_extract'
+        source: 'node_filter'
+        target: 'node_extract'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: code
+          targetType: parameter-extractor
+      - id: 'e_extract_if'
+        source: 'node_extract'
+        target: 'node_if_risk'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: parameter-extractor
+          targetType: if-else
+      - id: 'e_if_human'
+        source: 'node_if_risk'
+        target: 'node_human'
+        sourceHandle: need_human
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: human-input
+      - id: 'e_human_code'
+        source: 'node_human'
+        target: 'node_code_human'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: human-input
+          targetType: code
+      - id: 'e_if_auto'
+        source: 'node_if_risk'
+        target: 'node_code_auto'
+        sourceHandle: 'false'
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: code
+      - id: 'e_human_agg'
+        source: 'node_code_human'
+        target: 'node_agg'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: code
+          targetType: variable-aggregator
+      - id: 'e_auto_agg'
+        source: 'node_code_auto'
+        target: 'node_agg'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: code
+          targetType: variable-aggregator
+      - id: 'e_agg_tpl'
+        source: 'node_agg'
+        target: 'node_template'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: variable-aggregator
+          targetType: template-transform
+      - id: 'e_tpl_http'
+        source: 'node_template'
+        target: 'node_http'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: template-transform
+          targetType: http-request
+      - id: 'e_http_end'
+        source: 'node_http'
+        target: 'node_end'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: http-request
+          targetType: end
+
+  features:
+    file_upload:
+      enabled: true
+      allowed_file_types: [document]
+      allowed_file_extensions: [pdf, docx, txt]
+      allowed_file_upload_methods: [local_file, remote_url]
+      number_limits: 1
+    retriever_resource:
+      enabled: true
+    speech_to_text:
+      enabled: false
+    text_to_speech:
+      enabled: false
+
+  environment_variables:
+    - id: 'env_oa_api'
+      name: OA_API
+      value_type: string
+      value: 'https://oa.internal.example.com'
+      description: 'OA 回写地址'
+    - id: 'env_oa_token'
+      name: OA_TOKEN
+      value_type: secret
+      value: 'replace-me'
+      description: 'OA API 令牌'
+    - id: 'env_max_clause'
+      name: MAX_CLAUSE
+      value_type: number
+      value: '20'
+      description: '单次最多审查条款数'
+
+  conversation_variables: []

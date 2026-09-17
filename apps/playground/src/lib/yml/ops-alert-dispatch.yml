@@ -1,0 +1,635 @@
+version: 0.7.0
+kind: app
+app:
+  name: '运维告警闭环处置'
+  mode: workflow
+  icon: '🚨'
+  icon_type: emoji
+  icon_background: '#FEE2E2'
+  description: 'Webhook 收告警 → 分级 → P0 智能体诊断并轮询恢复 → 汇总通知'
+  use_icon_as_answer_icon: false
+
+workflow:
+  version: '0.1'
+  graph:
+    viewport:
+      x: 16.0
+      y: 40.0
+      zoom: 0.5
+    nodes:
+      - id: 'note_intro'
+        type: custom-note
+        position: { x: 80, y: -150 }
+        width: 520
+        height: 150
+        data:
+          type: note
+          title: ''
+          desc: ''
+          theme: pink
+          author: SRE
+          showAuthor: true
+          text: |
+            运维告警闭环
+            Webhook 入口，无需 Start。
+            P0：Agent 诊断后进入 Loop 轮询，恢复或超时退出。
+            P1：建值班单；其余只留档通知。
+
+      - id: 'node_webhook'
+        type: custom
+        position: { x: 80, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: trigger-webhook
+          title: '告警 Webhook'
+          desc: '接收监控推送'
+          webhook_url: ''
+          method: POST
+          content_type: application/json
+          async_mode: false
+          status_code: 200
+          response_body: '{"accepted":true}'
+          headers:
+            - name: X-Alert-Token
+              required: true
+          body:
+            - name: alert_name
+              type: string
+              required: true
+            - name: severity
+              type: string
+              required: true
+            - name: service
+              type: string
+              required: true
+            - name: fingerprint
+              type: string
+              required: false
+
+      - id: 'node_parse'
+        type: custom
+        position: { x: 380, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: '规范化告警'
+          desc: '等级、服务名、指纹'
+          code_language: python3
+          code: |
+            def main(payload) -> dict:
+                import json
+                body = payload if isinstance(payload, dict) else json.loads(payload or "{}")
+                sev = str(body.get("severity") or body.get("level") or "info").upper()
+                if sev in ("CRITICAL", "P0", "SEV1"):
+                    band = "P0"
+                elif sev in ("WARNING", "P1", "SEV2"):
+                    band = "P1"
+                else:
+                    band = "P2"
+                return {
+                    "band": band,
+                    "service": str(body.get("service") or "unknown"),
+                    "alert_name": str(body.get("alert_name") or body.get("title") or "untitled"),
+                    "fingerprint": str(body.get("fingerprint") or body.get("alert_name") or "na"),
+                    "raw": payload or "{}",
+                }
+          variables:
+            - variable: payload
+              value_selector: ['node_webhook', 'body']
+          outputs:
+            band:
+              type: string
+            service:
+              type: string
+            alert_name:
+              type: string
+            fingerprint:
+              type: string
+            raw:
+              type: string
+
+      - id: 'node_if_sev'
+        type: custom
+        position: { x: 680, y: 260 }
+        width: 244
+        height: 130
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: if-else
+          title: '告警分级'
+          desc: 'P0 诊断轮询，P1 建单'
+          cases:
+            - case_id: 'sev_p0'
+              logical_operator: and
+              conditions:
+                - id: 'cond_p0'
+                  varType: string
+                  variable_selector: ['node_parse', 'band']
+                  comparison_operator: is
+                  value: P0
+            - case_id: 'sev_p1'
+              logical_operator: and
+              conditions:
+                - id: 'cond_p1'
+                  varType: string
+                  variable_selector: ['node_parse', 'band']
+                  comparison_operator: is
+                  value: P1
+
+      - id: 'node_agent'
+        type: custom
+        position: { x: 1000, y: 40 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: agent
+          title: 'P0 诊断智能体'
+          desc: '查日志并给出处置建议'
+          agent_strategy_name: function_calling
+          agent_strategy_provider_name: langgenius/agent
+          agent_parameters:
+            instruction: '你是值班 SRE。根据告警判断是误报、容量还是代码回归，给出下一步命令级建议，不要空话。'
+            max_iteration: 4
+            model:
+              provider: deepseek
+              name: deepseek-chat
+              mode: chat
+              completion_params:
+                temperature: 0.2
+            tools:
+              - provider_id: google
+                provider_type: builtin
+                tool_name: google_search
+                tool_label: 搜同类故障
+          output_schema:
+            text:
+              type: string
+
+      - id: 'node_loop'
+        type: custom
+        position: { x: 1320, y: 0 }
+        width: 720
+        height: 340
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: loop
+          title: '轮询恢复'
+          desc: '最多 8 轮，成功则跳出'
+          start_node_id: 'node_loop_start'
+          loop_count: 8
+          logical_operator: and
+          error_handle_mode: continue-on-error
+          loop_variables:
+            - id: 'lvar_tries'
+              label: tries
+              var_type: number
+              value_type: constant
+              value: 0
+
+      - id: 'node_loop_start'
+        type: custom-loop-start
+        parentId: 'node_loop'
+        extent: parent
+        expandParent: false
+        zIndex: 1001
+        position: { x: 28, y: 130 }
+        width: 160
+        height: 56
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: loop-start
+          title: '循环开始'
+          desc: '当前轮次'
+
+      - id: 'node_http_status'
+        type: custom
+        parentId: 'node_loop'
+        extent: parent
+        expandParent: false
+        zIndex: 1001
+        position: { x: 220, y: 118 }
+        width: 220
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: http-request
+          title: '查询告警状态'
+          desc: '拉当前指纹是否恢复'
+          method: get
+          url: 'https://alert.internal.example.com/api/v1/alerts'
+          headers: 'Content-Type: application/json'
+          params: 'fingerprint={{#node_parse.fingerprint#}}&attempt={{#node_loop_start.index#}}'
+          body:
+            type: none
+            data: ''
+          authorization:
+            type: api-key
+            config:
+              type: bearer
+              api_key: replace-me
+              header: Authorization
+          timeout:
+            max_connect_timeout: 5
+            max_read_timeout: 15
+            max_write_timeout: 8
+          ssl_verify: true
+
+      - id: 'node_if_resolved'
+        type: custom
+        parentId: 'node_loop'
+        extent: parent
+        expandParent: false
+        zIndex: 1001
+        position: { x: 470, y: 100 }
+        width: 220
+        height: 110
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: if-else
+          title: '是否已恢复'
+          desc: 'resolved 则立刻退出循环'
+          cases:
+            - case_id: 'resolved'
+              logical_operator: or
+              conditions:
+                - id: 'cond_resolved'
+                  varType: string
+                  variable_selector: ['node_http_status', 'body']
+                  comparison_operator: contains
+                  value: resolved
+                - id: 'cond_200_ok'
+                  varType: number
+                  variable_selector: ['node_http_status', 'status_code']
+                  comparison_operator: '='
+                  value: 204
+
+      - id: 'node_loop_end'
+        type: custom
+        parentId: 'node_loop'
+        extent: parent
+        expandParent: false
+        zIndex: 1001
+        position: { x: 470, y: 240 }
+        width: 180
+        height: 60
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: loop-end
+          title: '退出循环'
+          desc: '已恢复，提前结束轮询'
+
+      - id: 'node_http_ticket'
+        type: custom
+        position: { x: 1000, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: http-request
+          title: '创建值班单'
+          desc: 'P1 写入值班系统'
+          method: post
+          url: 'https://oncall.internal.example.com/api/v1/tickets'
+          headers: 'Content-Type: application/json'
+          params: ''
+          body:
+            type: json
+            data: |
+              {
+                "service": "{{#node_parse.service#}}",
+                "title": "{{#node_parse.alert_name#}}",
+                "severity": "P1",
+                "fingerprint": "{{#node_parse.fingerprint#}}",
+                "payload": {{#node_parse.raw#}}
+              }
+          authorization:
+            type: api-key
+            config:
+              type: bearer
+              api_key: replace-me
+              header: Authorization
+          timeout:
+            max_connect_timeout: 8
+            max_read_timeout: 20
+            max_write_timeout: 10
+          ssl_verify: true
+          error_strategy: retry
+          retry_config:
+            max_retries: 2
+            retry_interval: 1000
+
+      - id: 'node_llm_p1'
+        type: custom
+        position: { x: 1300, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: 'P1 处置摘要'
+          desc: '给值班人一段可读说明'
+          model:
+            provider: deepseek
+            name: deepseek-chat
+            mode: chat
+            completion_params:
+              temperature: 0.3
+          prompt_template:
+            - role: system
+              text: '你是值班助理。用 5 行以内说明影响面、建议排查顺序、是否需要叫醒。'
+            - role: user
+              text: "告警：{{#node_parse.alert_name#}}\n服务：{{#node_parse.service#}}\n建单结果：{{#node_http_ticket.body#}}\n原文：{{#node_parse.raw#}}"
+          context:
+            enabled: false
+          vision:
+            enabled: false
+
+      - id: 'node_tpl_low'
+        type: custom
+        position: { x: 1000, y: 500 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: template-transform
+          title: '低优先级留档'
+          desc: 'P2 只记一条通知'
+          template: |
+            [{{ band }}] {{ service }} / {{ name }}
+            fingerprint={{ fp }}
+            已留档，不自动叫醒。
+          variables:
+            - variable: band
+              value_selector: ['node_parse', 'band']
+            - variable: service
+              value_selector: ['node_parse', 'service']
+            - variable: name
+              value_selector: ['node_parse', 'alert_name']
+            - variable: fp
+              value_selector: ['node_parse', 'fingerprint']
+
+      - id: 'node_agg'
+        type: custom
+        position: { x: 2140, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: variable-aggregator
+          title: '汇聚处置说明'
+          desc: '三路结果合一'
+          output_type: string
+          variables:
+            - ['node_agent', 'text']
+            - ['node_llm_p1', 'text']
+            - ['node_tpl_low', 'output']
+
+      - id: 'node_notify'
+        type: custom
+        position: { x: 2440, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: http-request
+          title: '推送值班频道'
+          desc: '把处置说明打到 IM'
+          method: post
+          url: 'https://im.example.com/hooks/ops'
+          headers: 'Content-Type: application/json'
+          params: ''
+          body:
+            type: json
+            data: |
+              {
+                "band": "{{#node_parse.band#}}",
+                "service": "{{#node_parse.service#}}",
+                "text": {{#node_agg.output#}}
+              }
+          timeout:
+            max_connect_timeout: 5
+            max_read_timeout: 10
+            max_write_timeout: 8
+          ssl_verify: true
+          error_strategy: continue-on-error
+
+      - id: 'node_end'
+        type: custom
+        position: { x: 2740, y: 280 }
+        width: 244
+        height: 98
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: end
+          title: '结束'
+          desc: '返回分级与通知状态'
+          outputs:
+            - variable: band
+              value_selector: ['node_parse', 'band']
+            - variable: summary
+              value_selector: ['node_agg', 'output']
+            - variable: notify_status
+              value_selector: ['node_notify', 'status_code']
+            - variable: fingerprint
+              value_selector: ['node_parse', 'fingerprint']
+
+    edges:
+      - id: 'e_hook_parse'
+        source: 'node_webhook'
+        target: 'node_parse'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: trigger-webhook
+          targetType: code
+      - id: 'e_parse_if'
+        source: 'node_parse'
+        target: 'node_if_sev'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: code
+          targetType: if-else
+      - id: 'e_if_agent'
+        source: 'node_if_sev'
+        target: 'node_agent'
+        sourceHandle: sev_p0
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: agent
+      - id: 'e_agent_loop'
+        source: 'node_agent'
+        target: 'node_loop'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: agent
+          targetType: loop
+      - id: 'e_loop_start_http'
+        source: 'node_loop_start'
+        target: 'node_http_status'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: loop-start
+          targetType: http-request
+      - id: 'e_http_if_res'
+        source: 'node_http_status'
+        target: 'node_if_resolved'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: http-request
+          targetType: if-else
+      - id: 'e_if_loop_end'
+        source: 'node_if_resolved'
+        target: 'node_loop_end'
+        sourceHandle: resolved
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: loop-end
+      - id: 'e_loop_agg'
+        source: 'node_loop'
+        target: 'node_agg'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: loop
+          targetType: variable-aggregator
+      - id: 'e_if_ticket'
+        source: 'node_if_sev'
+        target: 'node_http_ticket'
+        sourceHandle: sev_p1
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: http-request
+      - id: 'e_ticket_llm'
+        source: 'node_http_ticket'
+        target: 'node_llm_p1'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: http-request
+          targetType: llm
+      - id: 'e_p1_agg'
+        source: 'node_llm_p1'
+        target: 'node_agg'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: 'e_if_low'
+        source: 'node_if_sev'
+        target: 'node_tpl_low'
+        sourceHandle: 'false'
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: if-else
+          targetType: template-transform
+      - id: 'e_low_agg'
+        source: 'node_tpl_low'
+        target: 'node_agg'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: template-transform
+          targetType: variable-aggregator
+      - id: 'e_agg_notify'
+        source: 'node_agg'
+        target: 'node_notify'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: variable-aggregator
+          targetType: http-request
+      - id: 'e_notify_end'
+        source: 'node_notify'
+        target: 'node_end'
+        sourceHandle: source
+        targetHandle: target
+        type: custom
+        data:
+          sourceType: http-request
+          targetType: end
+
+  features:
+    file_upload:
+      enabled: false
+    retriever_resource:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    text_to_speech:
+      enabled: false
+
+  environment_variables:
+    - id: 'env_alert_api'
+      name: ALERT_API
+      value_type: string
+      value: 'https://alert.internal.example.com'
+      description: '告警中心地址'
+    - id: 'env_alert_token'
+      name: ALERT_TOKEN
+      value_type: secret
+      value: 'replace-me'
+      description: '告警中心令牌'
+    - id: 'env_oncall_api'
+      name: ONCALL_API
+      value_type: string
+      value: 'https://oncall.internal.example.com'
+      description: '值班单地址'
+    - id: 'env_oncall_token'
+      name: ONCALL_TOKEN
+      value_type: secret
+      value: 'replace-me'
+      description: '值班单令牌'
+    - id: 'env_im'
+      name: IM_WEBHOOK
+      value_type: string
+      value: 'https://im.example.com/hooks/ops'
+      description: 'IM 机器人地址'
+    - id: 'env_last_fp'
+      name: LAST_ALERT_FP
+      value_type: string
+      value: ''
+      description: '最近一次告警指纹'
+
+  conversation_variables: []

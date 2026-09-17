@@ -1,0 +1,11 @@
+{
+  "name": "@mg/playground",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@mg/worker-flow-core": "workspace:*",
+    "@mg/worker-flow-dsl": "workspace:*",
+    "@mg/worker-flow-editor": "workspace:*"
+  }
+}

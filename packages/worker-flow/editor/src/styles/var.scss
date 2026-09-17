@@ -1,0 +1,80 @@
+@import '@vue-flow/core/dist/style.css';
+@import '@vue-flow/minimap/dist/style.css';
+@import '@vue-flow/node-resizer/dist/style.css';
+
+/*
+ * Token 挂在 `.wf-theme`（画布根 / 宿主壳 / 传送浮层），不写 `:root`。
+ * 颜色/圆角/阴影/滚动条全部直接使用宿主的 Element Plus `--el-*` 变量。
+ * 仅保留工作流内部尺寸常量。
+ */
+.wf-theme,
+.wf-layer-popper {
+  color-scheme: light;
+
+  /* 工作流内部常量 */
+  --wf-node-width: 240px;
+  --wf-node-height: 90px;
+  --wf-note-min-height: 98px;
+  --wf-header-height: 56px;
+  --wf-panel-width: 400px;
+  --wf-minimap-width: 128px;
+  --wf-minimap-height: 88px;
+  --wf-dock-pad: 4px;
+  --wf-dock-gap: 6px;
+  --wf-dock-btn: 28px;
+  --wf-dock-icon: 14px;
+  --wf-node-more-gap: 4px;
+  --wf-dot-gap: 15px;
+  --wf-dot-size: 2px;
+  --wf-scrollbar-size: 6px;
+  --wf-dot-color: oklch(0.872 0.012 259.8);
+  --wf-canvas-bg: oklch(0.957 0.007 260.7);
+  --wf-minimap-mask: oklch(0.957 0.007 260.7 / 70%);
+  font-family: var(--el-font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wf-theme.dark,
+.wf-layer-popper.dark {
+  color-scheme: dark;
+  --wf-dot-color: oklch(0.313 0.029 265.2);
+  --wf-canvas-bg: oklch(0.168 0.012 260.6);
+  --wf-minimap-mask: oklch(0.168 0.012 260.6 / 70%);
+}
+.wf-theme,
+.wf-theme * {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--el-text-color-primary) 22%, transparent) transparent;
+}
+
+.wf-theme *::-webkit-scrollbar {
+  width: var(--wf-scrollbar-size);
+  height: var(--wf-scrollbar-size);
+}
+
+.wf-theme *::-webkit-scrollbar-track,
+.wf-theme *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.wf-theme *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--el-text-color-primary) 22%, transparent);
+  border-radius: 999px;
+}
+
+.wf-theme *::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--el-text-color-primary) 38%, transparent);
+}
+
+.wf-layer-popper {
+  padding: 0 !important;
+  min-width: unset !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.wf-layer-popper .el-popper__arrow {
+  display: none;
+}

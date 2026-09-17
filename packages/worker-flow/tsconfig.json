@@ -1,0 +1,8 @@
+{
+  "include": [],
+  "files": ["./forms/src/vite-env.d.ts"],
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler"
+  }
+}
