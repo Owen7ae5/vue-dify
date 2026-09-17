@@ -77,6 +77,7 @@ export default defineConfig(
         createTypeScriptImportResolver({
           project: ['./tsconfig.app.json', './tsconfig.node.json'],
           alwaysTryTypes: true,
+          noWarnOnMultipleProjects: true,
         }),
       ],
     },
