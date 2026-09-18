@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { KeyboardIcon } from '@lucide/vue'
-import { ElButton, ElDialog, ElTag, ElTooltip } from 'element-plus'
 import { useWorkflowHotkeys } from '@mg/worker-flow-editor'
 import { useLayerConfig } from '@mg/worker-flow-nodes/ui/surface/layer'
 
