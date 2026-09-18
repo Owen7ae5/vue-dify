@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ElButton, ElCard } from 'element-plus'
 import { BlockIcon } from '@mg/worker-flow-nodes/ui/index'
 import { useWorkflowValidation, type IssueGroup } from '@mg/worker-flow-editor'
 

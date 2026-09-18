@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ListChecksIcon, XIcon } from '@lucide/vue'
-import { ElBadge, ElButton, ElPopover, ElTooltip } from 'element-plus'
 import ChecklistGroup from './ChecklistGroup.vue'
 import { useWorkflowTheme, useWorkflowValidation } from '@mg/worker-flow-editor'
 import {

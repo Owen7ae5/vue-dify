@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ElDivider, ElInput, ElTooltip } from 'element-plus'
 import { BookOpen, Braces, MessagesSquare } from '@lucide/vue'
 import IssuesPanel from './IssuesPanel.vue'
 import AppModeToggle from './AppModeToggle.vue'

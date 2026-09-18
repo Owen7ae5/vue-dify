@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { MoonIcon, SunIcon } from '@lucide/vue'
-import { ElButton, ElTooltip } from 'element-plus'
 import { ThemeMode, useWorkflowTheme } from '@mg/worker-flow-editor'
 
 const { isDark, setTheme } = useWorkflowTheme()

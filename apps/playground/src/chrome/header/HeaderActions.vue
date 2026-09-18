@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  ElDropdown,
-  ElDropdownItem,
-  ElDropdownMenu,
-  ElMessage,
-  // ElUpload,
-  // type UploadFile,
-  // type UploadInstance,
-} from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { ref } from 'vue'
 import ToolbarButton from './ToolbarButton.vue'
 import { useGraphActions, useWorkflowDsl, useWorkflowTheme } from '@mg/worker-flow-editor'
