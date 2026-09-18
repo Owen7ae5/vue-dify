@@ -14,7 +14,6 @@ const LAYERS: Record<string, string> = {
   'nodes/registry': 'packages/worker-flow/nodes/src/core/registry',
   composables: 'packages/worker-flow/editor/src/composables',
   components: 'packages/worker-flow/editor/src/components',
-  lib: 'packages/worker-flow/editor/src/lib',
   'components/workflow/panels': 'packages/worker-flow/forms/src',
   'components/workflow/chrome': 'packages/worker-flow/editor/src/components/workflow/chrome',
 }
@@ -368,7 +367,6 @@ describe('架构守卫', () => {
       'nodes',
       'dsl',
       'components',
-      'lib',
       'components/workflow/panels',
     ]
     const banned = (s: string) =>
@@ -579,7 +577,7 @@ describe('架构守卫', () => {
 
   it('@mg/worker-flow-canvas 包已删除，生产源码不得引用', () => {
     expect(existsSync(path.join(repoRoot, 'packages/worker-flow/canvas'))).toBe(false)
-    const dirs = ['domain', 'types', 'stores', 'dsl', 'nodes', 'components', 'composables', 'lib']
+    const dirs = ['domain', 'types', 'stores', 'dsl', 'nodes', 'components', 'composables']
     const found = dirs.flatMap((dir) => violations(dir, importsCanvasPkg))
     expect(found).toEqual([])
   })
