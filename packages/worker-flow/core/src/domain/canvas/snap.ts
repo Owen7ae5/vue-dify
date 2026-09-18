@@ -227,22 +227,26 @@ function collectAlignedLines(moved: SnapBox[], others: SnapBox[]): HelperLine[] 
       const xValue = xAnchor(box, t)
       const xAligned = others.filter((other) => Math.abs(xAnchor(other, t) - xValue) <= LINE_EPS)
       if (xAligned.length) {
-        add(
-          'x',
-          xValue,
-          Math.min(box.y, ...xAligned.map((other) => other.y)),
-          Math.max(box.y + box.h, ...xAligned.map((other) => other.y + other.h)),
-        )
+        // ponytail:  采用增量最小值/最大值计算，而不是展开运算符
+        let xMin = box.y
+        let xMax = box.y + box.h
+        for (const other of xAligned) {
+          if (other.y < xMin) xMin = other.y
+          if (other.y + other.h > xMax) xMax = other.y + other.h
+        }
+        add('x', xValue, xMin, xMax)
       }
       const yValue = yAnchor(box, t)
       const yAligned = others.filter((other) => Math.abs(yAnchor(other, t) - yValue) <= LINE_EPS)
       if (yAligned.length) {
-        add(
-          'y',
-          yValue,
-          Math.min(box.x, ...yAligned.map((other) => other.x)),
-          Math.max(box.x + box.w, ...yAligned.map((other) => other.x + other.w)),
-        )
+        // ponytail: 采用增量最小值/最大值计算，而不是展开运算符
+        let yMin = box.x
+        let yMax = box.x + box.w
+        for (const other of yAligned) {
+          if (other.x < yMin) yMin = other.x
+          if (other.x + other.w > yMax) yMax = other.x + other.w
+        }
+        add('y', yValue, yMin, yMax)
       }
     }
   }
