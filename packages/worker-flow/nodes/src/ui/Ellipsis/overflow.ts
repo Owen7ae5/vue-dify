@@ -18,70 +18,41 @@ export type EllipsisTooltipOptions = {
   popperStyle?: Record<string, string>
 }
 
-/** line-clamp / 字体度量常有 1px 抖动，差这么多不算真溢出。 */
-const OVERFLOW_TOLERANCE_PX = 1
+/** scroll* / client* 系列 API 只返回整数，1px 以内按舍入噪声处理。 */
+const SCROLL_TOLERANCE_PX = 1
 
-function exceeds(content: number, visible: number) {
-  return content - visible > OVERFLOW_TOLERANCE_PX
-}
-
-/** 单行：内层内容宽大于外层可视宽才算超出（对齐 Naive Ellipsis）。 */
-export function isLineOverflowed(innerWidth: number, outerWidth: number) {
-  return exceeds(innerWidth, outerWidth)
-}
-
-/** 多行：scrollHeight 明显大于 offsetHeight 才算超出。 */
-export function isClampOverflowed(scrollHeight: number, offsetHeight: number) {
-  return exceeds(scrollHeight, offsetHeight)
-}
-
-export type ClampBox = {
-  scrollHeight: number
-  offsetHeight: number
-  scrollWidth: number
-  offsetWidth: number
-}
-
-/**
- * Chrome 会把 `-webkit-line-clamp` 元素的 scrollHeight 收成可视高度，
- * 只比可见盒子会漏检。快路径不够时再用未截断高度比一次。
- */
-export function measureClampOverflow(visible: ClampBox, unclampedScrollHeight: number) {
-  if (visible.offsetWidth < 1 || visible.offsetHeight < 1) return false
-  if (exceeds(visible.scrollWidth, visible.offsetWidth)) return true
+/** border-box 的小数宽减掉 border / padding，得到内容宽。 */
+function contentBoxWidth(el: HTMLElement) {
+  const style = getComputedStyle(el)
+  const px = (value: string) => parseFloat(value) || 0
   return (
-    isClampOverflowed(visible.scrollHeight, visible.offsetHeight) ||
-    isClampOverflowed(unclampedScrollHeight, visible.offsetHeight)
+    el.getBoundingClientRect().width -
+    px(style.paddingLeft) -
+    px(style.paddingRight) -
+    px(style.borderLeftWidth) -
+    px(style.borderRightWidth)
   )
 }
 
-/** 拷一份去掉 line-clamp 的节点，量真实内容高度。 */
-export function unclampedScrollHeight(el: HTMLElement): number {
-  const parent = el.parentElement
-  if (!parent) return el.scrollHeight
-  const clone = el.cloneNode(true) as HTMLElement
-  clone.removeAttribute('id')
-  clone.setAttribute('aria-hidden', 'true')
-  clone.style.position = 'absolute'
-  clone.style.left = '0'
-  clone.style.top = '0'
-  clone.style.visibility = 'hidden'
-  clone.style.pointerEvents = 'none'
-  clone.style.setProperty('height', 'auto')
-  clone.style.setProperty('max-height', 'none')
-  clone.style.overflow = 'visible'
-  clone.style.webkitLineClamp = 'unset'
-  clone.style.setProperty('line-clamp', 'unset')
-  clone.style.setProperty('width', `${el.offsetWidth}px`)
-  parent.appendChild(clone)
-  const height = clone.scrollHeight
-  clone.remove()
-  return height
+/** 单行：内层内容宽大于外层内容宽才算超出（两边都是小数宽，和浏览器判定一致）。 */
+export function readLineOverflow(outer: HTMLElement, inner: HTMLElement) {
+  return inner.getBoundingClientRect().width > contentBoxWidth(outer)
 }
 
-export function readClampOverflow(el: HTMLElement): boolean {
-  if (measureClampOverflow(el, el.scrollHeight)) return true
-  return measureClampOverflow(el, unclampedScrollHeight(el))
+/**
+ * Chrome 会把 `-webkit-line-clamp` 元素的 scrollHeight 收成可视高度，直接比会漏检。
+ * 同步摘掉 clamp 量一次真实内容高度再恢复：同一帧内完成不会闪烁，也比克隆节点准
+ * ——克隆按整数宽度换行，位置和真实排版可能不一样。
+ */
+export function readClampOverflow(el: HTMLElement) {
+  if (el.clientWidth < 1 || el.clientHeight < 1) return false
+  if (el.scrollWidth - el.clientWidth > SCROLL_TOLERANCE_PX) return true
+  const visible = el.clientHeight
+  const prev = el.style.webkitLineClamp
+  el.style.webkitLineClamp = 'unset'
+  const overflowed = el.scrollHeight - visible > SCROLL_TOLERANCE_PX
+  el.style.webkitLineClamp = prev
+  return overflowed
 }
 
 export function tooltipOptions(tooltip: boolean | EllipsisTooltipOptions): EllipsisTooltipOptions {

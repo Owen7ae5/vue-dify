@@ -78,20 +78,14 @@ describe('Ellipsis', () => {
       slots: { default: () => '很长的节点标题'.repeat(12) },
     })
     const outer = wrapper.get('.ellipsis').element as HTMLElement
-    vi.spyOn(outer, 'offsetHeight', 'get').mockReturnValue(40)
-    vi.spyOn(outer, 'offsetWidth', 'get').mockReturnValue(120)
+    const style = { webkitLineClamp: '2' } as CSSStyleDeclaration
+    Object.defineProperty(outer, 'style', { configurable: true, get: () => style })
+    vi.spyOn(outer, 'clientWidth', 'get').mockReturnValue(120)
+    vi.spyOn(outer, 'clientHeight', 'get').mockReturnValue(40)
     vi.spyOn(outer, 'scrollWidth', 'get').mockReturnValue(120)
-    vi.spyOn(outer, 'scrollHeight', 'get').mockReturnValue(40)
-
-    const parent = outer.parentElement
-    expect(parent).toBeTruthy()
-    if (!parent) return
-    const append = parent.appendChild.bind(parent)
-    vi.spyOn(parent, 'appendChild').mockImplementation((node) => {
-      const clone = append(node) as HTMLElement
-      vi.spyOn(clone, 'scrollHeight', 'get').mockReturnValue(96)
-      return clone
-    })
+    vi.spyOn(outer, 'scrollHeight', 'get').mockImplementation(() =>
+      style.webkitLineClamp === 'unset' ? 96 : 40,
+    )
 
     notify([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
     await nextTick()

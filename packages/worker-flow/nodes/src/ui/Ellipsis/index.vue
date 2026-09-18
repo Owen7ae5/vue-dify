@@ -5,7 +5,7 @@ import { ElTooltip } from 'element-plus'
 import { useLayerConfig } from '@mg/worker-flow-nodes/ui/surface/index'
 import { EDITOR_CHROME_UI_KEY } from '@mg/worker-flow-core/domain/ports'
 import type { EditorChromeUi } from '@mg/worker-flow-core/domain/ports'
-import { isLineOverflowed, readClampOverflow, tooltipOptions } from './overflow'
+import { readClampOverflow, readLineOverflow, tooltipOptions } from './overflow'
 import type { EllipsisExpandTrigger, EllipsisTooltipOptions } from './overflow'
 
 const props = withDefaults(
@@ -50,9 +50,7 @@ function measure() {
     return
   }
   const content = inner.value
-  overflowed.value = content
-    ? isLineOverflowed(content.getBoundingClientRect().width, outer.getBoundingClientRect().width)
-    : false
+  overflowed.value = content ? readLineOverflow(outer, content) : false
 }
 
 function onToggleExpand() {
