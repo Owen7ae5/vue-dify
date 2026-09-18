@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  commandFromGraphs,
-  removeEdgeCommand,
-  HistoryEvent,
-} from '@mg/worker-flow-core/domain/history'
+import { HistoryEvent } from '@mg/worker-flow-core/domain/history'
 import { presentGraph } from '@mg/worker-flow-core/domain/canvas'
 import { BlockEnum, EditorMode } from '@mg/worker-flow-core/types/workflow'
 import { EXAMPLE_DSL } from '@mg/worker-flow-dsl'
@@ -28,7 +24,7 @@ describe('history store', () => {
   })
   afterEach(() => disposeStores?.())
 
-  it('undoes and redoes an add-node command', () => {
+  it('undoes and redoes an add-node snapshot', () => {
     const canvas = useWorkflowStore()
     const history = useHistoryStore()
     const actions = useGraphActions()
@@ -71,7 +67,7 @@ describe('history store', () => {
     expect(canvas.nodes.some((node) => node.data.type === BlockEnum.LLM)).toBe(true)
   })
 
-  it('records panel edits and coalesces a typing burst into one undo step', () => {
+  it('records title edits and coalesces a typing burst into one undo step', () => {
     const canvas = useWorkflowStore()
     const history = useHistoryStore()
     const actions = useGraphActions()
@@ -87,6 +83,55 @@ describe('history store', () => {
 
     history.undo()
     expect(canvas.nodes[0]?.data.title).toBe(beforeTitle)
+  })
+
+  it('does not record ordinary panel config fields', () => {
+    const canvas = useWorkflowStore()
+    const history = useHistoryStore()
+    const actions = useGraphActions()
+    const llm = canvas.nodes.find((node) => node.data.type === BlockEnum.LLM)
+    expect(llm).toBeTruthy()
+    const count = history.historyCount
+
+    actions.updateNodeData(
+      llm!.id,
+      { model: { provider: 'openai', name: 'gpt-4', mode: 'chat' } },
+      BlockEnum.LLM,
+    )
+    expect(canvas.nodes.find((node) => node.id === llm!.id)?.data).toMatchObject({
+      model: { provider: 'openai', name: 'gpt-4' },
+    })
+    expect(history.historyCount).toBe(count)
+
+    // title 混着配置字段一起改也不记——补丁不限于 title/desc 时跳过
+    actions.updateNodeData(
+      llm!.id,
+      { title: 'mixed', model: { provider: 'x', name: 'y', mode: 'chat' } },
+      BlockEnum.LLM,
+    )
+    expect(history.historyCount).toBe(count)
+  })
+
+  it('does not record note body text; non-text note fields still record', () => {
+    const canvas = useWorkflowStore()
+    const history = useHistoryStore()
+    const actions = useGraphActions()
+
+    actions.addNoteAt({ x: 80, y: 80 })
+    const note = canvas.nodes.find((node) => node.data.type === BlockEnum.Note)
+    expect(note).toBeTruthy()
+    const count = history.historyCount
+
+    // 正文（打字路径同款补丁）不进工作流历史，Lexical 自管 undo
+    actions.updateNodeData(note!.id, { text: 'hello' }, BlockEnum.Note)
+    expect(canvas.nodes.find((node) => node.id === note!.id)?.data).toMatchObject({
+      text: 'hello',
+    })
+    expect(history.historyCount).toBe(count)
+
+    actions.updateNodeData(note!.id, { theme: 'cyan' }, BlockEnum.Note)
+    expect(history.historyCount).toBe(count + 1)
+    expect(history.historyEntries[0]?.event).toBe(HistoryEvent.NoteChange)
   })
 
   it('undo restores the panel target, not the first boxed node', () => {
@@ -141,6 +186,27 @@ describe('history store', () => {
     expect(canvas.nodes[0]?.data.title).toBe(beforeTitle)
   })
 
+  it('undo is not polluted by in-place edits after the snapshot', () => {
+    const canvas = useWorkflowStore()
+    const history = useHistoryStore()
+    const actions = useGraphActions()
+    const start = canvas.nodes[0]!
+    const beforeTitle = start.data.title
+    const beforeWidth = start.width
+
+    actions.updateNodeData(start.id, { title: 'recorded' })
+    // 快照必须深拷贝：之后的就地补丁不能改穿已入栈的前态
+    actions.beginPreview()
+    actions.previewNodeSize(start.id, (start.width ?? 100) + 40, start.height ?? 100)
+    actions.commitPreview()
+
+    history.undo()
+    expect(canvas.nodes[0]?.width).toBe(beforeWidth)
+    expect(canvas.nodes[0]?.data.title).toBe('recorded')
+    history.undo()
+    expect(canvas.nodes[0]?.data.title).toBe(beforeTitle)
+  })
+
   it('tags history entries and jumps to a listed step', () => {
     const canvas = useWorkflowStore()
     const history = useHistoryStore()
@@ -177,32 +243,27 @@ describe('history store', () => {
     expect(canvas.dirty).toBe(false)
   })
 
-  it('keeps a merge-flagged command that cannot merge into the window owner', () => {
+  it('only merges same-event data edits inside the 500ms window', () => {
     const canvas = useWorkflowStore()
     const history = useHistoryStore()
     const actions = useGraphActions()
     const start = canvas.nodes[0]!
 
-    // updateNodeData 以 'merge' 记录，推开 800ms merge 窗口
     actions.updateNodeData(start.id, { title: 'burst-1' })
     const count = history.historyCount
 
-    // 窗口内压入不可 merge 的 command（删边），不得被吞
-    const before = canvas.snapshot()
-    const after = {
-      ...before,
-      edges: before.edges.slice(1),
-    }
-    history.pushCommand(commandFromGraphs(before, after), { event: HistoryEvent.EdgeDelete }, true)
+    // 窗口内的不同事件（删边快照）不得被并进上一条
+    const snapshot = canvas.snapshot()
+    history.saveStateToHistory(
+      { event: HistoryEvent.EdgeDelete },
+      { ...snapshot, edges: snapshot.edges.slice(1) },
+    )
     expect(history.historyCount).toBe(count + 1)
 
-    // 同样验证显式 command 构造的路径
-    history.pushCommand(
-      removeEdgeCommand([canvas.edges[0]!]),
-      { event: HistoryEvent.EdgeDelete },
-      true,
-    )
-    expect(history.historyCount).toBe(count + 2)
+    // 同种结构事件也不合并：两次快速加节点是两条 undo
+    actions.addNodeAfter(BlockEnum.Code, start.id)
+    actions.addNodeAfter(BlockEnum.Code, start.id)
+    expect(history.historyCount).toBe(count + 3)
   })
 
   it('marks the document dirty on committed edits and clean after hydrate', () => {
@@ -231,11 +292,12 @@ describe('history store', () => {
     ui.setEditorMode(EditorMode.Preview)
     expect(ui.capabilities.historyRecord).toBe(false)
 
-    // preview 下直接 push 也不新增历史，但已有栈保留
-    const before = canvas.snapshot()
-    history.pushCommand(commandFromGraphs(before, { ...before, nodes: before.nodes.slice(1) }), {
-      event: HistoryEvent.NodeDelete,
-    })
+    // preview 下直接 save 也不新增历史，但已有栈保留
+    const snapshot = canvas.snapshot()
+    history.saveStateToHistory(
+      { event: HistoryEvent.NodeDelete },
+      { ...snapshot, nodes: snapshot.nodes.slice(1) },
+    )
     expect(history.historyCount).toBe(beforeCount)
     expect(history.canUndo).toBe(false)
 

@@ -12,7 +12,7 @@ import {
   presentGraph,
   withNestedScopePinned,
 } from '@mg/worker-flow-core/domain/canvas'
-import { classifyHistoryEvent, commandFromGraphs } from '@mg/worker-flow-core/domain/history'
+import { classifyHistoryEvent } from '@mg/worker-flow-core/domain/history'
 import type { HistoryTag } from '@mg/worker-flow-core/domain/history'
 import { isContainerType, type NodeRules } from '@mg/worker-flow-core/domain/node-rules'
 import type { HydrateOptions } from '@mg/worker-flow-editor/stores/workflow-meta/index'
@@ -103,17 +103,19 @@ export function useGraphSession(deps?: GraphSessionDeps) {
     ui.hydrateSelection(selectId, options?.openPanel ?? true)
     ui.requestApplyViewport()
     workflow.hydrateGraph(next, selectId)
+    // 对齐 Dify initializeWorkflowHistory：换文档后历史栈重播种，不能 undo 回上一份。
+    history.resetHistory()
     syncChromeAfterGraph(options?.selectId ?? ui.selectedNodeId)
   }
 
   /**
    * 提交下一张图。手势中若还开着 Preview，先 `commitPreview` 再打这条历史，
-   * 避免打字和整图注水各写一条。`record: 'merge'` 给连续改 data 用。
+   * 避免打字和整图注水各写一条。
    */
   function apply(
     next: WorkflowGraph,
     selectId?: string | null,
-    record: boolean | 'merge' = true,
+    record = true,
     options?: { openPanel?: boolean; focus?: boolean } & Partial<HistoryTag>,
   ) {
     if (history.isPreviewing()) history.commitPreview(liveGraph())
@@ -125,7 +127,7 @@ export function useGraphSession(deps?: GraphSessionDeps) {
       const tag = options?.event
         ? { event: options.event, meta: options.meta }
         : classifyHistoryEvent(before, after)
-      history.pushCommand(commandFromGraphs(before, after), tag, record === 'merge')
+      history.saveStateToHistory(tag, after)
     }
     const liftId = selectId === undefined ? ui.selectedNodeId : selectId
     if (selectId === undefined) {

@@ -12,7 +12,7 @@ Accepted（2026-09-12）
 
 ### 锁定
 
-1. **即时写回（1A）**：字段变更立即 `updateNodeData` + history merge；`nodeConfig` 的 draft/`dirty`/`saveDraft` 不当数据源（已废弃「草稿 → Save → 回图」目标）。
+1. **即时写回（1A）**：字段变更立即 `updateNodeData` 写回图（历史策略由 editor 侧按 Dify 规则收口：仅 title/desc/Note 非文本记历史）；`nodeConfig` 的 draft/`dirty`/`saveDraft` 不当数据源（已废弃「草稿 → Save → 回图」目标）。
 2. **双路径面板（2B）**：复杂节点保留自定义 `Panel.vue`；简单节点渐进只靠 `formSchema` + `SchemaDrivenPanel`。
 
 ### forms 允许清单

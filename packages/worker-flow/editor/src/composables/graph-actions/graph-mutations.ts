@@ -25,7 +25,7 @@ import type {
   InsertAt,
   InsertNodeInput,
 } from '@mg/worker-flow-core/domain/graph'
-import { HistoryEvent } from '@mg/worker-flow-core/domain/history'
+import { classifyDataPatch, HistoryEvent } from '@mg/worker-flow-core/domain/history'
 import type {
   NodeDataPatch,
   WorkflowGraph,
@@ -251,6 +251,9 @@ export function createGraphMutations(session: GraphSession) {
   /**
    * `expect` 传入时会在 dev 期校验目标节点的实际 type，不匹配即抛错。传数组表示
    * 「这几种类型都算匹配」，供一个面板服务多种节点的情况使用。
+   *
+   * 历史策略对齐 Dify：配置字段不进历史，只记 title / desc / Note 非文本变更；
+   * Note 正文经 previewNodeData 写回，由 Lexical 自带 undo 管。
    */
   function updateNodeData<K extends BlockEnum>(
     id: string,
@@ -258,15 +261,22 @@ export function createGraphMutations(session: GraphSession) {
     expect?: K | readonly K[],
   ) {
     assertNodeType(id, expect, liveGraph)
+    const node = workflow.nodes.find((item) => item.id === id)
+    if (!node) return
     if (history.isPreviewing()) {
-      const node = workflow.nodes.find((item) => item.id === id)
-      if (!node || isNoopDataPatch(node.data, patch)) return
+      if (isNoopDataPatch(node.data, patch)) return
       workflow.mutateNodeInPlace(id, {
         data: { ...node.data, ...patch } as WorkflowNode['data'],
       })
       return
     }
-    apply(fitParentContainer(patchNodeData(liveGraph(), id, patch), id, rules), undefined, 'merge')
+    const tag = classifyDataPatch(node, patch)
+    apply(
+      fitParentContainer(patchNodeData(liveGraph(), id, patch), id, rules),
+      undefined,
+      tag !== null,
+      tag ?? undefined,
+    )
   }
 
   /** 量高回写后撑开父盒。就地补丁，避免 ResizeObserver 触发整表重投。 */

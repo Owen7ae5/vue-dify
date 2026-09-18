@@ -541,7 +541,6 @@ describe('架构守卫', () => {
       'packages/worker-flow/core/src/domain/validation/GraphValidator.ts',
       'packages/worker-flow/core/src/domain/validation/NodeValidator.ts',
       'packages/worker-flow/core/src/domain/validation/EdgeValidator.ts',
-      'packages/worker-flow/core/src/domain/history/Command.ts',
       'packages/worker-flow/core/src/domain/history/index.ts',
       'packages/worker-flow/core/src/domain/variable/index.ts',
       'packages/worker-flow/core/src/domain/registry/nodeDescriptor.ts',

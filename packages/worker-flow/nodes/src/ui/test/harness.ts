@@ -691,20 +691,24 @@ function createNodeMetaStore(markDirty?: () => void) {
 }
 
 function createNodeHistoryStore() {
-  const isPreviewing = ref(false)
+  const previewing = ref(false)
+
+  function isPreviewing() {
+    return previewing.value
+  }
 
   function beginPreview() {
-    if (isPreviewing.value) return false
-    isPreviewing.value = true
+    if (previewing.value) return false
+    previewing.value = true
     return true
   }
 
   function commitPreview() {
-    isPreviewing.value = false
+    previewing.value = false
   }
 
   // eslint-disable-next-line @typescript-eslint/no-empty-function
-  function pushCommand() {}
+  function saveStateToHistory() {}
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   function undo() {}
   // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -716,7 +720,7 @@ function createNodeHistoryStore() {
     isPreviewing,
     beginPreview,
     commitPreview,
-    pushCommand,
+    saveStateToHistory,
     undo,
     redo,
     resetHistory,
@@ -747,13 +751,13 @@ function createNodeGraphActions(stores: {
   function apply(
     next: WorkflowGraph,
     selectId?: string | null,
-    record: boolean | 'merge' = true,
+    record = true,
     options: { openPanel?: boolean; focus?: boolean } = {},
   ) {
-    if (history.isPreviewing) history.commitPreview()
+    if (history.isPreviewing()) history.commitPreview()
 
     if (record && (liveGraph().nodes !== next.nodes || liveGraph().edges !== next.edges)) {
-      history.pushCommand()
+      history.saveStateToHistory()
     }
 
     const liftId = selectId === undefined ? ui.selectedNodeId : selectId

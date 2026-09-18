@@ -171,6 +171,29 @@ function onlyDescChanged(before: WorkflowNode | undefined, after: WorkflowNode) 
   )
 }
 
+/**
+ * 面板 data 补丁的历史标签，对齐 Dify：配置字段不进历史，
+ * 只记 title / desc / Note 非文本变更。返回 null 表示不记录。
+ * Note 的 `text` 正文由 Lexical 自带 undo 管，text-only 补丁同样不记。
+ */
+export function classifyDataPatch(
+  node: WorkflowNode | undefined,
+  patch: Record<string, unknown>,
+): HistoryTag | null {
+  if (!node) return null
+  const keys = Object.keys(patch)
+  if (isNote(node)) {
+    return keys.every((key) => key === 'text') ? null : tagFor(node, HistoryEvent.NoteChange)
+  }
+  if (keys.length === 1 && keys[0] === 'title') {
+    return tagFor(node, HistoryEvent.NodeTitleChange)
+  }
+  if (keys.length === 1 && keys[0] === 'desc') {
+    return tagFor(node, HistoryEvent.NodeDescriptionChange)
+  }
+  return null
+}
+
 export function historyEventLabel(event?: HistoryEvent) {
   if (!event) return '会话开始'
   return EVENT_LABEL[event]
@@ -188,8 +211,15 @@ export function historyItemLabel(item: HistoryListItem) {
   return `${titled} (${historyStepLabel(item.delta)})`
 }
 
+/** 列表用的宽松 tag：seed/首条状态可以没有事件，渲染成「会话开始」。 */
+type HistoryEntryTag = { event?: HistoryEvent; meta?: HistoryEventMeta }
+
 /** Future furthest-first, then current, then past newest-first — same order as Dify. */
-export function listHistoryEntries(past: HistoryTag[], future: HistoryTag[]): HistoryListItem[] {
+export function listHistoryEntries(
+  past: HistoryEntryTag[],
+  current: HistoryEntryTag | undefined,
+  future: HistoryEntryTag[],
+): HistoryListItem[] {
   if (!past.length && !future.length) return []
   const items: HistoryListItem[] = []
   for (const [index, entry] of future.entries()) {
@@ -200,7 +230,6 @@ export function listHistoryEntries(past: HistoryTag[], future: HistoryTag[]): Hi
       meta: entry.meta,
     })
   }
-  const current = past.at(-1)
   items.push({
     delta: 0,
     current: true,
