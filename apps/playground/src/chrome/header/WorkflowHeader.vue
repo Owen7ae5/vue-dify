@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { BookOpen, Braces, MessagesSquare } from '@lucide/vue'
 import IssuesPanel from './IssuesPanel.vue'
 import AppModeToggle from './AppModeToggle.vue'
@@ -7,7 +8,7 @@ import HeaderActions from './HeaderActions.vue'
 import HotkeyHelp from './HotkeyHelp.vue'
 import ThemeToggle from './ThemeToggle.vue'
 import ToolbarButton from './ToolbarButton.vue'
-import { useWorkflowMeta, useWorkflowVariables } from '@mg/worker-flow-editor'
+import { useWorkflowMeta, useWorkflowVariables, useWorkflowStore } from '@mg/worker-flow-editor'
 
 const {
   open: variablesOpen,
@@ -16,6 +17,9 @@ const {
   conversationEnabled,
 } = useWorkflowVariables()
 const { appName, setAppName } = useWorkflowMeta()
+const workflow = useWorkflowStore()
+
+const nodeCount = computed(() => workflow.nodes.length)
 </script>
 
 <template>
@@ -34,6 +38,10 @@ const { appName, setAppName } = useWorkflowMeta()
     <EditorModeToggle />
 
     <div class="workflow-header__end">
+      <div class="workflow-header__node-count">
+        <span class="workflow-header__node-count-label">节点数</span>
+        <span class="workflow-header__node-count-value">{{ nodeCount }}</span>
+      </div>
       <IssuesPanel />
       <ElTooltip content="环境变量" placement="bottom" :show-after="180">
         <ToolbarButton
@@ -119,6 +127,26 @@ const { appName, setAppName } = useWorkflowMeta()
   &__split {
     height: 18px;
     margin: 0 4px;
+  }
+
+  &__node-count {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--el-fill-color-light);
+    font-size: 12px;
+    color: var(--el-text-color-regular);
+  }
+
+  &__node-count-label {
+    color: var(--el-text-color-secondary);
+  }
+
+  &__node-count-value {
+    font-weight: 600;
+    color: var(--el-text-color-primary);
   }
 }
 </style>
