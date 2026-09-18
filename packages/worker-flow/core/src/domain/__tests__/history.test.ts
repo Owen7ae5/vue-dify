@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  classifyDataPatch,
   classifyHistoryEvent,
   HistoryEvent,
   historyEventLabel,
@@ -92,19 +93,36 @@ describe('domain/history', () => {
 
   it('lists future, current, then past with Dify step labels', () => {
     const items = listHistoryEntries(
-      [
-        { event: HistoryEvent.NodeAdd, meta: { nodeTitle: 'LLM' } },
-        { event: HistoryEvent.NodeDelete },
-      ],
+      [{ event: HistoryEvent.NodeAdd, meta: { nodeTitle: 'LLM' } }],
+      { event: HistoryEvent.NodeDelete },
       [{ event: HistoryEvent.NodeConnect }],
     )
-    expect(items.map((item) => item.delta)).toEqual([1, 0, -1, -2])
+    expect(items.map((item) => item.delta)).toEqual([1, 0, -1])
     expect(items[1]?.current).toBe(true)
     expect(historyItemLabel(items[1]!)).toBe('删除节点 (当前状态)')
-    expect(historyItemLabel(items[2]!)).toBe('删除节点 (1 步后退)')
-    expect(historyItemLabel(items[3]!)).toBe('LLM 添加节点 (2 步后退)')
+    expect(historyItemLabel(items[2]!)).toBe('LLM 添加节点 (1 步后退)')
     expect(historyItemLabel(items[0]!)).toBe('连接节点 (1 步前进)')
-    expect(listHistoryEntries([], [])).toEqual([])
+    expect(listHistoryEntries([], undefined, [])).toEqual([])
     expect(historyEventLabel()).toBe('会话开始')
+  })
+
+  it('classifies data patches like Dify: only title/desc and non-text note fields record', () => {
+    const start = startGraph().nodes[0]!
+    expect(classifyDataPatch(start, { title: 'x' })?.event).toBe(HistoryEvent.NodeTitleChange)
+    expect(classifyDataPatch(start, { desc: 'x' })?.event).toBe(HistoryEvent.NodeDescriptionChange)
+    // 普通配置字段不进历史
+    expect(classifyDataPatch(start, { variables: [] })).toBeNull()
+    // title 混着其他字段也不进
+    expect(classifyDataPatch(start, { title: 'x', variables: [] })).toBeNull()
+
+    const note: WorkflowNode = {
+      id: 'note-1',
+      type: CUSTOM_NODE,
+      position: { x: 40, y: 40 },
+      data: getDefaultNodeData(BlockEnum.Note),
+    }
+    // Note 正文（Lexical 自管 undo）不进历史，非文本字段记 NoteChange
+    expect(classifyDataPatch(note, { text: 'hello' })).toBeNull()
+    expect(classifyDataPatch(note, { theme: 'cyan' })?.event).toBe(HistoryEvent.NoteChange)
   })
 })

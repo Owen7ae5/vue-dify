@@ -1,6 +1,6 @@
 /**
  * 导入导出 / 剪贴板。YAML 读写走 `currentGraph()`（持久态），粘贴算图走 `liveGraph()`
- * 再 `apply`。换文档必须 `history.resetHistory()`，否则旧栈会 undo 回上一份工作流。
+ * 再 `apply`。换文档的历史栈重播种由 `hydrateGraph` 统一收口。
  */
 import saveAs from 'file-saver'
 import { toRaw } from 'vue'
@@ -20,18 +20,8 @@ import { createNodeId } from '@mg/worker-flow-core/utils/id'
 import type { GraphSession } from './session'
 
 export function createIoActions(session: GraphSession) {
-  const {
-    canvas,
-    ui,
-    meta,
-    history,
-    liveGraph,
-    currentGraph,
-    apply,
-    hydrateGraph,
-    copyTargetIds,
-    rules,
-  } = session
+  const { canvas, ui, meta, liveGraph, currentGraph, apply, hydrateGraph, copyTargetIds, rules } =
+    session
 
   function writeClipboard(clip: WorkflowGraph) {
     const rawClip = toRaw(clip)
@@ -123,10 +113,9 @@ export function createIoActions(session: GraphSession) {
     })
   }
 
-  /** 整份替换。先清历史再 hydrate，viewport 随 DSL 灌入，不要残留上一份镜头。 */
+  /** 整份替换。hydrate 会重播种历史，viewport 随 DSL 灌入，不残留上一份镜头。 */
   function importYaml(source: string) {
     const doc = parseDslDocument(source, rules)
-    history.resetHistory()
     hydrateGraph(doc.graph, {
       name: doc.name,
       description: doc.description,
@@ -143,7 +132,6 @@ export function createIoActions(session: GraphSession) {
   }
 
   function resetToStart() {
-    history.resetHistory()
     hydrateGraph(createStartGraph(createNodeId()), {
       name: '未命名工作流',
       mode: AppMode.Workflow,

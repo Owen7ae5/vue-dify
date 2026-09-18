@@ -2,29 +2,41 @@ import { computed, markRaw, reactive, shallowRef } from 'vue'
 import useContext from '@mg/worker-flow-editor/stores/use-context'
 import {
   classifyHistoryEvent,
-  commandFromGraphs,
+  HistoryEvent,
   listHistoryEntries,
-  mergeUpdateNodeData,
-  WorkflowCommandType,
 } from '@mg/worker-flow-core/domain/history'
 import { clickAfterRestore } from '@mg/worker-flow-core/domain/chrome'
-import { cloneGraph, contentsChanged } from '@mg/worker-flow-core/domain/graph'
+import { cloneGraph, contentsChanged, markSelected } from '@mg/worker-flow-core/domain/graph'
 import { persistLayers } from '@mg/worker-flow-core/domain/canvas'
-import type { HistoryTag, WorkflowCommand } from '@mg/worker-flow-core/domain/history'
+import type { HistoryEventMeta, HistoryTag } from '@mg/worker-flow-core/domain/history'
 import type { PersistentGraph, WorkflowGraph } from '@mg/worker-flow-core/types/workflow'
 import type { HistoryStoreDeps } from './index.type'
 
 export const MAX_HISTORY = 100
-const HISTORY_MERGE_MS = 800
+const HISTORY_MERGE_MS = 500
 
-type HistoryRecord = HistoryTag & {
-  command: WorkflowCommand
+/** 只对连击型 data 事件合并（对齐 Dify 500ms debounce 的真实目的：打字爆发）。
+ * 结构事件是离散手势，两次快速加节点必须留两条，否则 undo 步数被偷。 */
+const MERGEABLE_EVENTS = new Set<HistoryEvent>([
+  HistoryEvent.NodeTitleChange,
+  HistoryEvent.NodeDescriptionChange,
+  HistoryEvent.NodeChange,
+  HistoryEvent.NoteChange,
+])
+
+type HistoryRecord = {
+  event?: HistoryEvent
+  meta?: HistoryEventMeta
+  graph: PersistentGraph
   panelTargetId: string | null
 }
 
 /**
- * 历史栈只持语义 Command。手势 Preview 的快照仍在这里，不在 composable 闭包。
- * 条目带着 panelTargetId：undo 后面板指回当时那个人。
+ * 历史栈对齐 Dify 快照模型：`current` slot 是最近一次保存的整图快照
+ * （对齐 `workflowHistory`），`past`/`future` 是前后状态链。条目不再存
+ * 语义 Command，undo/redo 直接恢复快照。500ms 内同事件的连续保存合并为一条
+ * （对齐 `saveStateToHistory` 的 debounce）。快照经 `markSelected` 剥掉
+ * 选中态，对齐 `sanitizeWorkflowHistory`。
  * 写入、撤销、重做受 `recordable` 能力开关控制；EditorMode.Preview 下会关闭。
  */
 export function createGraphHistory(hooks: {
@@ -36,9 +48,10 @@ export function createGraphHistory(hooks: {
 }) {
   const past = shallowRef<HistoryRecord[]>([])
   const future = shallowRef<HistoryRecord[]>([])
-  let mergingHistory = false
-  let mergeTimer = 0
+  const current = shallowRef<HistoryRecord | null>(null)
+  let previewing = false
   let previewBefore: PersistentGraph | null = null
+  let lastSaveAt = 0
 
   const canUndo = computed(() => hooks.recordable() && past.value.length > 0)
   const canRedo = computed(() => hooks.recordable() && future.value.length > 0)
@@ -46,99 +59,103 @@ export function createGraphHistory(hooks: {
   const historyEntries = computed(() =>
     listHistoryEntries(
       past.value.map(({ event, meta }) => ({ event, meta })),
+      current.value ? { event: current.value.event, meta: current.value.meta } : undefined,
       future.value.map(({ event, meta }) => ({ event, meta })),
     ),
   )
 
-  function clearHistoryMerge() {
-    mergingHistory = false
-    if (mergeTimer) {
-      globalThis.clearTimeout(mergeTimer)
-      mergeTimer = 0
-    }
+  function sanitize(graph: PersistentGraph): PersistentGraph {
+    return markSelected(graph, null)
   }
 
-  function toRecord(command: WorkflowCommand, tag: HistoryTag): HistoryRecord {
+  /** 入栈必须深拷贝：persistLayers 产出的节点与 live 共享引用，就地补丁会改穿快照。 */
+  function toRecord(graph: PersistentGraph, tag: HistoryTag): HistoryRecord {
     return {
-      command: markRaw(command),
+      graph: markRaw(cloneGraph(sanitize(graph))),
       panelTargetId: hooks.panelTarget(),
       event: tag.event,
       ...(tag.meta ? { meta: tag.meta } : {}),
     }
   }
 
+  function seedCurrent() {
+    current.value = {
+      graph: markRaw(sanitize(hooks.snapshot())),
+      panelTargetId: hooks.panelTarget(),
+    }
+  }
+
   function abortPreview() {
+    previewing = false
     previewBefore = null
   }
 
   function isPreviewing() {
-    return previewBefore != null
+    return previewing
   }
 
+  /** 手势起点仍拍快照：commit 时靠它判空编辑、分类事件。 */
   function beginPreview(graph: PersistentGraph) {
-    if (previewBefore || !hooks.recordable()) return false
+    if (previewing || !hooks.recordable()) return false
+    previewing = true
     previewBefore = markRaw(cloneGraph(graph))
     return true
   }
 
   function commitPreview(live: WorkflowGraph) {
-    const snapshot = previewBefore
-    previewBefore = null
-    if (!snapshot || !hooks.recordable()) return
-    if (!contentsChanged(snapshot, live)) return
-    clearHistoryMerge()
-    pushCommand(
-      commandFromGraphs(snapshot, persistLayers(live)),
-      classifyHistoryEvent(snapshot, live),
-    )
+    const before = previewBefore
+    abortPreview()
+    if (!before || !hooks.recordable()) return
+    if (!contentsChanged(before, live)) return
+    saveStateToHistory(classifyHistoryEvent(before, live), persistLayers(live))
   }
 
-  function pushCommand(command: WorkflowCommand, tag: HistoryTag, merge = false) {
+  /**
+   * 入栈一条新状态。`after` 是事件发生后的整图；撤销用的前态由 `current`
+   * 链提供，调用方不用传 before。可合并事件 500ms 内的连续保存替换 `current`。
+   * 调用方已保证是真编辑（apply 查引用、commitPreview 查 contentsChanged），
+   * 这里不再做内容判重——contentsChanged 不比较边，纯边变更会被误吞。
+   */
+  function saveStateToHistory(tag: HistoryTag, after: PersistentGraph) {
     if (!hooks.recordable()) return
-    const last = past.value.at(-1)
+    const now = Date.now()
+    const record = toRecord(after, tag)
     if (
-      merge &&
-      mergingHistory &&
-      last?.command.type === WorkflowCommandType.UpdateNodeData &&
-      command.type === WorkflowCommandType.UpdateNodeData
+      current.value?.event === tag.event &&
+      MERGEABLE_EVENTS.has(tag.event) &&
+      now - lastSaveAt < HISTORY_MERGE_MS
     ) {
-      past.value = [
-        ...past.value.slice(0, -1),
-        toRecord(mergeUpdateNodeData(last.command, command), last),
-      ]
-      return
-    }
-    // merge 窗口内不可 merge 的 command 仍要落栈——吞掉会缺步且 future 残留。
-    past.value = [...past.value.slice(-(MAX_HISTORY - 1)), toRecord(command, tag)]
-    future.value = []
-    if (merge) {
-      mergingHistory = true
-      mergeTimer = globalThis.setTimeout(() => {
-        mergingHistory = false
-        mergeTimer = 0
-      }, HISTORY_MERGE_MS)
+      current.value = record
     } else {
-      clearHistoryMerge()
+      if (current.value) {
+        past.value = [...past.value.slice(-(MAX_HISTORY - 1)), current.value]
+      }
+      current.value = record
+      future.value = []
     }
+    lastSaveAt = now
   }
 
   function resetHistory() {
-    clearHistoryMerge()
     abortPreview()
+    lastSaveAt = 0
     past.value = []
     future.value = []
+    seedCurrent()
   }
 
+  /** 撤销恢复被撤销条目的 panelTarget；redo 恢复条目自身的目标。 */
   function undo() {
     if (!hooks.recordable()) return
     const prev = past.value.at(-1)
     if (!prev) return
     abortPreview()
-    clearHistoryMerge()
-    const live = hooks.snapshot()
+    lastSaveAt = 0
     past.value = past.value.slice(0, -1)
-    future.value = [...future.value, prev]
-    hooks.restore(prev.command.undo(live), prev.panelTargetId)
+    if (current.value) future.value = [...future.value, current.value]
+    const panelTargetId = current.value?.panelTargetId ?? null
+    current.value = prev
+    hooks.restore(prev.graph, panelTargetId)
   }
 
   function redo() {
@@ -146,11 +163,11 @@ export function createGraphHistory(hooks: {
     const next = future.value.at(-1)
     if (!next) return
     abortPreview()
-    clearHistoryMerge()
-    const live = hooks.snapshot()
+    lastSaveAt = 0
     future.value = future.value.slice(0, -1)
-    past.value = [...past.value, next]
-    hooks.restore(next.command.apply(live), next.panelTargetId)
+    if (current.value) past.value = [...past.value, current.value]
+    current.value = next
+    hooks.restore(next.graph, next.panelTargetId)
   }
 
   function jumpHistory(delta: number) {
@@ -160,12 +177,14 @@ export function createGraphHistory(hooks: {
     for (let i = 0; i < steps; i++) run()
   }
 
+  seedCurrent()
+
   return {
     canUndo,
     canRedo,
     historyCount,
     historyEntries,
-    pushCommand,
+    saveStateToHistory,
     resetHistory,
     undo,
     redo,

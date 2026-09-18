@@ -65,7 +65,6 @@ let pendingCaret: { x: number; y: number } | undefined
 
 function enterEdit(point?: { x: number; y: number }) {
   if (!noteInteract.value || !clickSelected.value) return
-  typing.begin()
   pendingCaret = point
   editing.value = true
 }
@@ -77,7 +76,7 @@ watch(sessionRef, (session) => {
 
 function leaveEdit() {
   editing.value = false
-  typing.commit()
+  typing.flush()
 }
 
 function noteIntent(
