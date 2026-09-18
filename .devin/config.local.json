@@ -13,7 +13,11 @@
       "Exec(npx tsc)",
       "Exec(pnpm)",
       "Exec(wc)",
-      "Exec(npx)"
+      "Exec(npx)",
+      "Exec(git)",
+      "Exec(curl)",
+      "Exec(grep)",
+      "Exec(cat)"
     ]
   }
 }
