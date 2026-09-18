@@ -64,3 +64,48 @@
     color: var(--el-text-color-secondary);
   }
 }
+
+@mixin node-base-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--el-bg-color);
+  border: 1px solid transparent;
+  border-radius: calc(var(--el-border-radius-base) * 1.6);
+  box-shadow: var(--el-box-shadow-lighter);
+  @include node-hover-chrome;
+  @include node-handle;
+  @include node-issue-dot;
+  @include node-title-ellipsis;
+}
+
+@mixin node-selected-state {
+  &--selected,
+  &--clicked {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 0 0 1px var(--el-color-primary);
+
+    &:hover {
+      box-shadow:
+        0 0 0 1px var(--el-color-primary),
+        var(--el-box-shadow-light);
+    }
+  }
+}
+
+@mixin node-title-common {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--el-text-color-primary);
+}
+
+@mixin node-desc-common {
+  flex-shrink: 0;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--el-text-color-secondary);
+}

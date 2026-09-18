@@ -137,20 +137,10 @@ const chromeStyle = {
 @use './node-chrome.scss' as chrome;
 
 .container-node {
-  position: relative;
-  display: flex;
-  flex-direction: column;
   width: 100%;
   height: 100%;
   padding: 0;
-  background: var(--el-bg-color);
-  border: 1px solid transparent;
-  border-radius: calc(var(--el-border-radius-base) * 1.6);
-  box-shadow: var(--el-box-shadow-lighter);
-  @include chrome.node-hover-chrome;
-  @include chrome.node-handle;
-  @include chrome.node-issue-dot;
-  @include chrome.node-title-ellipsis;
+  @include chrome.node-base-container;
 
   &--selected,
   &--clicked {
@@ -185,19 +175,10 @@ const chromeStyle = {
 }
 
 .container-node__title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  line-height: 20px;
-  color: var(--el-text-color-primary);
+  @include chrome.node-title-common;
 }
 
 .container-node__desc {
-  flex-shrink: 0;
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--el-text-color-secondary);
+  @include chrome.node-desc-common;
 }
 </style>

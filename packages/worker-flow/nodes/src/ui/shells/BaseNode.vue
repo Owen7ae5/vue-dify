@@ -168,97 +168,67 @@ onBeforeUnmount(() => {
 
 .base-node {
   --node-padding: 12px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
   width: var(--wf-node-width);
   min-height: var(--wf-node-height);
   padding: var(--node-padding);
-  background: var(--el-bg-color);
-  border: 1px solid transparent;
-  border-radius: calc(var(--el-border-radius-base) * 1.6);
-  box-shadow: var(--el-box-shadow-lighter);
-  @include chrome.node-hover-chrome;
-  @include chrome.node-handle;
-  @include chrome.node-issue-dot;
-  @include chrome.node-title-ellipsis;
+  @include chrome.node-base-container;
+  @include chrome.node-selected-state;
 
-  &--selected,
-  &--clicked {
-    border-color: var(--el-color-primary);
-    box-shadow: 0 0 0 1px var(--el-color-primary);
+  .base-node__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-    &:hover {
-      box-shadow:
-        0 0 0 1px var(--el-color-primary),
-        var(--el-box-shadow-light);
+  .base-node__title {
+    @include chrome.node-title-common;
+  }
+
+  .base-node__desc {
+    @include chrome.node-desc-common;
+  }
+
+  .base-node__body {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .base-node__chip {
+    max-width: 100%;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .base-node__branches {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .base-node__branch-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 22px;
+    padding-right: 4px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+
+    :deep(.add-node-btn) {
+      right: calc(-8px - var(--node-padding));
     }
-  }
-}
 
-.base-node__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.base-node__title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  line-height: 20px;
-  color: var(--el-text-color-primary);
-}
-
-.base-node__desc {
-  flex-shrink: 0;
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--el-text-color-secondary);
-}
-
-.base-node__body {
-  margin-top: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.base-node__chip {
-  max-width: 100%;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-regular);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.base-node__branches {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.base-node__branch-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: 22px;
-  padding-right: 4px;
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-
-  :deep(.add-node-btn) {
-    right: calc(-8px - var(--node-padding));
-  }
-
-  :deep(.vue-flow__handle-right:not([data-connect-layer])) {
-    right: calc(-1 * var(--node-padding));
+    :deep(.vue-flow__handle-right:not([data-connect-layer])) {
+      right: calc(-1 * var(--node-padding));
+    }
   }
 }
 </style>
