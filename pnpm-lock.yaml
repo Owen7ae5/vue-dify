@@ -296,9 +296,6 @@ importers:
       '@mg/worker-flow-core':
         specifier: workspace:*
         version: link:../core
-      '@mg/worker-flow-dsl':
-        specifier: workspace:*
-        version: link:../dsl
       '@mg/worker-flow-forms':
         specifier: workspace:*
         version: link:../forms
@@ -320,6 +317,10 @@ importers:
       vue:
         specifier: '>=3.5.0'
         version: 3.5.42(typescript@6.0.3)
+    devDependencies:
+      '@mg/worker-flow-dsl':
+        specifier: workspace:*
+        version: link:../dsl
 
 packages:
 
