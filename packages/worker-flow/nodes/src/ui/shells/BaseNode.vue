@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
       <BlockIcon :type="data.type" />
       <div class="base-node__title-wrap">
         <div class="base-node__title">
-          <Ellipsis :line-clamp="2">{{ data.title }}</Ellipsis>
+          <Ellipsis :line-clamp="1" :tooltip="false">{{ data.title }}</Ellipsis>
           <span
             v-if="badge"
             class="base-node__issue"
