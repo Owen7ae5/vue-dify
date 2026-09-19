@@ -2,7 +2,8 @@
  * 编辑器 UI 态：选中、面板、手型、剪贴板、Toast、焦点。
  * 画布交互在 `useCanvasStore`；编辑器 UI 态在 `useUiStore`。
  */
-import { computed, getCurrentScope, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
+import { useTimeoutFn } from '@vueuse/core'
 import useContext from '@mg/worker-flow-editor/stores/use-context'
 import {
   DEFAULT_EDITOR_VIEWPORT,
@@ -44,8 +45,20 @@ export function createEditorChrome(workflow: WorkflowStore) {
   const zoomToSeq = ref(0)
   const zoomToTarget = ref(1)
   const relayoutingCanvas = ref(false)
-  let noticeTimer = 0
-  let suppressTimer: ReturnType<typeof globalThis.setTimeout> | undefined
+  const noticeDelay = useTimeoutFn(
+    () => {
+      notice.value = null
+    },
+    2200,
+    { immediate: false },
+  )
+  const paneClickGuard = useTimeoutFn(
+    () => {
+      suppressPaneClick.value = false
+    },
+    200,
+    { immediate: false },
+  )
 
   const selectedNode = computed(
     () => workflow.nodes.find((node) => node.id === selectedNodeId.value) ?? null,
@@ -81,10 +94,7 @@ export function createEditorChrome(workflow: WorkflowStore) {
   function flashNotice(message: string) {
     notice.value = message
     if (typeof window === 'undefined') return
-    window.clearTimeout(noticeTimer)
-    noticeTimer = window.setTimeout(() => {
-      notice.value = null
-    }, 2200)
+    noticeDelay.start()
   }
 
   function setVariablesOpen(open: boolean) {
@@ -137,10 +147,7 @@ export function createEditorChrome(workflow: WorkflowStore) {
 
   function armPaneClickGuard() {
     suppressPaneClick.value = true
-    globalThis.clearTimeout(suppressTimer)
-    suppressTimer = globalThis.setTimeout(() => {
-      suppressPaneClick.value = false
-    }, 200)
+    paneClickGuard.start()
   }
 
   function requestFocus(id: string | null) {
@@ -210,13 +217,6 @@ export function createEditorChrome(workflow: WorkflowStore) {
 
   function setEditorViewportWidth(width: number) {
     if (width > 0) editorViewportWidth.value = width
-  }
-
-  if (getCurrentScope()) {
-    onScopeDispose(() => {
-      window.clearTimeout(noticeTimer)
-      globalThis.clearTimeout(suppressTimer)
-    })
   }
 
   return {
