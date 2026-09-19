@@ -207,8 +207,7 @@ export function historyStepLabel(delta: number) {
 
 export function historyItemLabel(item: HistoryListItem) {
   const base = historyEventLabel(item.event)
-  const title =
-    item.event === HistoryEvent.LayoutOrganize ? undefined : item.meta?.nodeTitle
+  const title = item.event === HistoryEvent.LayoutOrganize ? undefined : item.meta?.nodeTitle
   const titled = title ? `${title} ${base}` : base
   return `${titled} (${historyStepLabel(item.delta)})`
 }
