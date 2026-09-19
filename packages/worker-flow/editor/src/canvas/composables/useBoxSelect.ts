@@ -1,4 +1,5 @@
 import { watch } from 'vue'
+import { tryOnScopeDispose } from '@vueuse/core'
 import {
   BoxSelectEnd,
   filterBoxSelectIds,
@@ -217,6 +218,11 @@ export function useBoxSelect(ctx: CanvasContext): BoxSelectApi {
     if (!ui.selectedNodeId) actions.syncLayer()
     swallowNextPaneClick()
   }
+
+  tryOnScopeDispose(() => {
+    window.clearTimeout(ignorePaneClickTimer)
+    stopSelectionAutoPan()
+  })
 
   return {
     get ignoreNextPaneClick() {
