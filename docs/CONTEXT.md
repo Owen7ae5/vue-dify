@@ -14,7 +14,7 @@
 
 依赖方向：`editor → nodes / forms / dsl / core`，`nodes → {core, forms}`，`dsl → core`。`nodes` 对 dsl 只在测试 harness。原 `canvas` 包已并入 `editor/src/canvas/`。ADR 见 `packages/worker-flow/docs/adr.md`。
 
-stores 不是 Pinia：`provideEditorStores()` 按编辑器树 provide/inject（`useContext`），多实例各自隔离（见 `editor/docs/adr-editor-stores-use-context.md`）。
+stores 不是 Pinia：`provideEditorStores()` 按编辑器树 provide/inject（`useContext`），多实例各自隔离（见 `packages/worker-flow/docs/adr-editor-stores-use-context.md`）。
 
 ## Graph / Insert
 
