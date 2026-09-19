@@ -375,10 +375,12 @@ describe('ui and canvas stores', () => {
 describe('ui chrome timers', () => {
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it('scope 停掉后不再清 notice / pane-click', () => {
     vi.useFakeTimers()
+    vi.stubGlobal('window', {})
     const scope = effectScope()
     const ui = scope.run(() => createUiStore(createWorkflowStore()))
     if (!ui) throw new Error('effectScope already stopped')
@@ -388,5 +390,19 @@ describe('ui chrome timers', () => {
     vi.advanceTimersByTime(3000)
     expect(ui.notice).toBe('toast')
     expect(ui.suppressPaneClick).toBe(true)
+  })
+
+  it('scope 存活时 timer 正常清 notice / pane-click', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('window', {})
+    const scope = effectScope()
+    const ui = scope.run(() => createUiStore(createWorkflowStore()))
+    if (!ui) throw new Error('effectScope already stopped')
+    ui.flashNotice('toast')
+    ui.armPaneClickGuard()
+    vi.advanceTimersByTime(3000)
+    expect(ui.notice).toBeNull()
+    expect(ui.suppressPaneClick).toBe(false)
+    scope.stop()
   })
 })
