@@ -131,7 +131,7 @@ export default defineConfig(
        * 这条规则只有在类型如实描述运行时的前提下才有意义，因此清理它的过程实际是在修类型：
        * 61 处里 16 处源于「在 .map 回调里改 let 累加器」（TS 控制流分析不追踪回调内赋值，
        * 变量在使用处仍是字面量 false），18 处源于 noUncheckedIndexedAccess 未开启，
-       * 14 处源于把不可信输入断言成完整结构（详见 ADR-0011 / 0012 / 0013）。
+       * 14 处源于把不可信输入断言成完整结构（编号 ADR 已删除，见 packages/worker-flow/docs/adr.md）。
        *
        * 换言之：报「多余」的多数不是代码多余，而是类型在撒谎。遇到新告警请先怀疑类型。
        */
@@ -220,7 +220,7 @@ export default defineConfig(
             },
             {
               name: 'shadcn-vue',
-              message: 'shadcn-vue 已移除，控件用 element-plus（ADR-0041）',
+              message: 'shadcn-vue 已移除，控件用 element-plus',
             },
             {
               name: 'tailwindcss',
@@ -263,11 +263,11 @@ export default defineConfig(
             },
             {
               name: 'shadcn-vue',
-              message: 'shadcn-vue 已移除，控件用 element-plus（ADR-0041）',
+              message: 'shadcn-vue 已移除，控件用 element-plus',
             },
             {
               name: '@lucide/vue',
-              message: '节点逻辑层只写 Lucide 导出名字符串，组件映射在 BlockIcon（ADR-0037）',
+              message: '节点逻辑层只写 Lucide 导出名字符串，组件映射在 BlockIcon',
             },
           ],
         },
@@ -354,47 +354,29 @@ export default defineConfig(
               ],
               message: 'dsl 只做序列化，仅可依赖 core',
             },
+            // 扁平 .ts 路径在文件不存在时会静默空转，target/from 必须指向真实目录。
             {
-              target: './packages/worker-flow/editor/src/stores/workflow.ts',
+              target: './packages/worker-flow/editor/src/stores/workflow',
               from: [
-                './packages/worker-flow/editor/src/stores/chrome.ts',
-                './packages/worker-flow/editor/src/stores/chrome-session.ts',
-                './packages/worker-flow/editor/src/stores/canvas.ts',
-                './packages/worker-flow/editor/src/stores/ui.ts',
-                './packages/worker-flow/editor/src/stores/history.ts',
-                './packages/worker-flow/editor/src/stores/validation.ts',
+                './packages/worker-flow/editor/src/stores/canvas',
+                './packages/worker-flow/editor/src/stores/ui',
+                './packages/worker-flow/editor/src/stores/history',
+                './packages/worker-flow/editor/src/stores/validation',
               ],
               message: 'workflow 是图持久态，不得依赖 canvas / ui / history / validation',
             },
             {
-              target: './packages/worker-flow/editor/src/stores/workflow-meta.ts',
-              from: [
-                './packages/worker-flow/editor/src/stores/chrome.ts',
-                './packages/worker-flow/editor/src/stores/chrome-session.ts',
-                './packages/worker-flow/editor/src/stores/history.ts',
-              ],
-              message: 'workflow-meta 不得依赖 chrome / history',
+              target: './packages/worker-flow/editor/src/stores/workflow-meta',
+              from: ['./packages/worker-flow/editor/src/stores/history'],
+              message: 'workflow-meta 不得依赖 history',
             },
             {
-              target: './packages/worker-flow/editor/src/stores/validation.ts',
+              target: './packages/worker-flow/editor/src/stores/validation',
               from: [
-                './packages/worker-flow/editor/src/stores/chrome.ts',
-                './packages/worker-flow/editor/src/stores/chrome-session.ts',
-                './packages/worker-flow/editor/src/stores/history.ts',
-                './packages/worker-flow/editor/src/stores/workflow-meta.ts',
+                './packages/worker-flow/editor/src/stores/history',
+                './packages/worker-flow/editor/src/stores/workflow-meta',
               ],
-              message: 'validation 只从图派生，不得依赖 chrome / history / workflow-meta',
-            },
-            {
-              target: [
-                './packages/worker-flow/editor/src/stores/chrome.ts',
-                './packages/worker-flow/editor/src/stores/chrome-session.ts',
-              ],
-              from: [
-                './packages/worker-flow/editor/src/stores/history.ts',
-                './packages/worker-flow/editor/src/stores/workflow-meta.ts',
-              ],
-              message: 'chrome 不得依赖 history / workflow-meta',
+              message: 'validation 只从图派生，不得依赖 history / workflow-meta',
             },
             {
               target: './packages/worker-flow/nodes/src',

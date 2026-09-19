@@ -32,6 +32,7 @@ import {
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { PersistentGraph, WorkflowGraph } from '@mg/worker-flow-core/types/workflow'
 import { createNodeId } from '@mg/worker-flow-core/utils/id'
+import type { EditorReport } from '@mg/worker-flow-editor/stores/create-editor-environment'
 
 /** Loop 必须同时预发终点 id；Iteration 没有终点。容器 Insert 缺 id 会被 domain 拒掉。 */
 export function containerChildIds(type: BlockEnum, rules?: NodeRules) {
@@ -50,6 +51,8 @@ export type GraphSessionDeps = {
   history?: HistoryStore
   validation?: ValidationStore
   rules?: NodeRules
+  report?: EditorReport
+  redactSecrets?: boolean
 }
 
 export function useGraphSession(deps?: GraphSessionDeps) {
@@ -60,6 +63,8 @@ export function useGraphSession(deps?: GraphSessionDeps) {
   const history = deps?.history ?? useHistoryStore()
   const validation = deps?.validation ?? useValidationStore()
   const rules = deps?.rules
+  const report = deps?.report
+  const redactSecrets = deps?.redactSecrets ?? false
 
   function liveGraph(): WorkflowGraph {
     return { nodes: workflow.nodes, edges: workflow.edges, viewport: { ...workflow.viewport } }
@@ -126,30 +131,35 @@ export function useGraphSession(deps?: GraphSessionDeps) {
     record = true,
     options?: { openPanel?: boolean; focus?: boolean } & Partial<HistoryTag>,
   ) {
-    if (history.isPreviewing()) history.commitPreview(liveGraph())
-    const live = liveGraph()
-    // domain 辅助函数 noop 保引用；nodes/edges 引用都没变就是空编辑，不压栈。
-    if (record && (live.nodes !== next.nodes || live.edges !== next.edges)) {
-      const after = persistLayers(next)
-      const tag = options?.event
-        ? { event: options.event, meta: options.meta }
-        : classifyHistoryEvent(persistLayers(live), after)
-      history.saveStateToHistory(tag, after)
+    const started = report ? performance.now() : 0
+    try {
+      if (history.isPreviewing()) history.commitPreview(liveGraph())
+      const live = liveGraph()
+      // domain 辅助函数 noop 保引用；nodes/edges 引用都没变就是空编辑，不压栈。
+      if (record && (live.nodes !== next.nodes || live.edges !== next.edges)) {
+        const after = persistLayers(next)
+        const tag = options?.event
+          ? { event: options.event, meta: options.meta }
+          : classifyHistoryEvent(persistLayers(live), after)
+        history.saveStateToHistory(tag, after)
+      }
+      const liftId = selectId === undefined ? ui.selectedNodeId : selectId
+      if (selectId === undefined) {
+        // 改图但不重绑选中：不对齐 Click / 面板，也不关菜单。传 null 才是清掉 Click。
+        showGraph(next, liftId)
+        return
+      }
+      ui.hydrateSelection(selectId, options?.openPanel ?? true)
+      workflow.applyGraph(next, selectId)
+      canvas.clickNode(selectId)
+      canvas.resetSelector()
+      canvas.closeMenus()
+      // Note 入图 focus:false，也要挡住落点那次 pane-click，否则默认选中立刻被清掉。
+      if (selectId) ui.armPaneClickGuard()
+      if (selectId && options?.focus !== false) ui.requestFocus(selectId)
+    } finally {
+      if (report) report({ kind: 'timing', name: 'apply', ms: performance.now() - started })
     }
-    const liftId = selectId === undefined ? ui.selectedNodeId : selectId
-    if (selectId === undefined) {
-      // 改图但不重绑选中：不对齐 Click / 面板，也不关菜单。传 null 才是清掉 Click。
-      showGraph(next, liftId)
-      return
-    }
-    ui.hydrateSelection(selectId, options?.openPanel ?? true)
-    workflow.applyGraph(next, selectId)
-    canvas.clickNode(selectId)
-    canvas.resetSelector()
-    canvas.closeMenus()
-    // Note 入图 focus:false，也要挡住落点那次 pane-click，否则默认选中立刻被清掉。
-    if (selectId) ui.armPaneClickGuard()
-    if (selectId && options?.focus !== false) ui.requestFocus(selectId)
   }
 
   function undo() {
@@ -206,6 +216,8 @@ export function useGraphSession(deps?: GraphSessionDeps) {
     meta,
     history,
     rules,
+    report,
+    redactSecrets,
     liveGraph,
     currentGraph,
     showGraph,

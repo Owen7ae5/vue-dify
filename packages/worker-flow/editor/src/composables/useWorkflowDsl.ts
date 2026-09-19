@@ -18,7 +18,7 @@ export function useWorkflowDsl(
   const _meta = meta ?? useWorkflowMetaStore()
 
   function importDsl(source: string) {
-    _actions.importYaml(source)
+    return _actions.importYaml(source)
   }
 
   function exportDsl() {

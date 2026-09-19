@@ -4,7 +4,7 @@ import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
 /**
  * 注释没有侧栏面板，与容器锚点同一形态：就地编辑走 `NoteNode.vue`，
- * Click 不开配置面板。见 ADR-0026。
+ * Click 不开配置面板。
  */
 export default defineNode({
   type: BlockEnum.Note,

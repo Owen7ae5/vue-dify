@@ -18,8 +18,12 @@ export function provideWorkflowHost(host: WorkflowHost) {
 
 /**
  * 在节点 Panel 内调用，获取宿主注入的接口实现。
- * 未注入时返回空对象（所有方法为 undefined），对应面板退化为文本输入。
+ * 未注入即抛；显式 provide `{}` 仍可让面板退化成文本输入。
  */
 export function useWorkflowHost(): WorkflowHost {
-  return inject(WORKFLOW_HOST_KEY, {})
+  const host = inject(WORKFLOW_HOST_KEY, null)
+  if (host == null) {
+    throw new Error('WorkflowHost 未注入：请在 WorkflowConfigProvider 下提供 host')
+  }
+  return host
 }

@@ -4,7 +4,7 @@ import { withEditorStores } from '@mg/worker-flow-editor/stores/__tests__/with-e
 let useWorkflowStore: ReturnType<typeof withEditorStores>['use']['useWorkflowStore']
 let useHistoryStore: ReturnType<typeof withEditorStores>['use']['useHistoryStore']
 let useGraphActions: ReturnType<typeof withEditorStores>['use']['useGraphActions']
-import { usePreviewResize } from '@mg/worker-flow-editor/composables/usePreviewResize'
+import { usePreviewResize } from '@mg/worker-flow-nodes/ui/surface/index'
 import { EXAMPLE_DSL } from '@mg/worker-flow-dsl'
 
 describe('usePreviewResize', () => {

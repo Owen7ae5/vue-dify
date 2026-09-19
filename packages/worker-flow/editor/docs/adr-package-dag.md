@@ -43,6 +43,6 @@ editor 的 `WorkflowConfigProvider`（或等价 provide 根）**provide 实现**
 
 ## Consequences
 
-- nodes 生产依赖：`core` + `forms` + `dsl`。
+- nodes 生产依赖：`core` + `forms`。dsl 只在测试 harness（`devDependencies`）。
 - 以后 `workflow-runtime`：`editor → runtime → core`；跑态另开端口，不塞进本次编辑端口。
-- dependency-cruiser 锁死禁边。
+- 禁边由 eslint `import-x/no-restricted-paths` + `tests/architecture.test.ts` 锁死。

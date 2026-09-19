@@ -610,3 +610,31 @@ describe('dsl 对未知节点类型的降级与无损往返', () => {
     })
   })
 })
+
+describe('YAML env secret 开关', () => {
+  const secret = {
+    id: 'token',
+    name: 'TOKEN',
+    value: 'super-secret',
+    value_type: VarType.secret,
+    description: '',
+  }
+
+  it('默认明文写出；redactSecrets 置空；导入可忽略明文', () => {
+    const graph = createStartGraph('start-1')
+    const plain = serializeDsl(graph, { environmentVariables: [secret] })
+    expect(plain).toContain('super-secret')
+
+    const redacted = toDsl(graph, { environmentVariables: [secret], redactSecrets: true })
+    expect(redacted.workflow.environment_variables?.[0]).toEqual(
+      expect.objectContaining({ value: '' }),
+    )
+    expect(
+      serializeDsl(graph, { environmentVariables: [secret], redactSecrets: true }),
+    ).not.toContain('super-secret')
+
+    const imported = parseDslDocument(plain, undefined, { redactSecrets: true })
+    expect(imported.environmentVariables[0]?.value).toBe('')
+    expect(parseDslDocument(plain).environmentVariables[0]?.value).toBe('super-secret')
+  })
+})

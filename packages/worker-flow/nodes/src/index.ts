@@ -14,8 +14,6 @@ export function bindProductionNodeRules() {
   bindNodeRules(productionNodeRules)
 }
 
-bindProductionNodeRules()
-
 /** 当前构建中确实注册了实现的节点类型。DSL 契约仍用 `BlockEnum`（含占位成员）。 */
 export type RegisteredBlock = ReturnType<typeof nodeRegistry.list>[number]['type']
 

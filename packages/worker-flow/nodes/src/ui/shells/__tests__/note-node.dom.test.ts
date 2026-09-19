@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { defineAsyncComponent, nextTick } from 'vue'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { NodeByType } from '@mg/worker-flow-core/types/workflow'
@@ -120,6 +120,10 @@ function emitEditorBlur(wrapper: ReturnType<typeof mountWith>, relatedTarget: Ev
 
 describe('NoteNode 只读↔编辑切换', () => {
   let disposeStores: (() => void) | undefined
+  beforeAll(async () => {
+    // NoteNode 里 defineAsyncComponent 会拉 Lexical；不先等 chunk，拆 happy-dom 后会 EnvironmentTeardownError。
+    await import('../NoteEditorSession.vue')
+  })
   beforeEach(() => {
     const ctx = withNodeHarness()
     ;({

@@ -246,20 +246,23 @@ describe('架构守卫', () => {
     ).toBe(true)
   })
 
-  it('workflow store 不依赖 chrome / history / ui / facade / validation', () => {
-    const found = importsOf('packages/worker-flow/editor/src/stores/workflow/store.ts').filter(
+  it('workflow store 不依赖 chrome / history / ui / facade / validation / canvas', () => {
+    const found = violations(
+      'packages/worker-flow/editor/src/stores/workflow',
       (s) =>
         pkgPath(PKG.editor, 'stores/chrome')(s) ||
         pkgPath(PKG.editor, 'stores/chrome-session')(s) ||
         pkgPath(PKG.editor, 'stores/history')(s) ||
         pkgPath(PKG.editor, 'stores/ui')(s) ||
-        pkgPath(PKG.editor, 'stores/validation')(s),
+        pkgPath(PKG.editor, 'stores/validation')(s) ||
+        pkgPath(PKG.editor, 'stores/canvas')(s),
     )
     expect(found).toEqual([])
   })
 
   it('workflow-meta 不依赖 chrome / history / facade', () => {
-    const found = importsOf('packages/worker-flow/editor/src/stores/workflow-meta/store.ts').filter(
+    const found = violations(
+      'packages/worker-flow/editor/src/stores/workflow-meta',
       (s) =>
         pkgPath(PKG.editor, 'stores/chrome')(s) ||
         pkgPath(PKG.editor, 'stores/chrome-session')(s) ||
@@ -285,14 +288,15 @@ describe('架构守卫', () => {
   })
 
   it('ui store 不依赖 history', () => {
-    const found = importsOf('packages/worker-flow/editor/src/stores/ui/store.ts').filter((s) =>
+    const found = violations('packages/worker-flow/editor/src/stores/ui', (s) =>
       pkgPath(PKG.editor, 'stores/history')(s),
     )
     expect(found).toEqual([])
   })
 
   it('validation store 只依赖 workflow，不依赖 chrome / history', () => {
-    const found = importsOf('packages/worker-flow/editor/src/stores/validation/store.ts').filter(
+    const found = violations(
+      'packages/worker-flow/editor/src/stores/validation',
       (s) =>
         pkgPath(PKG.editor, 'stores/chrome')(s) ||
         pkgPath(PKG.editor, 'stores/history')(s) ||
@@ -301,10 +305,26 @@ describe('架构守卫', () => {
     )
     expect(found).toEqual([])
     expect(
-      importsOf('packages/worker-flow/editor/src/stores/validation/store.ts').some(
+      violations(
+        'packages/worker-flow/editor/src/stores/validation',
         pkgPath(PKG.editor, 'stores/workflow'),
-      ),
-    ).toBe(true)
+      ).length,
+    ).toBeGreaterThan(0)
+  })
+
+  it('eslint store 内层 zone 的 target 必须是真实目录（扁平 .ts 会静默空转）', () => {
+    const source = readFileSync(path.join(repoRoot, 'eslint.config.ts'), 'utf8')
+    const targets = [
+      'packages/worker-flow/editor/src/stores/workflow',
+      'packages/worker-flow/editor/src/stores/workflow-meta',
+      'packages/worker-flow/editor/src/stores/validation',
+    ]
+    for (const target of targets) {
+      expect(source).toContain(`./${target}`)
+      expect(existsSync(path.join(repoRoot, target))).toBe(true)
+      expect(existsSync(path.join(repoRoot, `${target}.ts`))).toBe(false)
+    }
+    expect(source).not.toContain('stores/chrome.ts')
   })
 
   it('workflow facade 文件已删除', () => {
@@ -521,7 +541,7 @@ describe('架构守卫', () => {
 
   it('composables / components 不绕过 store 就地写节点或 chrome 标志', () => {
     const MUTATION =
-      /\.width\s*=(?!=)|\.height\s*=(?!=)|\.data\s*=(?!=)|\.expandParent\s*=(?!=)|\.clipboard\s*=(?!=)|\.capturingCanvas\s*=(?!=)/
+      /\.width\s*=(?!=)|\.height\s*=(?!=)|\.data\s*=(?!=)|\.data\.\w+\s*=(?!=)|\.style\.\w+\s*=(?!=)|\.expandParent\s*=(?!=)|\.clipboard\s*=(?!=)|\.capturingCanvas\s*=(?!=)/
     const offenders: string[] = []
     for (const dir of ['composables', 'components']) {
       for (const file of sourceFiles(dir)) {

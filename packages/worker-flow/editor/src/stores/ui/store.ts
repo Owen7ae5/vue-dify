@@ -80,6 +80,7 @@ export function createEditorChrome(workflow: WorkflowStore) {
 
   function flashNotice(message: string) {
     notice.value = message
+    if (typeof window === 'undefined') return
     window.clearTimeout(noticeTimer)
     noticeTimer = window.setTimeout(() => {
       notice.value = null

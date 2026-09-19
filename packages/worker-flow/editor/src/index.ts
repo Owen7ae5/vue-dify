@@ -1,7 +1,3 @@
-import { bindProductionNodeRules } from '@mg/worker-flow-nodes'
-
-bindProductionNodeRules()
-
 export { WorkflowCanvas, WorkflowEditor } from './canvas'
 
 // ── 宿主树根（provide stores + theme）───────────────────────────────────────

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { NODE_WIDTH, LAYER_LIFT } from '@mg/worker-flow-core/constants/workflow'
-import { usePreviewResize } from '@mg/worker-flow-editor/composables/usePreviewResize'
-import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
+import { usePreviewResize } from '@mg/worker-flow-nodes/ui/surface/index'
+import { BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
 import { EXAMPLE_DSL } from '@mg/worker-flow-dsl'
 import { withEditorStores } from '@mg/worker-flow-editor/stores/__tests__/with-editor-stores'
 import { presentGraph } from '@mg/worker-flow-core/domain/canvas'
@@ -803,5 +803,52 @@ describe('useGraphActions 黄金路径', () => {
     actions.undo()
     expect(workflow.nodes.some((node) => node.data.type === BlockEnum.Code)).toBe(false)
     expect(canvas.clickedNodeId).toBe(llm!.id)
+  })
+
+  it('坏 YAML 导入失败返回 false，不抛', () => {
+    const actions = useGraphActions()
+    const ui = useUiStore()
+    expect(actions.importYaml('not a yaml object')).toBe(false)
+    expect(ui.notice).toBeTruthy()
+  })
+
+  it('beginNodeDrag → 位移 → endNodeDrag 合成一条历史', () => {
+    const workflow = useWorkflowStore()
+    const history = useHistoryStore()
+    const actions = useGraphActions()
+    const start = workflow.nodes[0]!
+    const before = history.historyCount
+    actions.beginNodeDrag(start.id)
+    const live = workflow.nodes.find((node) => node.id === start.id)!
+    live.position = { ...live.position, x: live.position.x + 40 }
+    actions.endNodeDrag()
+    expect(history.historyCount).toBe(before + 1)
+  })
+})
+
+describe('report 与 secret 开关', () => {
+  it('编排失败与 apply 各上报一条；redactSecrets 导出置空', () => {
+    const events: Array<{ kind: string; name?: string }> = []
+    const { use } = withEditorStores(undefined, {
+      report: (event) => events.push(event),
+      redactSecrets: true,
+    })
+    expect(use.useGraphActions().importYaml(EXAMPLE_DSL)).toBe(true)
+    use.useGraphActions().addNodeAt(BlockEnum.Code, { x: 400, y: 180 })
+    expect(events.some((event) => event.kind === 'timing' && event.name === 'apply')).toBe(true)
+
+    expect(use.useGraphActions().importYaml('not-an-object')).toBe(false)
+    expect(events.some((event) => event.kind === 'error' && event.name === 'importYaml')).toBe(true)
+
+    use.useWorkflowMetaStore().setEnvironmentVariables([
+      {
+        id: 'token',
+        name: 'TOKEN',
+        value: 'super-secret',
+        value_type: VarType.secret,
+        description: '',
+      },
+    ])
+    expect(use.useGraphActions().exportYaml()).not.toContain('super-secret')
   })
 })

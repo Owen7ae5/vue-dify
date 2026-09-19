@@ -20,8 +20,19 @@ import { createNodeId } from '@mg/worker-flow-core/utils/id'
 import type { GraphSession } from './session'
 
 export function createIoActions(session: GraphSession) {
-  const { canvas, ui, meta, liveGraph, currentGraph, apply, hydrateGraph, copyTargetIds, rules } =
-    session
+  const {
+    canvas,
+    ui,
+    meta,
+    liveGraph,
+    currentGraph,
+    apply,
+    hydrateGraph,
+    copyTargetIds,
+    rules,
+    report,
+    redactSecrets,
+  } = session
 
   function writeClipboard(clip: WorkflowGraph) {
     const rawClip = toRaw(clip)
@@ -71,6 +82,7 @@ export function createIoActions(session: GraphSession) {
       conversationVariables: meta.conversationVariables,
       features: meta.features,
       dependencies: meta.dependencies,
+      redactSecrets,
     })
   }
 
@@ -115,20 +127,28 @@ export function createIoActions(session: GraphSession) {
 
   /** 整份替换。hydrate 会重播种历史，viewport 随 DSL 灌入，不残留上一份镜头。 */
   function importYaml(source: string) {
-    const doc = parseDslDocument(source, rules)
-    hydrateGraph(doc.graph, {
-      name: doc.name,
-      description: doc.description,
-      icon: doc.icon,
-      icon_type: doc.icon_type,
-      icon_background: doc.icon_background,
-      use_icon_as_answer_icon: doc.use_icon_as_answer_icon,
-      mode: doc.mode,
-      environmentVariables: doc.environmentVariables,
-      conversationVariables: doc.conversationVariables,
-      features: doc.features,
-      dependencies: doc.dependencies,
-    })
+    try {
+      const doc = parseDslDocument(source, rules, { redactSecrets })
+      hydrateGraph(doc.graph, {
+        name: doc.name,
+        description: doc.description,
+        icon: doc.icon,
+        icon_type: doc.icon_type,
+        icon_background: doc.icon_background,
+        use_icon_as_answer_icon: doc.use_icon_as_answer_icon,
+        mode: doc.mode,
+        environmentVariables: doc.environmentVariables,
+        conversationVariables: doc.conversationVariables,
+        features: doc.features,
+        dependencies: doc.dependencies,
+      })
+      return true
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '导入失败'
+      ui.flashNotice(message)
+      report?.({ kind: 'error', name: 'importYaml', message, error })
+      return false
+    }
   }
 
   function resetToStart() {

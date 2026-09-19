@@ -36,4 +36,14 @@ describe('workflow host per-tree isolation', () => {
     a.unmount()
     b.unmount()
   })
+
+  it('未注入即抛，空 {} 不再静默空白', () => {
+    const Orphan = defineComponent({
+      setup() {
+        expect(() => useWorkflowHost()).toThrow('WorkflowHost 未注入')
+        return () => h('span')
+      },
+    })
+    mount(Orphan)
+  })
 })

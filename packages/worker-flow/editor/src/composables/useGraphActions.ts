@@ -77,8 +77,10 @@ export function provideGraphActions(deps?: GraphSessionDeps): EditorGraphActions
   return actions
 }
 
-export function useGraphActions(deps?: GraphSessionDeps): EditorGraphActions {
+export function useGraphActions(): EditorGraphActions {
   const injected = inject(key, null)
-  if (injected) return injected as EditorGraphActions
-  return createGraphActions(deps)
+  if (!injected) {
+    throw new Error('GraphActions 未注入：请在 WorkflowConfigProvider 下使用节点/画布')
+  }
+  return injected as EditorGraphActions
 }

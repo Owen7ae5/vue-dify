@@ -10,10 +10,12 @@ import { useWorkflowMeta } from '@mg/worker-flow-editor/composables/useWorkflowM
 import { useWorkflowHotkeys } from '@mg/worker-flow-editor/composables/useWorkflowHotkeys'
 import { useWorkflowVariables } from '@mg/worker-flow-editor/composables/useWorkflowVariables'
 import { useWorkflowValidation } from '@mg/worker-flow-editor/composables/useWorkflowValidation'
+import { productionNodeRules, WORKFLOW_HOST_KEY } from '@mg/worker-flow-nodes'
 import {
   createEditorEnvironment,
   EDITOR_STORE_KEYS,
   type EditorEnvironment,
+  type EditorEnvironmentOptions,
 } from '@mg/worker-flow-editor/stores/create-editor-environment'
 
 export type EditorTestProvides = Record<symbol, unknown>
@@ -43,14 +45,21 @@ type TestStoreConsumer = {
  * 测试用：直接 create 各域 store 并返回 inject 兼容的 consumer 函数。
  * 同时返回 mountWith，供 DOM 测试挂载组件时使用。
  */
-export function withEditorStores<T>(factory?: () => T): {
+export function withEditorStores<T>(
+  factory?: () => T,
+  options: EditorEnvironmentOptions = {},
+): {
   result: T | undefined
   stores: EditorEnvironment
   provides: EditorTestProvides
   use: TestStoreConsumer
   dispose: () => void
 } {
-  const stores = createEditorEnvironment()
+  const stores = createEditorEnvironment({
+    rules: options.rules ?? productionNodeRules,
+    report: options.report,
+    redactSecrets: options.redactSecrets,
+  })
   const ports = createEditorPorts(stores)
 
   const storeProvides: Record<symbol, unknown> = {}
@@ -62,6 +71,7 @@ export function withEditorStores<T>(factory?: () => T): {
     ...storeProvides,
     ...ports,
     [LAYER_CONFIG_KEY]: { teleported: false },
+    [WORKFLOW_HOST_KEY]: {},
   }
 
   const graphActions = ports[GRAPH_ACTIONS_KEY]
