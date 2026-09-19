@@ -17,7 +17,12 @@
       "Exec(git)",
       "Exec(curl)",
       "Exec(grep)",
-      "Exec(cat)"
+      "Exec(cat)",
+      "Exec(find)",
+      "Exec(xargs wc)",
+      "Exec(ls)",
+      "Exec(cp)",
+      "Exec(xargs grep)"
     ]
   }
 }
