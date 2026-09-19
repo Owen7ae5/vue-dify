@@ -42,6 +42,15 @@ describe('WorkflowConfigProvider v-model:theme', () => {
     expect(wrapper.emitted('update:theme')).toBeUndefined()
   })
 
+  it('report / redactSecrets 是运行时 prop，不会被编译器丢掉', () => {
+    const report = () => undefined
+    const wrapper = mount(WorkflowConfigProvider, {
+      props: { report, redactSecrets: true },
+    })
+    expect(wrapper.props('report')).toBe(report)
+    expect(wrapper.props('redactSecrets')).toBe(true)
+  })
+
   it('两个 Provider 主题互不干扰', async () => {
     const TwoEditors = defineComponent({
       components: { WorkflowConfigProvider, ThemeToggler },
