@@ -6,7 +6,12 @@ import {
   listHistoryEntries,
 } from '@mg/worker-flow-core/domain/history'
 import { clickAfterRestore } from '@mg/worker-flow-core/domain/chrome'
-import { cloneGraph, contentsChanged, markSelected } from '@mg/worker-flow-core/domain/graph'
+import {
+  cloneGraph,
+  contentsChanged,
+  createGraphCloner,
+  markSelected,
+} from '@mg/worker-flow-core/domain/graph'
 import { persistLayers } from '@mg/worker-flow-core/domain/canvas'
 import type { HistoryEventMeta, HistoryTag } from '@mg/worker-flow-core/domain/history'
 import type { PersistentGraph, WorkflowGraph } from '@mg/worker-flow-core/types/workflow'
@@ -49,6 +54,7 @@ export function createGraphHistory(hooks: {
   const past = shallowRef<HistoryRecord[]>([])
   const future = shallowRef<HistoryRecord[]>([])
   const current = shallowRef<HistoryRecord | null>(null)
+  const cloner = createGraphCloner()
   let previewing = false
   let previewBefore: PersistentGraph | null = null
   let lastSaveAt = 0
@@ -68,10 +74,11 @@ export function createGraphHistory(hooks: {
     return markSelected(graph, null)
   }
 
-  /** 入栈必须深拷贝：persistLayers 产出的节点与 live 共享引用，就地补丁会改穿快照。 */
+  /** 入栈必须克隆：persistLayers 产出的节点与 live 共享引用，就地补丁会改穿快照。
+   * 对上一条记录做增量克隆——未变节点复用其冻结对象，一阵连打只克隆变化的节点。 */
   function toRecord(graph: PersistentGraph, tag: HistoryTag): HistoryRecord {
     return {
-      graph: markRaw(cloneGraph(sanitize(graph))),
+      graph: markRaw(cloner.cloneDelta(sanitize(graph), current.value?.graph ?? null)),
       panelTargetId: hooks.panelTarget(),
       event: tag.event,
       ...(tag.meta ? { meta: tag.meta } : {}),
@@ -147,7 +154,7 @@ export function createGraphHistory(hooks: {
   /** 撤销恢复被撤销条目的 panelTarget；redo 恢复条目自身的目标。 */
   function undo() {
     if (!hooks.recordable()) return
-    const prev = past.value.at(-1)
+    const prev = past.value[past.value.length - 1]
     if (!prev) return
     abortPreview()
     lastSaveAt = 0
@@ -160,7 +167,7 @@ export function createGraphHistory(hooks: {
 
   function redo() {
     if (!hooks.recordable()) return
-    const next = future.value.at(-1)
+    const next = future.value[future.value.length - 1]
     if (!next) return
     abortPreview()
     lastSaveAt = 0

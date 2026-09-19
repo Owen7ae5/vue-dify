@@ -30,6 +30,9 @@ export default defineConfig(
       'extracted/**',
       // compiler-sfc 用的空 stub，不是真实代码，不参与 lint
       'packages/worker-flow/stub.d.ts',
+      // vite-env.d.ts 是 ambient shim；tsconfig 只用 files 纳入一份（*.vue 声明不能重复），
+      // 其余刻意不在任何 project 内，projectService 也无需为它们建默认程序
+      '**/vite-env.d.ts',
     ],
   },
 

@@ -1,5 +1,5 @@
-export { validateGraph, validateGraphStructure } from './GraphValidator'
-export { groupIssues, nodeIssueBadge } from './group'
+export { byCodeThenNode, validateGraph, validateGraphStructure } from './GraphValidator'
+export { groupIssues, issuesByNodeId, nodeIssueBadge, nodeIssueBadges } from './group'
 export { validateNode } from './NodeValidator'
 export { ISSUE_CODES } from './types'
 export type { IssueGroup, NodeIssueBadge } from './group'

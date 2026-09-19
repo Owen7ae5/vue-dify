@@ -4,7 +4,18 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
-    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@mg/worker-flow-core": ["./packages/worker-flow/core/src/index.ts"],
+      "@mg/worker-flow-core/*": ["./packages/worker-flow/core/src/*"],
+      "@mg/worker-flow-dsl": ["./packages/worker-flow/dsl/src/index.ts"],
+      "@mg/worker-flow-dsl/*": ["./packages/worker-flow/dsl/src/*"],
+      "@mg/worker-flow-forms": ["./packages/worker-flow/forms/src/index.ts"],
+      "@mg/worker-flow-forms/*": ["./packages/worker-flow/forms/src/*"],
+      "@mg/worker-flow-nodes": ["./packages/worker-flow/nodes/src/index.ts"],
+      "@mg/worker-flow-nodes/*": ["./packages/worker-flow/nodes/src/*"],
+      "@mg/worker-flow-editor": ["./packages/worker-flow/editor/src/index.ts"],
+      "@mg/worker-flow-editor/*": ["./packages/worker-flow/editor/src/*"]
+    },
 
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -16,10 +27,11 @@
     "packages/worker-flow/*/src/**/*.ts",
     "packages/worker-flow/*/src/**/*.tsx",
     "packages/worker-flow/*/src/**/*.vue",
-    "packages/worker-flow/*/src/**/*.d.ts",
     "apps/playground/src/**/*.ts",
     "apps/playground/src/**/*.tsx",
     "apps/playground/src/**/*.vue",
     "apps/playground/src/**/*.d.ts"
-  ]
+  ],
+  "exclude": ["**/vite-env.d.ts"],
+  "files": ["packages/worker-flow/forms/src/vite-env.d.ts"]
 }

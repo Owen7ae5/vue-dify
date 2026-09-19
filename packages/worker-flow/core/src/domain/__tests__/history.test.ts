@@ -82,6 +82,27 @@ describe('domain/history', () => {
     }
     expect(classifyHistoryEvent(start, moved).event).toBe(HistoryEvent.NodeDragStop)
 
+    const withLlm = addNodeAfter(start, {
+      type: BlockEnum.LLM,
+      sourceId: 'start-1',
+      nodeId: 'llm-1',
+    }).graph
+    const withCode = addNodeAfter(withLlm, {
+      type: BlockEnum.Code,
+      sourceId: 'llm-1',
+      nodeId: 'code-1',
+    }).graph
+    const organized: WorkflowGraph = {
+      ...withCode,
+      nodes: withCode.nodes.map((node) => ({
+        ...node,
+        position: { x: node.position.x + 40, y: node.position.y + 10 },
+      })),
+    }
+    expect(classifyHistoryEvent(withCode, organized)).toEqual({
+      event: HistoryEvent.LayoutOrganize,
+    })
+
     const resized = {
       ...start,
       nodes: start.nodes.map((node) =>
@@ -102,6 +123,14 @@ describe('domain/history', () => {
     expect(historyItemLabel(items[1]!)).toBe('删除节点 (当前状态)')
     expect(historyItemLabel(items[2]!)).toBe('LLM 添加节点 (1 步后退)')
     expect(historyItemLabel(items[0]!)).toBe('连接节点 (1 步前进)')
+    expect(
+      historyItemLabel({
+        delta: 0,
+        current: true,
+        event: HistoryEvent.LayoutOrganize,
+        meta: { nodeTitle: 'LLM' },
+      }),
+    ).toBe('整理布局 (当前状态)')
     expect(listHistoryEntries([], undefined, [])).toEqual([])
     expect(historyEventLabel()).toBe('会话开始')
   })

@@ -1,8 +1,26 @@
 {
-  "include": [],
+  "include": ["./*/src/**/*.ts", "./*/src/**/*.tsx", "./*/src/**/*.vue"],
+  "exclude": ["**/vite-env.d.ts"],
   "files": ["./forms/src/vite-env.d.ts"],
   "compilerOptions": {
+    "target": "ESNext",
     "module": "ESNext",
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    // 与根 tsconfig.app.json 对齐：ESLint projectService 按就近 tsconfig 命中本文件做类型程序，
+    // 缺了这些 flag 会让索引访问看起来永不为 undefined，no-unnecessary-condition 全面误报
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@mg/worker-flow-core": ["./core/src/index.ts"],
+      "@mg/worker-flow-core/*": ["./core/src/*"],
+      "@mg/worker-flow-dsl": ["./dsl/src/index.ts"],
+      "@mg/worker-flow-dsl/*": ["./dsl/src/*"],
+      "@mg/worker-flow-forms": ["./forms/src/index.ts"],
+      "@mg/worker-flow-forms/*": ["./forms/src/*"],
+      "@mg/worker-flow-nodes": ["./nodes/src/index.ts"],
+      "@mg/worker-flow-nodes/*": ["./nodes/src/*"],
+      "@mg/worker-flow-editor": ["./editor/src/index.ts"],
+      "@mg/worker-flow-editor/*": ["./editor/src/*"]
+    }
   }
 }

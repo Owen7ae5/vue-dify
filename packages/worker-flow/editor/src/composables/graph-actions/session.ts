@@ -25,6 +25,10 @@ import type { UiStore } from '@mg/worker-flow-editor/stores/ui/index'
 import { useUiStore } from '@mg/worker-flow-editor/stores/ui/index'
 import type { WorkflowMetaStore } from '@mg/worker-flow-editor/stores/workflow-meta/index'
 import { useHistoryStore, type HistoryStore } from '@mg/worker-flow-editor/stores/history/index'
+import {
+  useValidationStore,
+  type ValidationStore,
+} from '@mg/worker-flow-editor/stores/validation/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { PersistentGraph, WorkflowGraph } from '@mg/worker-flow-core/types/workflow'
 import { createNodeId } from '@mg/worker-flow-core/utils/id'
@@ -44,6 +48,7 @@ export type GraphSessionDeps = {
   canvas?: CanvasStore
   ui?: UiStore
   history?: HistoryStore
+  validation?: ValidationStore
   rules?: NodeRules
 }
 
@@ -53,6 +58,7 @@ export function useGraphSession(deps?: GraphSessionDeps) {
   const ui = deps?.ui ?? useUiStore()
   const meta = deps?.meta ?? useWorkflowMetaStore()
   const history = deps?.history ?? useHistoryStore()
+  const validation = deps?.validation ?? useValidationStore()
   const rules = deps?.rules
 
   function liveGraph(): WorkflowGraph {
@@ -105,6 +111,8 @@ export function useGraphSession(deps?: GraphSessionDeps) {
     workflow.hydrateGraph(next, selectId)
     // 对齐 Dify initializeWorkflowHistory：换文档后历史栈重播种，不能 undo 回上一份。
     history.resetHistory()
+    // 换文档立刻收敛徽标 / 检查清单，编辑路径仍走 300ms 防抖。
+    validation.refresh()
     syncChromeAfterGraph(options?.selectId ?? ui.selectedNodeId)
   }
 
@@ -122,11 +130,10 @@ export function useGraphSession(deps?: GraphSessionDeps) {
     const live = liveGraph()
     // domain 辅助函数 noop 保引用；nodes/edges 引用都没变就是空编辑，不压栈。
     if (record && (live.nodes !== next.nodes || live.edges !== next.edges)) {
-      const before = persistLayers(live)
       const after = persistLayers(next)
       const tag = options?.event
         ? { event: options.event, meta: options.meta }
-        : classifyHistoryEvent(before, after)
+        : classifyHistoryEvent(persistLayers(live), after)
       history.saveStateToHistory(tag, after)
     }
     const liftId = selectId === undefined ? ui.selectedNodeId : selectId

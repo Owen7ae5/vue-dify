@@ -248,7 +248,7 @@ function checkVarRefs(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
   })
 }
 
-function byCodeThenNode(left: Issue, right: Issue) {
+export function byCodeThenNode(left: Issue, right: Issue) {
   if (left.code !== right.code) return left.code.localeCompare(right.code)
   return (left.nodeId ?? '').localeCompare(right.nodeId ?? '')
 }

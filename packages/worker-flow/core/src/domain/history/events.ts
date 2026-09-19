@@ -148,7 +148,7 @@ export function classifyHistoryEvent(before: WorkflowGraph, after: WorkflowGraph
   if (removedEdges.length) return { event: HistoryEvent.EdgeDelete }
 
   if (resized.length && !moved.length) return tagFor(resized[0], HistoryEvent.NodeResize)
-  if (moved.length > 2) return tagFor(moved[0], HistoryEvent.LayoutOrganize)
+  if (moved.length > 2) return { event: HistoryEvent.LayoutOrganize }
   if (moved.length) return tagFor(moved[0], HistoryEvent.NodeDragStop)
   if (resized.length) return tagFor(resized[0], HistoryEvent.NodeResize)
 
@@ -207,7 +207,9 @@ export function historyStepLabel(delta: number) {
 
 export function historyItemLabel(item: HistoryListItem) {
   const base = historyEventLabel(item.event)
-  const titled = item.meta?.nodeTitle ? `${item.meta.nodeTitle} ${base}` : base
+  const title =
+    item.event === HistoryEvent.LayoutOrganize ? undefined : item.meta?.nodeTitle
+  const titled = title ? `${title} ${base}` : base
   return `${titled} (${historyStepLabel(item.delta)})`
 }
 

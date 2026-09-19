@@ -13,6 +13,7 @@ import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type {
   AnyNodePatch,
   PersistentGraph,
+  WorkflowEdge,
   WorkflowGraph,
   WorkflowNode,
 } from '@mg/worker-flow-core/types/workflow'
@@ -30,38 +31,143 @@ export function cloneData<T>(value: T): T {
   return clonePlain(value)
 }
 
+function cloneStyle(style: Record<string, string>) {
+  return clonePlain({ ...style })
+}
+
+/** 持久字段只在这里列一次。`cloneGraph` 与增量克隆器共用，避免加字段只改一半。 */
+function cloneNode(node: WorkflowNode, data: WorkflowNode['data'], style: WorkflowNode['style']) {
+  return {
+    id: node.id,
+    type: CUSTOM_NODE,
+    position: { x: node.position.x, y: node.position.y },
+    selected: node.selected,
+    width: node.width,
+    height: node.height,
+    parentNode: node.parentNode,
+    extent: node.extent,
+    expandParent: node.expandParent,
+    stack: node.stack,
+    zIndex: node.zIndex,
+    style,
+    data,
+  }
+}
+
+function cloneEdge(edge: WorkflowEdge, data: WorkflowEdge['data']) {
+  return {
+    id: edge.id,
+    type: CUSTOM_EDGE,
+    source: edge.source,
+    target: edge.target,
+    sourceHandle: edge.sourceHandle,
+    targetHandle: edge.targetHandle,
+    selected: edge.selected,
+    zIndex: edge.zIndex,
+    data,
+  }
+}
+
 /** 深拷贝。历史快照必须走这里，否则后续就地补丁会改掉已入栈的图。 */
 export function cloneGraph<T extends WorkflowGraph>(graph: T): T {
   return {
-    nodes: graph.nodes.map((node) => ({
-      id: node.id,
-      type: CUSTOM_NODE,
-      position: { x: node.position.x, y: node.position.y },
-      selected: node.selected,
-      width: node.width,
-      height: node.height,
-      parentNode: node.parentNode,
-      extent: node.extent,
-      expandParent: node.expandParent,
-      stack: node.stack,
-      zIndex: node.zIndex,
-      style:
-        node.style && typeof node.style === 'object' ? clonePlain({ ...node.style }) : undefined,
-      data: cloneData(node.data),
-    })),
-    edges: graph.edges.map((edge) => ({
-      id: edge.id,
-      type: CUSTOM_EDGE,
-      source: edge.source,
-      target: edge.target,
-      sourceHandle: edge.sourceHandle,
-      targetHandle: edge.targetHandle,
-      selected: edge.selected,
-      zIndex: edge.zIndex,
-      data: cloneData(edge.data),
-    })),
+    nodes: graph.nodes.map((node) =>
+      cloneNode(
+        node,
+        cloneData(node.data),
+        node.style && typeof node.style === 'object' ? cloneStyle(node.style) : undefined,
+      ),
+    ),
+    edges: graph.edges.map((edge) => cloneEdge(edge, cloneData(edge.data))),
     viewport: graph.viewport ? { ...graph.viewport } : undefined,
   } as T
+}
+
+/**
+ * 历史快照的增量克隆器：新记录与上一条已冻结记录逐节点比对，未变的直接复用
+ * 冻结对象；data / style 经 WeakMap 去重，同一活对象只克隆一次。一阵连打从
+ * 每键全图 structuredClone 降为只克隆变化的节点。
+ *
+ * 冻结对象入栈后绝不再被改写，跨记录共享安全。前提不变量：`node.data` /
+ * `node.style` 始终整体替换、绝不就地改字段（patchNodeData / mutateNodeInPlace
+ * 均如此）。若未来引入就地改写，这里的共享副本会脱离真值。
+ */
+export function createGraphCloner() {
+  const frozenData = new WeakMap<object, unknown>()
+  const frozenStyle = new WeakMap<object, Record<string, string>>()
+
+  function freezeData<T>(data: T): T {
+    if (data === null || typeof data !== 'object') return data
+    const cached = frozenData.get(data)
+    if (cached !== undefined) return cached as T
+    const cloned = cloneData(data)
+    frozenData.set(data, cloned)
+    return cloned
+  }
+
+  function freezeStyle(style: WorkflowNode['style']) {
+    if (!style || typeof style !== 'object') return undefined
+    const cached = frozenStyle.get(style)
+    if (cached !== undefined) return cached
+    const cloned = cloneStyle(style)
+    frozenStyle.set(style, cloned)
+    return cloned
+  }
+
+  function sameFrozenNode(live: WorkflowNode, frozen: WorkflowNode) {
+    return (
+      live.position.x === frozen.position.x &&
+      live.position.y === frozen.position.y &&
+      live.width === frozen.width &&
+      live.height === frozen.height &&
+      live.selected === frozen.selected &&
+      live.parentNode === frozen.parentNode &&
+      live.extent === frozen.extent &&
+      live.expandParent === frozen.expandParent &&
+      live.stack === frozen.stack &&
+      live.zIndex === frozen.zIndex &&
+      freezeData(live.data) === frozen.data &&
+      freezeStyle(live.style) === frozen.style
+    )
+  }
+
+  function sameFrozenEdge(live: WorkflowEdge, frozen: WorkflowEdge) {
+    return (
+      live.source === frozen.source &&
+      live.target === frozen.target &&
+      live.sourceHandle === frozen.sourceHandle &&
+      live.targetHandle === frozen.targetHandle &&
+      live.selected === frozen.selected &&
+      live.zIndex === frozen.zIndex &&
+      freezeData(live.data) === frozen.data
+    )
+  }
+
+  /**
+   * 对 `prev` 做增量克隆：全等节点 / 边复用 prev 的冻结对象，prev 为 null 时等价
+   * 全克隆。`extent` 对象变体按引用比对，未命中即重建——保守但正确。
+   */
+  function cloneDelta<T extends WorkflowGraph>(graph: T, prev: WorkflowGraph | null): T {
+    const prevNodes = prev ? indexById(prev.nodes) : null
+    const prevEdges = prev ? indexById(prev.edges) : null
+    return {
+      nodes: graph.nodes.map((node) => {
+        const frozen = prevNodes?.get(node.id)
+        return frozen && sameFrozenNode(node, frozen)
+          ? frozen
+          : cloneNode(node, freezeData(node.data), freezeStyle(node.style))
+      }),
+      edges: graph.edges.map((edge) => {
+        const frozen = prevEdges?.get(edge.id)
+        return frozen && sameFrozenEdge(edge, frozen)
+          ? frozen
+          : cloneEdge(edge, freezeData(edge.data))
+      }),
+      viewport: graph.viewport ? { ...graph.viewport } : undefined,
+    } as T
+  }
+
+  return { cloneDelta }
 }
 
 /** 换一层 graph 壳，nodes/edges 数组引用保留。domain 算出下一张图时用，不是历史快照。 */
