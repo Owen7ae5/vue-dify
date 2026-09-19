@@ -4,7 +4,7 @@
  * Iteration 自带的 Start/End 不算内容。
  */
 import { collectDownstreamIds } from '@mg/worker-flow-core/domain/canvas/layout'
-import { getAvailableVariables } from '@mg/worker-flow-core/domain/variable/index'
+import { indexAvailableVariables } from '@mg/worker-flow-core/domain/variable/index'
 import { hasCycle } from '@mg/worker-flow-core/domain/graph/index'
 import {
   getNodeKind,
@@ -16,7 +16,7 @@ import {
   type NodeRules,
 } from '@mg/worker-flow-core/domain/node-rules'
 import { BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
-import type { WorkflowGraph, WorkflowNode } from '@mg/worker-flow-core/types/workflow'
+import type { NodeOutPutVar, WorkflowGraph } from '@mg/worker-flow-core/types/workflow'
 import { validateNode } from './NodeValidator'
 import type { Issue, IssueCode, IssueLevel, ValidationResult } from './types'
 
@@ -60,17 +60,23 @@ function checkStart(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
   return []
 }
 
-function isLinked(graph: WorkflowGraph, nodeId: string) {
-  return graph.edges.some((edge) => edge.source === nodeId || edge.target === nodeId)
+function linkedNodeIds(graph: WorkflowGraph) {
+  const linked = new Set<string>()
+  for (const edge of graph.edges) {
+    linked.add(edge.source)
+    linked.add(edge.target)
+  }
+  return linked
 }
 
 /** Start / Note / 锚点本来就可以不连，不要报孤立。 */
 function checkIsolated(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
+  const linked = linkedNodeIds(graph)
   return graph.nodes.flatMap((node) => {
     if (isEntryType(node.data.type, rules)) return []
     if (getNodeKind(node.data.type, rules) === 'note') return []
     if (isAnchorType(node.data.type, rules)) return []
-    if (isLinked(graph, node.id)) return []
+    if (linked.has(node.id)) return []
     return [issue('isolated-node', 'warning', node.id, '此节点尚未连接到其他节点')]
   })
 }
@@ -96,29 +102,33 @@ function checkCycle(graph: WorkflowGraph): Issue[] {
 
 /** 锚点不算内容。Loop 只有起终点时仍是 empty-container，不要在节点 validate 里再写一遍。 */
 function checkEmptyContainers(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
+  const hasContent = new Set<string>()
+  for (const child of graph.nodes) {
+    if (child.parentNode && !isAnchorType(child.data.type, rules)) hasContent.add(child.parentNode)
+  }
   return graph.nodes.flatMap((node) => {
     if (!isContainerType(node.data.type, rules)) return []
-    const hasContent = graph.nodes.some(
-      (child) => child.parentNode === node.id && !isAnchorType(child.data.type, rules),
-    )
-    if (hasContent) return []
+    if (hasContent.has(node.id)) return []
     return [issue('empty-container', 'warning', node.id, '容器内没有内容节点')]
   })
 }
 
-function handleConnected(graph: WorkflowGraph, node: WorkflowNode, handleId: string) {
-  return graph.edges.some(
-    (edge) => edge.source === node.id && (edge.sourceHandle ?? 'source') === handleId,
-  )
+function connectedSourceHandles(graph: WorkflowGraph) {
+  const connected = new Set<string>()
+  for (const edge of graph.edges) {
+    connected.add(`${edge.source}\0${edge.sourceHandle ?? 'source'}`)
+  }
+  return connected
 }
 
 /** 只查多出口节点（If-Else / 分类器）。单 handle 未连是孤立点或未达结束，不在这里重复报。 */
 function checkUnconnectedHandles(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
+  const connected = connectedSourceHandles(graph)
   return graph.nodes.flatMap((node) => {
     const handles = getSourceHandles(node.data, rules)
     if (handles.length < 2) return []
     return handles.flatMap((handle) => {
-      if (handleConnected(graph, node, handle.id)) return []
+      if (connected.has(`${node.id}\0${handle.id}`)) return []
       return [
         issue(
           'unconnected-handle',
@@ -179,28 +189,27 @@ function expectedVarType(field?: string) {
   return undefined
 }
 
-type UpstreamVar = ReturnType<typeof getAvailableVariables>[number]['vars'][number]
+type UpstreamVar = NodeOutPutVar['vars'][number]
 
 /**
  * 预构建上游变量索引：当前节点 id → 上游节点 id → 变量名 → Var。
  *
- * 每个非 note 节点调一次 getAvailableVariables（内部 BFS + 系统变量），结果写入二级 Map。
- * 后续所有 ref 查找从 O(BFS + scan) 降至 O(1)。
+ * 只给真正有引用的节点走一次共享邻接的 BFS；无引用的节点不建索引。
  */
 function buildVarIndex(
   graph: WorkflowGraph,
+  nodeIds: Iterable<string>,
   rules?: NodeRules,
 ): Map<string, Map<string, Map<string, UpstreamVar>>> {
   const index = new Map<string, Map<string, Map<string, UpstreamVar>>>()
-  for (const node of graph.nodes) {
-    if (getNodeKind(node.data.type, rules) === 'note') continue
+  for (const [id, groups] of indexAvailableVariables(graph, nodeIds, rules)) {
     const nodeMap = new Map<string, Map<string, UpstreamVar>>()
-    for (const group of getAvailableVariables(graph, node.id, rules)) {
+    for (const group of groups) {
       const varMap = new Map<string, UpstreamVar>()
-      for (const v of group.vars) varMap.set(v.variable, v)
+      for (const item of group.vars) varMap.set(item.variable, item)
       nodeMap.set(group.nodeId, varMap)
     }
-    index.set(node.id, nodeMap)
+    index.set(id, nodeMap)
   }
   return index
 }
@@ -208,16 +217,24 @@ function buildVarIndex(
 /**
  * `{{#node.var#}}` 和 selector 元组。只能引用上游（含容器外层），
  * 下游 / 兄弟分支的变量算 invalid-var-ref。
- *
- * 使用预构建索引，查找复杂度 O(1)，整体从 O(N·M·BFS) 降至 O(N + Refs)。
  */
 function checkVarRefs(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
-  const varIndex = buildVarIndex(graph, rules)
-  return graph.nodes.flatMap((node) => {
-    if (getNodeKind(node.data.type, rules) === 'note') return []
+  const withRefs: Array<{ id: string; refs: VarRef[] }> = []
+  for (const node of graph.nodes) {
+    if (getNodeKind(node.data.type, rules) === 'note') continue
     const refs: VarRef[] = []
     collectVarRefs(node.data, undefined, refs)
-    const nodeIndex = varIndex.get(node.id)
+    if (refs.length) withRefs.push({ id: node.id, refs })
+  }
+  if (!withRefs.length) return []
+
+  const varIndex = buildVarIndex(
+    graph,
+    withRefs.map((item) => item.id),
+    rules,
+  )
+  return withRefs.flatMap(({ id, refs }) => {
+    const nodeIndex = varIndex.get(id)
     return refs.flatMap((ref) => {
       const found = nodeIndex?.get(ref.nodeId)?.get(ref.variable)
       if (!found) {
@@ -225,7 +242,7 @@ function checkVarRefs(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
           issue(
             'invalid-var-ref',
             'error',
-            node.id,
+            id,
             `引用了不存在的变量 ${ref.nodeId}.${ref.variable}`,
             ref.field,
           ),
@@ -237,7 +254,7 @@ function checkVarRefs(graph: WorkflowGraph, rules?: NodeRules): Issue[] {
           issue(
             'var-type-mismatch',
             'error',
-            node.id,
+            id,
             `变量 ${ref.nodeId}.${ref.variable} 类型为 ${found.type}，期望 ${expected}`,
             ref.field,
           ),

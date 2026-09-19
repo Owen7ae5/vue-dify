@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { bindNodeRules } from '@mg/worker-flow-core/domain/node-rules'
 import { parseDsl } from '@mg/worker-flow-dsl'
 import { validateGraphStructure, validateNode } from '@mg/worker-flow-core/domain/validation'
-import { createVariableResolver, getAvailableVariables } from '@mg/worker-flow-core/domain/variable'
+import {
+  createVariableResolver,
+  getAvailableVariables,
+  indexAvailableVariables,
+} from '@mg/worker-flow-core/domain/variable'
 import { createStubNodeRules, stubNode } from '@mg/worker-flow-core/test/fixtures/node-rules.stub'
 import { BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
 import type { WorkflowGraph } from '@mg/worker-flow-core/types/workflow'
@@ -158,6 +162,7 @@ describe('explicit NodeRules in validation, variables and DSL', () => {
     const explicit = getAvailableVariables(graph, 'answer-1', rules)
     const llmGroup = explicit.find((group) => group.nodeId === 'llm-1')
     expect(llmGroup?.vars.some((v) => v.variable === 'explicit_text')).toBe(true)
+    expect(indexAvailableVariables(graph, ['answer-1'], rules).get('answer-1')).toEqual(explicit)
 
     const fallback = getAvailableVariables(graph, 'answer-1')
     const fallbackGroup = fallback.find((group) => group.nodeId === 'llm-1')

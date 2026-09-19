@@ -101,6 +101,20 @@ describe('validation store', () => {
     expect(validation.badgeOf(llm!.id)).not.toEqual({ level: 'error', title: '请选择模型' })
   })
 
+  it('选中变化不重算图级校验，徽标对象保持同一引用', () => {
+    const canvas = useWorkflowStore()
+    const validation = useValidationStore()
+    const llm = canvas.nodes.find((node) => node.data.type === BlockEnum.LLM)
+    const start = canvas.nodes.find((node) => node.data.type === BlockEnum.Start)
+    expect(llm && start).toBeTruthy()
+    const badge = validation.badgeOf(llm!.id)
+    expect(badge).toEqual({ level: 'error', title: '请选择模型' })
+
+    canvas.applySelection(start!.id)
+    validation.refresh()
+    expect(validation.badgeOf(llm!.id)).toBe(badge)
+  })
+
   it('迭代节点展示自身配置错误徽标', () => {
     const canvas = useWorkflowStore()
     const actions = useGraphActions()
