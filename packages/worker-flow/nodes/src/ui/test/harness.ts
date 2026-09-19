@@ -1,5 +1,6 @@
 import type { Component } from 'vue'
 import { computed, markRaw, reactive, ref, shallowRef, toRaw } from 'vue'
+import { useTimeoutFn } from '@vueuse/core'
 import type { ComponentMountingOptions, VueWrapper } from '@vue/test-utils'
 import { mount as vueMount } from '@vue/test-utils'
 import { DEFAULT_VIEWPORT } from '@mg/worker-flow-core/constants/workflow'
@@ -592,8 +593,20 @@ function createNodeUiStore(workflow: NodeWorkflowStore) {
   const suppressPaneClick = ref(false)
   const focusNodeId = ref<string | null>(null)
   const focusSeq = ref(0)
-  let noticeTimer = 0
-  let suppressTimer = 0
+  const noticeDelay = useTimeoutFn(
+    () => {
+      notice.value = null
+    },
+    2200,
+    { immediate: false },
+  )
+  const paneClickGuard = useTimeoutFn(
+    () => {
+      suppressPaneClick.value = false
+    },
+    200,
+    { immediate: false },
+  )
 
   const selectedNode = computed(
     () => workflow.nodes.find((node) => node.id === selectedNodeId.value) ?? null,
@@ -621,18 +634,12 @@ function createNodeUiStore(workflow: NodeWorkflowStore) {
 
   function armPaneClickGuard() {
     suppressPaneClick.value = true
-    globalThis.clearTimeout(suppressTimer)
-    suppressTimer = globalThis.setTimeout(() => {
-      suppressPaneClick.value = false
-    }, 200)
+    paneClickGuard.start()
   }
 
   function flashNotice(message: string) {
     notice.value = message
-    globalThis.clearTimeout(noticeTimer)
-    noticeTimer = globalThis.setTimeout(() => {
-      notice.value = null
-    }, 2200)
+    noticeDelay.start()
   }
 
   function requestFocus(id: string | null) {

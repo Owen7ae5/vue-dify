@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ElSplitter, ElSplitterPanel } from 'element-plus'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useTimeoutFn } from '@vueuse/core'
 import NodeInspector from './NodeInspector.vue'
 import VariablesPanel from './VariablesPanel.vue'
 import {
@@ -20,7 +21,6 @@ const splitterEpoch = ref(0)
 let observer: ResizeObserver | null = null
 let dragging = false
 let dockWasCollapsed = false
-let resetTimer = 0
 
 const chromeSlotOpen = computed(() => ui.variablesOpen)
 const dockOpen = computed(() => ui.nodePanelOpen || chromeSlotOpen.value)
@@ -31,10 +31,11 @@ function resetSplitter() {
   splitterEpoch.value += 1
 }
 
+const splitterReset = useTimeoutFn(resetSplitter, SPLITTER_RESET_MS, { immediate: false })
+
 function scheduleSplitterReset() {
   if (dragging) return
-  window.clearTimeout(resetTimer)
-  resetTimer = window.setTimeout(resetSplitter, SPLITTER_RESET_MS)
+  splitterReset.start()
 }
 
 function measure() {
@@ -77,7 +78,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  window.clearTimeout(resetTimer)
+  splitterReset.stop()
   observer?.disconnect()
   ui.setLiveNodePanelWidth(null)
 })

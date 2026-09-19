@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { tryOnScopeDispose } from '@vueuse/core'
+import { tryOnScopeDispose, useTimeoutFn } from '@vueuse/core'
 import {
   BoxSelectEnd,
   filterBoxSelectIds,
@@ -40,7 +40,13 @@ export function useBoxSelect(ctx: CanvasContext): BoxSelectApi {
   let boxSelectLocked = false
   let selectionPanRaf = 0
   let ignoreNextPaneClick = false
-  let ignorePaneClickTimer = 0
+  const releasePaneClick = useTimeoutFn(
+    () => {
+      ignoreNextPaneClick = false
+    },
+    200,
+    { immediate: false },
+  )
 
   function deselectNodes(ids: readonly string[]) {
     const nodes = ids.flatMap((id) => {
@@ -136,10 +142,7 @@ export function useBoxSelect(ctx: CanvasContext): BoxSelectApi {
 
   function swallowNextPaneClick() {
     ignoreNextPaneClick = true
-    window.clearTimeout(ignorePaneClickTimer)
-    ignorePaneClickTimer = window.setTimeout(() => {
-      ignoreNextPaneClick = false
-    }, 200)
+    releasePaneClick.start()
   }
 
   function clickAwayFromCanvas() {
@@ -220,7 +223,7 @@ export function useBoxSelect(ctx: CanvasContext): BoxSelectApi {
   }
 
   tryOnScopeDispose(() => {
-    window.clearTimeout(ignorePaneClickTimer)
+    releasePaneClick.stop()
     stopSelectionAutoPan()
   })
 

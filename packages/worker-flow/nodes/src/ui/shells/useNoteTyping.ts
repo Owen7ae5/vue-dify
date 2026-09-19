@@ -1,4 +1,5 @@
 import { onUnmounted } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import { useGraphActions } from '@mg/worker-flow-nodes/ui/surface/index'
 import type { GraphActions } from '@mg/worker-flow-core/domain/ports'
 
@@ -10,24 +11,25 @@ const PERSIST_MS = 300
  * 所以只就地补丁，不走 Preview，flush 也不打历史。
  */
 export function useNoteTyping(nodeId: () => string, actions: GraphActions = useGraphActions()) {
-  let persistTimer = 0
   let pending: { text: string; desc: string } | null = null
 
-  function flush() {
-    if (persistTimer) {
-      window.clearTimeout(persistTimer)
-      persistTimer = 0
-    }
+  function write() {
     if (!pending) return
     const next = pending
     pending = null
     actions.previewNodeData(nodeId(), next)
   }
 
+  const persist = useDebounceFn(write, PERSIST_MS)
+
+  function flush() {
+    persist.cancel()
+    write()
+  }
+
   function onChange(next: { text: string; desc: string }) {
     pending = next
-    if (persistTimer) window.clearTimeout(persistTimer)
-    persistTimer = window.setTimeout(flush, PERSIST_MS)
+    void persist()
   }
 
   onUnmounted(flush)
