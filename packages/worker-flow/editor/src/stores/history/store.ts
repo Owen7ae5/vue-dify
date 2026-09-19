@@ -17,7 +17,7 @@ import type { HistoryEventMeta, HistoryTag } from '@mg/worker-flow-core/domain/h
 import type { PersistentGraph, WorkflowGraph } from '@mg/worker-flow-core/types/workflow'
 import type { HistoryStoreDeps } from './index.type'
 
-export const MAX_HISTORY = 100
+export const MAX_HISTORY = 200
 const HISTORY_MERGE_MS = 500
 
 /** 只对连击型 data 事件合并（对齐 Dify 500ms debounce 的真实目的：打字爆发）。
