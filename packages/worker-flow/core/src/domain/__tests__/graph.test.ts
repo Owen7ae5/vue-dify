@@ -4,6 +4,7 @@ import {
   canConnect,
   cloneGraph,
   connectNodes,
+  createGraphCloner,
   createStartGraph,
   duplicateNode,
   geometryChanged,
@@ -59,6 +60,62 @@ describe('domain/graph', () => {
     expect(cloned.nodes[0]?.data.title).toBe('开始')
     expect(cloned.nodes[0]).not.toHaveProperty('events')
     expect(cloned.nodes[0]).not.toHaveProperty('computedPosition')
+  })
+
+  it('delta-clones a graph reusing frozen nodes and edges from the previous record', () => {
+    const cloner = createGraphCloner()
+    const graph = addNodeAfter(startGraph(), {
+      type: BlockEnum.LLM,
+      sourceId: 'start-1',
+      nodeId: 'llm-1',
+    }).graph
+    const first = cloner.cloneDelta(graph, null)
+    const next = patchNodeData(graph, 'llm-1', { title: '改写' })
+    const second = cloner.cloneDelta(next, first)
+
+    expect(second.nodes.find((node) => node.id === 'start-1')).toBe(
+      first.nodes.find((node) => node.id === 'start-1'),
+    )
+    expect(second.edges[0]).toBe(first.edges[0])
+    const llm = second.nodes.find((node) => node.id === 'llm-1')
+    expect(llm).not.toBe(first.nodes.find((node) => node.id === 'llm-1'))
+    expect(llm?.data.title).toBe('改写')
+    expect(first.nodes.find((node) => node.id === 'llm-1')?.data.title).toBe(
+      graph.nodes.find((node) => node.id === 'llm-1')?.data.title,
+    )
+  })
+
+  it('keeps frozen nodes detached from later in-place data replacement', () => {
+    const cloner = createGraphCloner()
+    const graph = startGraph()
+    const first = cloner.cloneDelta(graph, null)
+    // mutateNodeInPlace 语义：整体替换 data 对象而非就地改字段
+    const live = graph.nodes[0]!
+    live.data = { ...live.data, title: '就地改写' }
+    const second = cloner.cloneDelta(graph, first)
+
+    expect(first.nodes[0]?.data.title).toBe('开始')
+    expect(second.nodes[0]?.data.title).toBe('就地改写')
+    expect(second.nodes[0]).not.toBe(first.nodes[0])
+  })
+
+  it('reuses the same frozen node through a chain of deltas', () => {
+    const cloner = createGraphCloner()
+    let graph = addNodeAfter(startGraph(), {
+      type: BlockEnum.LLM,
+      sourceId: 'start-1',
+      nodeId: 'llm-1',
+    }).graph
+    const seed = cloner.cloneDelta(graph, null)
+    let record = seed
+    for (const title of ['一', '二', '三']) {
+      graph = patchNodeData(graph, 'llm-1', { title })
+      record = cloner.cloneDelta(graph, record)
+    }
+    expect(record.nodes.find((node) => node.id === 'start-1')).toBe(
+      seed.nodes.find((node) => node.id === 'start-1'),
+    )
+    expect(record.nodes.find((node) => node.id === 'llm-1')?.data.title).toBe('三')
   })
 
   it('creates a singleton start node', () => {

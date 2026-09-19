@@ -34,6 +34,18 @@ describe('validation store', () => {
     expect(validation.badgeOf(llm!.id)).toEqual({ level: 'error', title: '请选择模型' })
   })
 
+  it('换文档立刻收敛，不等防抖', () => {
+    const canvas = useWorkflowStore()
+    const validation = useValidationStore()
+    useGraphActions().addNodeAt(BlockEnum.Code, { x: 400, y: 180 })
+    expect(canvas.nodes.some((node) => node.data.type === BlockEnum.Code)).toBe(true)
+
+    useGraphActions().importYaml(EXAMPLE_DSL)
+    const llm = canvas.nodes.find((node) => node.data.type === BlockEnum.LLM)
+    expect(canvas.nodes.some((node) => node.data.type === BlockEnum.Code)).toBe(false)
+    expect(validation.badgeOf(llm!.id)).toEqual({ level: 'error', title: '请选择模型' })
+  })
+
   it('孤立且配置完整的节点只显示 warning 徽标', () => {
     const canvas = useWorkflowStore()
     const before = new Set(canvas.nodes.map((node) => node.id))
@@ -42,13 +54,54 @@ describe('validation store', () => {
     expect(code).toBeTruthy()
 
     const validation = useValidationStore()
+    validation.refresh()
     expect(validation.badgeOf(code!.id)).toEqual({
       level: 'warning',
       title: '此节点尚未连接到其他节点',
     })
   })
 
-  it('迭代节点展示自身配置错误徽标', async () => {
+  it('防抖窗口内徽标保持旧值，refresh 后收敛', () => {
+    const canvas = useWorkflowStore()
+    const before = new Set(canvas.nodes.map((node) => node.id))
+    useGraphActions().addNodeAt(BlockEnum.Code, { x: 400, y: 180 })
+    const code = canvas.nodes.find((node) => !before.has(node.id))
+    expect(code).toBeTruthy()
+
+    // 防抖未触发时结果仍是旧快照——按键路径上不重算
+    const validation = useValidationStore()
+    expect(validation.badgeOf(code!.id)).toBeNull()
+    validation.refresh()
+    expect(validation.badgeOf(code!.id)).toEqual({
+      level: 'warning',
+      title: '此节点尚未连接到其他节点',
+    })
+  })
+
+  it('字段错误同步收敛，徽标仍等防抖', () => {
+    const canvas = useWorkflowStore()
+    const validation = useValidationStore()
+    const actions = useGraphActions()
+    const llm = canvas.nodes.find((node) => node.data.type === BlockEnum.LLM)
+    expect(llm).toBeTruthy()
+    expect(validation.issuesOfField(llm!.id, 'model')).toEqual([
+      expect.objectContaining({ field: 'model', message: '请选择模型' }),
+    ])
+
+    actions.updateNodeData(
+      llm!.id,
+      {
+        model: { provider: 'openai', name: 'gpt-4o-mini', mode: 'chat' },
+      },
+      BlockEnum.LLM,
+    )
+    expect(validation.issuesOfField(llm!.id, 'model')).toEqual([])
+    expect(validation.badgeOf(llm!.id)).toEqual({ level: 'error', title: '请选择模型' })
+    validation.refresh()
+    expect(validation.badgeOf(llm!.id)).not.toEqual({ level: 'error', title: '请选择模型' })
+  })
+
+  it('迭代节点展示自身配置错误徽标', () => {
     const canvas = useWorkflowStore()
     const actions = useGraphActions()
     const start = canvas.nodes.find((node) => node.data.type === BlockEnum.Start)
@@ -56,10 +109,9 @@ describe('validation store', () => {
     actions.addNodeAfter(BlockEnum.Iteration, start!.id)
     const iter = canvas.nodes.find((node) => node.data.type === BlockEnum.Iteration)
     expect(iter).toBeTruthy()
-    // validation watch flush: 'post'
-    await Promise.resolve()
-    await Promise.resolve()
-    const badge = useValidationStore().badgeOf(iter!.id)
+    const validation = useValidationStore()
+    validation.refresh()
+    const badge = validation.badgeOf(iter!.id)
     expect(badge?.level).toBe('error')
     expect(badge?.title).toMatch(/迭代/)
   })

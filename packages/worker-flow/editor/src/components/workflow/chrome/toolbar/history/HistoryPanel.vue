@@ -4,7 +4,11 @@ import { ClockIcon, XIcon } from '@lucide/vue'
 import { ElButton, ElPopover } from 'element-plus'
 import { Ellipsis } from '@mg/worker-flow-nodes/ui/index'
 import { useGraphActions } from '@mg/worker-flow-editor/composables/useGraphActions'
-import { historyEventLabel, historyStepLabel } from '@mg/worker-flow-core/domain/history'
+import {
+  HistoryEvent,
+  historyEventLabel,
+  historyStepLabel,
+} from '@mg/worker-flow-core/domain/history'
 import type { PopoverBox } from '@mg/worker-flow-core/domain/chrome'
 import type { HistoryListItem } from '@mg/worker-flow-core/domain/history'
 import {
@@ -46,6 +50,19 @@ function clear() {
 function onVisible(open: boolean) {
   visible.value = open
   if (!open) canvas.closeHistory()
+}
+
+function itemNodeTitle(item: HistoryListItem) {
+  return item.event === HistoryEvent.LayoutOrganize ? undefined : item.meta?.nodeTitle
+}
+
+function itemLead(item: HistoryListItem) {
+  return itemNodeTitle(item) ?? historyEventLabel(item.event)
+}
+
+function itemTrail(item: HistoryListItem) {
+  const step = `(${historyStepLabel(item.delta)})`
+  return itemNodeTitle(item) ? `${historyEventLabel(item.event)} ${step}` : step
 }
 
 const triggerRef = computed(() => virtualTrigger(props.anchor))
@@ -99,10 +116,8 @@ const triggerRef = computed(() => virtualTrigger(props.anchor))
         >
           <ClockIcon :size="14" :stroke-width="1.75" aria-hidden="true" />
           <span class="history-panel__text">
-            <Ellipsis v-if="item.meta?.nodeTitle">{{ item.meta.nodeTitle }}</Ellipsis>
-            <span class="history-panel__event">
-              {{ historyEventLabel(item.event) }} ({{ historyStepLabel(item.delta) }})
-            </span>
+            <Ellipsis>{{ itemLead(item) }}</Ellipsis>
+            <span class="history-panel__event">{{ itemTrail(item) }}</span>
           </span>
         </ElButton>
       </div>
@@ -246,6 +261,7 @@ const triggerRef = computed(() => virtualTrigger(props.anchor))
 
     .history-panel__event {
       flex-shrink: 0;
+      margin-inline-start: auto;
     }
 
     &:hover {

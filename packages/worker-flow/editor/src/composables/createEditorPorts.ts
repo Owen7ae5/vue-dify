@@ -32,6 +32,7 @@ export function createEditorPorts(stores: EditorEnvironment): EditorPorts {
     canvas: stores.canvas,
     ui: stores.ui,
     history: stores.history,
+    validation: stores.validation,
     rules: productionNodeRules,
   })
 

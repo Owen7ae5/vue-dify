@@ -11,4 +11,4 @@ esac
 
 "$basedir/../node_modules/@pnpm/exe/pnpm"   "$@"
 exit $?
-# cmd-shim-target=/Users/owentong/worker/migu-flow/.pnpm-store/v11/links/@pnpm/exe/10.33.3/59ce299c907ec53375ea74119583e73a1a47c9363067893a2a84b9d26f63f738/node_modules/@pnpm/exe/pnpm
+# cmd-shim-target=/Users/owentong/github/mg-dify/.pnpm-store/v11/links/@pnpm/exe/10.33.3/59ce299c907ec53375ea74119583e73a1a47c9363067893a2a84b9d26f63f738/node_modules/@pnpm/exe/pnpm

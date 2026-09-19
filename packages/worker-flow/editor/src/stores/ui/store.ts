@@ -45,7 +45,7 @@ export function createEditorChrome(workflow: WorkflowStore) {
   const zoomToTarget = ref(1)
   const relayoutingCanvas = ref(false)
   let noticeTimer = 0
-  let suppressTimer = 0
+  let suppressTimer: ReturnType<typeof globalThis.setTimeout> | undefined
 
   const selectedNode = computed(
     () => workflow.nodes.find((node) => node.id === selectedNodeId.value) ?? null,

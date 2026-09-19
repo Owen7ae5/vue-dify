@@ -207,6 +207,29 @@ describe('history store', () => {
     expect(canvas.nodes[0]?.data.title).toBe(beforeTitle)
   })
 
+  it('undo stays correct when later records reuse frozen nodes (delta clone)', () => {
+    const canvas = useWorkflowStore()
+    const history = useHistoryStore()
+    const actions = useGraphActions()
+    const start = canvas.nodes[0]!
+    const llm = canvas.nodes.find((node) => node.data.type === BlockEnum.LLM)!
+    const startTitle = start.data.title
+    const llmDesc = llm.data.desc
+
+    // 不同事件不合并：R2 对 R1 做增量克隆，未变的 start 复用 R1 的冻结对象。
+    // 两次 undo 必须各自恢复——共享冻结对象不能改穿任何一条记录。
+    actions.updateNodeData(start.id, { title: 'start-T1' })
+    actions.updateNodeData(llm.id, { desc: 'llm-D2' })
+    expect(history.historyCount).toBe(2)
+
+    history.undo()
+    expect(canvas.nodes.find((node) => node.id === llm.id)?.data.desc).toBe(llmDesc)
+    expect(canvas.nodes[0]?.data.title).toBe('start-T1')
+
+    history.undo()
+    expect(canvas.nodes[0]?.data.title).toBe(startTitle)
+  })
+
   it('tags history entries and jumps to a listed step', () => {
     const canvas = useWorkflowStore()
     const history = useHistoryStore()

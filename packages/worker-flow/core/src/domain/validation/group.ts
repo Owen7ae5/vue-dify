@@ -16,6 +16,18 @@ export type NodeIssueBadge = {
   title: string
 }
 
+/** issues 按 nodeId 归组；图级 issue（nodeId 为空）不归属任何节点。 */
+export function issuesByNodeId(issues: Issue[]): Map<string, Issue[]> {
+  const byNodeId = new Map<string, Issue[]>()
+  for (const issue of issues) {
+    if (!issue.nodeId) continue
+    const list = byNodeId.get(issue.nodeId)
+    if (list) list.push(issue)
+    else byNodeId.set(issue.nodeId, [issue])
+  }
+  return byNodeId
+}
+
 function pickBadge(issues: Issue[]): NodeIssueBadge | null {
   const error = issues.find((issue) => issue.level === 'error')
   if (error) return { level: 'error', title: error.message }
@@ -62,6 +74,53 @@ export function nodeIssueBadge(
   )
   if (nested?.level === 'error') return nested
   return own ?? nested
+}
+
+/**
+ * 全节点徽标一次算完：issue 沿 parentNode 上行登记到每个祖先容器，
+ * 与逐节点 `nodeIssueBadge` 同语义（own error > nested error > own ?? nested），
+ * 但不再为每个容器重跑 descendantIds——整体 O(N + issues × 深度)。
+ */
+export function nodeIssueBadges(
+  issues: Issue[],
+  nodes: WorkflowNode[],
+): Map<string, NodeIssueBadge | null> {
+  const parentOf = new Map<string, string | undefined>()
+  const containerIds = new Set<string>()
+  for (const node of nodes) {
+    parentOf.set(node.id, node.parentNode)
+    if (isContainerType(node.data.type)) containerIds.add(node.id)
+  }
+  const ownById = new Map<string, Issue[]>()
+  const nestedByRoot = new Map<string, Issue[]>()
+  for (const issue of issues) {
+    const id = issue.nodeId
+    if (id !== null) {
+      const list = ownById.get(id)
+      if (list) list.push(issue)
+      else ownById.set(id, [issue])
+    }
+    let ancestor = id !== null ? parentOf.get(id) : undefined
+    while (ancestor !== undefined) {
+      if (containerIds.has(ancestor)) {
+        const list = nestedByRoot.get(ancestor)
+        if (list) list.push(issue)
+        else nestedByRoot.set(ancestor, [issue])
+      }
+      ancestor = parentOf.get(ancestor)
+    }
+  }
+  const badges = new Map<string, NodeIssueBadge | null>()
+  for (const node of nodes) {
+    const own = pickBadge(ownById.get(node.id) ?? [])
+    if (own?.level === 'error' || !containerIds.has(node.id)) {
+      badges.set(node.id, own)
+      continue
+    }
+    const nested = pickBadge(nestedByRoot.get(node.id) ?? [])
+    badges.set(node.id, nested?.level === 'error' ? nested : (own ?? nested))
+  }
+  return badges
 }
 
 function groupTitle(node: WorkflowNode | undefined, nodeId: string | null) {

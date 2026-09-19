@@ -5,7 +5,12 @@ import {
   patchNodeData,
   addFreeNode,
 } from '@mg/worker-flow-core/domain/graph'
-import { groupIssues, nodeIssueBadge, validateGraph } from '@mg/worker-flow-core/domain/validation'
+import {
+  groupIssues,
+  nodeIssueBadge,
+  nodeIssueBadges,
+  validateGraph,
+} from '@mg/worker-flow-core/domain/validation'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
 function withIterAndInnerLlm() {
@@ -78,6 +83,17 @@ describe('检查清单分组', () => {
   })
 })
 
+function expectBadgesMatch(
+  issues: ReturnType<typeof validateGraph>['issues'],
+  nodes: ReturnType<typeof withIterAndInnerLlm>['nodes'],
+) {
+  const batch = nodeIssueBadges(issues, nodes)
+  expect(batch.size).toBe(nodes.length)
+  for (const node of nodes) {
+    expect(batch.get(node.id)).toEqual(nodeIssueBadge(issues, nodes, node.id))
+  }
+}
+
 describe('容器节点徽标', () => {
   it('优先展示容器自身的 error，否则冒泡子节点 error', () => {
     const graph = withIterAndInnerLlm()
@@ -118,5 +134,30 @@ describe('容器节点徽标', () => {
       level: 'warning',
       title: '容器内没有内容节点',
     })
+  })
+
+  it('批算与逐节点徽标同语义', () => {
+    const graph = withIterAndInnerLlm()
+    expectBadgesMatch(validateGraph(graph).issues, graph.nodes)
+
+    const bubbled = patchNodeData(graph, 'iter-1', {
+      iterator_selector: ['start-1', 'query'],
+    })
+    expectBadgesMatch(validateGraph(bubbled).issues, bubbled.nodes)
+
+    const empty = addNodeAfter(createStartGraph('start-1'), {
+      type: BlockEnum.Iteration,
+      sourceId: 'start-1',
+      nodeId: 'iter-1',
+      startId: 'iter-start-1',
+    }).graph
+    const warned = patchNodeData(empty, 'iter-1', {
+      iterator_selector: ['start-1', 'query'],
+    })
+    expectBadgesMatch(validateGraph(warned).issues, warned.nodes)
+
+    const vacant = validateGraph({ nodes: [], edges: [] })
+    expectBadgesMatch(vacant.issues, [])
+    expect(nodeIssueBadge(vacant.issues, [], 'missing')).toBeNull()
   })
 })
