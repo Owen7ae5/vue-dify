@@ -51,7 +51,7 @@ describe('ContainerNode 壳', () => {
   })
   afterEach(() => disposeStores?.())
 
-  it('超长标题和描述单独成行，徽标仍跟在标题旁', () => {
+  it('超长标题单独成行，徽标跟在标题旁，不渲染 desc', () => {
     const canvas = useWorkflowStore()
     const before = new Set(canvas.nodes.map((node) => node.id))
     graphActions.addNodeAt(BlockEnum.Loop, { x: 400, y: 180 })
@@ -66,8 +66,7 @@ describe('ContainerNode 壳', () => {
     })
 
     expect(wrapper.get('.container-node__title').text()).toBe(long)
-    expect(wrapper.get('.container-node__desc').text()).toBe(long)
-    expect(wrapper.find('.container-node__header .container-node__desc').exists()).toBe(false)
+    expect(wrapper.find('.container-node__desc').exists()).toBe(false)
     wrapper.unmount()
   })
 

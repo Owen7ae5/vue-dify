@@ -104,7 +104,7 @@ const chromeStyle = {
       <BlockIcon :type="data.type" />
       <div class="container-node__title-wrap">
         <div class="container-node__title">
-          <Ellipsis>{{ data.title }}</Ellipsis>
+          <Ellipsis :line-clamp="1" :tooltip="false">{{ data.title }}</Ellipsis>
           <span
             v-if="badge"
             class="container-node__issue"
@@ -115,7 +115,6 @@ const chromeStyle = {
       </div>
     </div>
     <div class="container-node__body" aria-hidden="true" />
-    <span v-if="data.desc" class="container-node__desc">{{ data.desc }}</span>
     <Handle
       :id="sourceHandle"
       type="source"
@@ -176,9 +175,5 @@ const chromeStyle = {
 
 .container-node__title {
   @include chrome.node-title-common;
-}
-
-.container-node__desc {
-  @include chrome.node-desc-common;
 }
 </style>

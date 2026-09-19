@@ -142,6 +142,7 @@ onMounted(() => {
 .ellipsis--clamp {
   display: -webkit-inline-box;
   white-space: normal;
+  word-break: break-all;
   -webkit-box-orient: vertical;
 }
 
@@ -150,6 +151,7 @@ onMounted(() => {
   overflow: visible;
   text-overflow: clip;
   white-space: normal;
+  word-break: break-all;
 }
 
 .ellipsis--expandable {
