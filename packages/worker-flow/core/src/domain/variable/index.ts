@@ -1,7 +1,7 @@
 export { scrubDeletedRefs } from './cleanup'
 export { parsePromptTokens, serializePromptTokens } from './tokens'
 export type { PromptToken } from './tokens'
-export { getAvailableVariables, getUpstreamVars } from './graph-variables'
+export { getAvailableVariables, getUpstreamVars, indexAvailableVariables } from './graph-variables'
 export {
   createVariableResolver,
   filterVarsByType,
