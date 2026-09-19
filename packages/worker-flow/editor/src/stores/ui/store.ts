@@ -2,7 +2,7 @@
  * 编辑器 UI 态：选中、面板、手型、剪贴板、Toast、焦点。
  * 画布交互在 `useCanvasStore`；编辑器 UI 态在 `useUiStore`。
  */
-import { computed, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import useContext from '@mg/worker-flow-editor/stores/use-context'
 import {
   DEFAULT_EDITOR_VIEWPORT,
@@ -209,6 +209,13 @@ export function createEditorChrome(workflow: WorkflowStore) {
 
   function setEditorViewportWidth(width: number) {
     if (width > 0) editorViewportWidth.value = width
+  }
+
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      window.clearTimeout(noticeTimer)
+      globalThis.clearTimeout(suppressTimer)
+    })
   }
 
   return {
