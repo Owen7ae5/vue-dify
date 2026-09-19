@@ -589,6 +589,8 @@ describe('useGraphActions 黄金路径', () => {
 
   it('copySelected → paste 增加节点', async () => {
     const workflow = useWorkflowStore()
+    const canvas = useCanvasStore()
+    const ui = useUiStore()
     const actions = useGraphActions()
     const llm = workflow.nodes.find((node) => node.data.type === BlockEnum.LLM)
     expect(llm).toBeTruthy()
@@ -599,6 +601,49 @@ describe('useGraphActions 黄金路径', () => {
     await actions.paste()
 
     expect(workflow.nodes.length).toBeGreaterThan(before)
+    const pasted = workflow.nodes.find(
+      (node) => node.data.type === BlockEnum.LLM && node.id !== llm!.id,
+    )
+    expect(pasted).toBeTruthy()
+    expect(canvas.clickedNodeId).toBe(pasted!.id)
+    expect(ui.selectedNodeId).toBe(pasted!.id)
+    expect(pasted!.selected).toBe(true)
+  })
+
+  it('多选 copySelected → paste 入图但不默认选中', async () => {
+    const workflow = useWorkflowStore()
+    const canvas = useCanvasStore()
+    const ui = useUiStore()
+    const actions = useGraphActions()
+    const llm = workflow.nodes.find((node) => node.data.type === BlockEnum.LLM)
+    expect(llm).toBeTruthy()
+    actions.addNodeAt(BlockEnum.Code, { x: 400, y: 180 })
+    const code = workflow.nodes.find((node) => node.data.type === BlockEnum.Code)
+    expect(code).toBeTruthy()
+    const before = workflow.nodes.length
+    const sourceIds = [llm!.id, code!.id]
+
+    workflow.setGraph(
+      presentGraph(
+        {
+          nodes: workflow.nodes.map((node) => ({
+            ...node,
+            selected: sourceIds.includes(node.id),
+          })),
+          edges: workflow.edges,
+          viewport: workflow.viewport,
+        },
+        sourceIds,
+      ),
+    )
+    actions.copySelected()
+    await actions.paste()
+
+    expect(workflow.nodes.length).toBe(before + 2)
+    expect(canvas.clickedNodeId).toBeNull()
+    expect(ui.selectedNodeId).toBeNull()
+    expect(ui.panelOpen).toBe(false)
+    expect(workflow.nodes.every((node) => !node.selected)).toBe(true)
   })
 
   it('exportYaml → importYaml 经编排入口往返', () => {

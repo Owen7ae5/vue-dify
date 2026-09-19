@@ -1,5 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { effectScope } from 'vue'
 import { withEditorStores } from '@mg/worker-flow-editor/stores/__tests__/with-editor-stores'
+import { createUiStore } from '@mg/worker-flow-editor/stores/ui/index'
+import { createWorkflowStore } from '@mg/worker-flow-editor/stores/workflow/index'
 
 let useWorkflowStore: ReturnType<typeof withEditorStores>['use']['useWorkflowStore']
 let useCanvasStore: ReturnType<typeof withEditorStores>['use']['useCanvasStore']
@@ -366,5 +369,24 @@ describe('ui and canvas stores', () => {
 
     ui.setShortcutsOpen(false)
     expect(ui.shortcutsOpen).toBe(false)
+  })
+})
+
+describe('ui chrome timers', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('scope 停掉后不再清 notice / pane-click', () => {
+    vi.useFakeTimers()
+    const scope = effectScope()
+    const ui = scope.run(() => createUiStore(createWorkflowStore()))
+    if (!ui) throw new Error('effectScope already stopped')
+    ui.flashNotice('toast')
+    ui.armPaneClickGuard()
+    scope.stop()
+    vi.advanceTimersByTime(3000)
+    expect(ui.notice).toBe('toast')
+    expect(ui.suppressPaneClick).toBe(true)
   })
 })

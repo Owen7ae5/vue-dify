@@ -64,7 +64,7 @@ export function createIoActions(session: GraphSession) {
     if (!clip?.nodes.length) return
     const result = pasteNodes(liveGraph(), clip, createNodeId, position)
     if (!result.nodeIds.length) return
-    apply(result.graph, result.nodeIds[0] ?? null, true, {
+    apply(result.graph, result.selectId, true, {
       event: HistoryEvent.NodePaste,
     })
   }
@@ -108,7 +108,7 @@ export function createIoActions(session: GraphSession) {
     if (!clip?.nodes.length) return
     const result = pasteNodes(liveGraph(), clip, createNodeId, canvas.pointer ?? undefined)
     if (!result.nodeIds.length) return
-    apply(result.graph, result.nodeIds[0] ?? null, true, {
+    apply(result.graph, result.selectId, true, {
       event: HistoryEvent.NodePaste,
     })
   }
@@ -120,7 +120,7 @@ export function createIoActions(session: GraphSession) {
     const origin = atPointer ? (canvas.pointer ?? undefined) : undefined
     const result = pasteNodes(liveGraph(), clip, createNodeId, origin)
     if (!result.nodeIds.length) return
-    apply(result.graph, result.nodeIds[0] ?? null, true, {
+    apply(result.graph, result.selectId, true, {
       event: HistoryEvent.NodePaste,
     })
   }

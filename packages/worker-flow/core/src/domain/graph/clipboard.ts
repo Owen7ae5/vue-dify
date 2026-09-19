@@ -157,16 +157,17 @@ export function parseClipboard(text: string): WorkflowGraph | null {
 /**
  * 粘贴整段 clip。父容器若还在图里且没被一起拷走，子节点继续挂回去；
  * 否则升顶层。最后 `persistLayers`，不要把源图的 lift / z 带进新节点。
+ * 单根（含带子孙的容器）才默认选中；多根框选粘贴不选，避免误开面板。
  */
 export function pasteNodes(
   graph: WorkflowGraph,
   clip: WorkflowGraph,
   nextId: () => string,
   origin?: XYPosition,
-): { graph: WorkflowGraph; nodeIds: string[] } {
+): { graph: WorkflowGraph; nodeIds: string[]; selectId: string | null } {
   const clipIds = new Set(clip.nodes.map((node) => node.id))
   const pastable = clip.nodes.filter((node) => canPasteCopiedNode(node, clipIds))
-  if (!pastable.length) return { graph, nodeIds: [] }
+  if (!pastable.length) return { graph, nodeIds: [], selectId: null }
 
   const byClipId = new Map(clip.nodes.map((node) => [node.id, node]))
   const pastableIds = new Set(pastable.map((node) => node.id))
@@ -188,7 +189,7 @@ export function pasteNodes(
   for (const node of ordered) idMap.set(node.id, nextId())
 
   const roots = ordered.filter((node) => !node.parentNode || !pastableIds.has(node.parentNode))
-  if (!roots.length) return { graph, nodeIds: [] }
+  if (!roots.length) return { graph, nodeIds: [], selectId: null }
   const minX = Math.min(...roots.map((node) => node.position.x))
   const minY = Math.min(...roots.map((node) => node.position.y))
   const offset = origin
@@ -214,7 +215,7 @@ export function pasteNodes(
         position: parentInClip
           ? { ...node.position }
           : { x: node.position.x + dx, y: node.position.y + dy },
-        selected: true,
+        selected: roots.length === 1 && !parentInClip,
         parentNode: parentId,
         extent: parentId ? CONTAINER_CHILD_EXTENT : undefined,
         expandParent: parentId ? false : undefined,
@@ -265,5 +266,9 @@ export function pasteNodes(
   for (const copy of copies) {
     if (copy.parentNode) next = fitContainerInGraph(next, copy.parentNode)
   }
-  return { graph: persistLayers(next), nodeIds: copies.map((node) => node.id) }
+  return {
+    graph: persistLayers(next),
+    nodeIds: copies.map((node) => node.id),
+    selectId: roots.length === 1 && roots[0] ? (idMap.get(roots[0].id) ?? null) : null,
+  }
 }
