@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import { effectScope, type Component } from 'vue'
 import { mount as vueMount, type ComponentMountingOptions, type VueWrapper } from '@vue/test-utils'
 import { GRAPH_ACTIONS_KEY } from '@mg/worker-flow-core/domain/ports'
 import { LAYER_CONFIG_KEY } from '@mg/worker-flow-nodes/ui/surface/index'
@@ -55,11 +55,15 @@ export function withEditorStores<T>(
   use: TestStoreConsumer
   dispose: () => void
 } {
-  const stores = createEditorEnvironment({
-    rules: options.rules ?? productionNodeRules,
-    report: options.report,
-    redactSecrets: options.redactSecrets,
-  })
+  const scope = effectScope(true)
+  const stores = scope.run(() =>
+    createEditorEnvironment({
+      rules: options.rules ?? productionNodeRules,
+      report: options.report,
+      redactSecrets: options.redactSecrets,
+    }),
+  )
+  if (!stores) throw new Error('effectScope already stopped')
   const ports = createEditorPorts(stores)
 
   const storeProvides: Record<symbol, unknown> = {}
@@ -114,7 +118,7 @@ export function withEditorStores<T>(
     useWorkflowValidation: () =>
       useWorkflowValidation(stores.validation, stores.workflow, stores.ui, graphActions),
     mountWith,
-    dispose: () => undefined,
+    dispose: () => scope.stop(),
   }
 
   const result = factory?.()
@@ -123,6 +127,6 @@ export function withEditorStores<T>(
     stores,
     provides,
     use,
-    dispose: () => undefined,
+    dispose: () => scope.stop(),
   }
 }

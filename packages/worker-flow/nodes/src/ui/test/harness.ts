@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { computed, markRaw, reactive, ref, shallowRef, toRaw } from 'vue'
+import { computed, effectScope, markRaw, reactive, ref, shallowRef, toRaw } from 'vue'
 import { useTimeoutFn } from '@vueuse/core'
 import type { ComponentMountingOptions, VueWrapper } from '@vue/test-utils'
 import { mount as vueMount } from '@vue/test-utils'
@@ -1076,6 +1076,13 @@ function createNodeValidationApi(stores: { workflow: NodeWorkflowStore }): NodeV
 }
 
 export function withNodeHarness(): NodeHarness {
+  const scope = effectScope(true)
+  const harness = scope.run(() => createNodeHarness(() => scope.stop()))
+  if (!harness) throw new Error('effectScope already stopped')
+  return harness
+}
+
+function createNodeHarness(dispose: () => void): NodeHarness {
   const workflow = createNodeWorkflowStore()
   const canvas = createNodeCanvasStore()
   const meta = createNodeMetaStore(workflow.markDirty)
@@ -1136,7 +1143,7 @@ export function withNodeHarness(): NodeHarness {
       useHistoryStore: () => history,
       useGraphActions: () => actions,
       mountWith,
-      dispose: () => undefined,
+      dispose,
     },
   }
 }

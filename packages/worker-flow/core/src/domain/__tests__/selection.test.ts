@@ -105,6 +105,8 @@ describe('domain/selection', () => {
     let seq = 0
     const result = pasteNodes(createStartGraph('start-1'), clip, () => `copy-${++seq}`)
     expect(result.nodeIds).toEqual(['copy-1', 'copy-2'])
+    expect(result.selectId).toBeNull()
+    expect(result.graph.nodes.filter((node) => node.selected)).toEqual([])
     expect(result.graph.nodes).toHaveLength(3)
     expect(
       result.graph.edges.some((edge) => edge.source === 'copy-1' && edge.target === 'copy-2'),
@@ -123,6 +125,8 @@ describe('domain/selection', () => {
   it('places a pasted group at the given origin', () => {
     const clip = { nodes: [llm('llm-1', 80, 40)], edges: [] }
     const result = pasteNodes(createStartGraph('start-1'), clip, () => 'copy-1', { x: 320, y: 180 })
+    expect(result.selectId).toBe('copy-1')
+    expect(result.graph.nodes.find((node) => node.id === 'copy-1')?.selected).toBe(true)
     expect(result.graph.nodes.find((node) => node.id === 'copy-1')?.position).toEqual({
       x: 320,
       y: 180,
@@ -175,10 +179,17 @@ describe('domain/selection', () => {
       y: 80,
     })
     expect(pasted.nodeIds[0]).toBe('copy-1')
+    expect(pasted.selectId).toBe('copy-1')
     const parent = pasted.graph.nodes.find((node) => node.id === 'copy-1')
     const start = pasted.graph.nodes.find(
       (node) => node.parentNode === 'copy-1' && node.data.type === BlockEnum.IterationStart,
     )
+    expect(parent?.selected).toBe(true)
+    expect(
+      pasted.graph.nodes
+        .filter((node) => node.parentNode === 'copy-1')
+        .every((node) => !node.selected),
+    ).toBe(true)
     expect(parent?.position).toEqual({ x: 400, y: 80 })
     expect(start?.position).toEqual(
       graph.nodes.find((node) => node.id === 'iter-start-1')?.position,
