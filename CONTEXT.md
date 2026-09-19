@@ -12,7 +12,7 @@
 | `nodes`  | 节点注册表、侧栏 Panel、画布外壳、注释 Lexical |
 | `editor` | stores、画布壳、chrome、快捷键、对外入口       |
 
-依赖方向：`editor → nodes → {core, forms}`，`dsl → core`。原 `canvas` 包已并入 `editor/src/canvas/`。
+依赖方向：`editor → nodes / forms / dsl / core`，`nodes → {core, forms}`，`dsl → core`。`nodes` 对 dsl 只在测试 harness。原 `canvas` 包已并入 `editor/src/canvas/`。ADR 见 `packages/worker-flow/docs/adr.md`。
 
 stores 不是 Pinia：`provideEditorStores()` 按编辑器树 provide/inject（`useContext`），多实例各自隔离（见 `editor/docs/adr-editor-stores-use-context.md`）。
 
@@ -33,3 +33,13 @@ stores 不是 Pinia：`provideEditorStores()` 按编辑器树 provide/inject（`
 有 `panel` 的节点选中后打开配置栏。`note` 就地 Lexical 编辑，不打开侧栏。校验结果进 Issues 检查清单。
 
 模型 / 工具 / 知识库名单由业务注入：`WorkflowHost`（`provideWorkflowHost` / `useWorkflowHost`，按编辑器树注入），编辑器只存选中值。
+
+## 验证
+
+改代码后必须跑完，全部绿才能收工。`pnpm verify` 含 format + lint + typecheck + test，是提交前门禁。
+
+- [ ] `pnpm format:check`
+- [ ] `pnpm typecheck`
+- [ ] `pnpm lint`
+- [ ] `pnpm test`
+- [ ] `pnpm verify` 全绿

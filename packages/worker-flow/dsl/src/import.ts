@@ -17,6 +17,7 @@ import {
 } from '@mg/worker-flow-core/domain/container/index'
 import { assignStacks, persistLayers } from '@mg/worker-flow-core/domain/canvas/layers'
 import { hasRegisteredType, type NodeRules } from '@mg/worker-flow-core/domain/node-rules'
+// F3：不兼容节点 / 逻辑的 stamp 与失败策略另立项，对照 Dify 后再改 migrate。
 import { migrateDslDocument } from './migrations'
 import { omitCanvasNodeData } from './persist-data'
 import { AppMode, BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
@@ -216,7 +217,7 @@ function asEdge(raw: Record<string, unknown>, rules?: NodeRules): WorkflowEdge {
   }
 }
 
-function asWorkflowVariable(raw: unknown): WorkflowVariable | null {
+function asWorkflowVariable(raw: unknown, redactSecrets = false): WorkflowVariable | null {
   if (!isRecord(raw) || typeof raw.name !== 'string' || !raw.name.trim()) return null
   const name = raw.name.trim()
   // 验证 value_type 是否为有效的 VarType
@@ -241,16 +242,18 @@ function asWorkflowVariable(raw: unknown): WorkflowVariable | null {
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : name,
     name,
-    value: asScalarText(raw.value),
+    value: redactSecrets && value_type === VarType.secret ? '' : asScalarText(raw.value),
     value_type,
     description: asString(raw.description),
   }
 }
 
 /** 用类型守卫过滤 null，避免 `.filter(Boolean) as WorkflowVariable[]` 那种断言。 */
-function asVariableList(value: unknown): WorkflowVariable[] {
+function asVariableList(value: unknown, redactSecrets = false): WorkflowVariable[] {
   if (!isUnknownArray(value)) return []
-  return value.map(asWorkflowVariable).filter((item): item is WorkflowVariable => item !== null)
+  return value
+    .map((item) => asWorkflowVariable(item, redactSecrets))
+    .filter((item): item is WorkflowVariable => item !== null)
 }
 
 function asFeatures(value: unknown): WorkflowFeatures {
@@ -274,7 +277,15 @@ function asDependencies(value: unknown): WorkflowDependency[] {
  * YAML → 文档。未注册 type 降级 unknown 壳；`assignStacks` 补官方导出缺的 stack。
  * 返回 `PersistentGraph`，上画布前还要 `presentGraph`。
  */
-export function parseDslDocument(source: string, rules?: NodeRules): WorkflowDocument {
+export type ParseDslOptions = {
+  redactSecrets?: boolean
+}
+
+export function parseDslDocument(
+  source: string,
+  rules?: NodeRules,
+  options?: ParseDslOptions,
+): WorkflowDocument {
   const parsed = load(source)
   if (!isRecord(parsed)) {
     throw new Error('DSL 不是有效的 YAML 对象')
@@ -322,7 +333,10 @@ export function parseDslDocument(source: string, rules?: NodeRules): WorkflowDoc
     icon_background: typeof app.icon_background === 'string' ? app.icon_background : undefined,
     use_icon_as_answer_icon:
       typeof app.use_icon_as_answer_icon === 'boolean' ? app.use_icon_as_answer_icon : undefined,
-    environmentVariables: asVariableList(dsl.workflow?.environment_variables),
+    environmentVariables: asVariableList(
+      dsl.workflow?.environment_variables,
+      options?.redactSecrets,
+    ),
     conversationVariables: asVariableList(dsl.workflow?.conversation_variables),
     features: asFeatures(dsl.workflow?.features),
     dependencies: asDependencies(dsl.dependencies),

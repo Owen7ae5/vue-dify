@@ -9,7 +9,6 @@ import {
 } from '@mg/worker-flow-core/domain/ports'
 import type { EditorChromeUi, NodeValidationApi } from '@mg/worker-flow-core/domain/ports'
 import type { EditorEnvironment } from '@mg/worker-flow-editor/stores/create-editor-environment'
-import { productionNodeRules } from '@mg/worker-flow-nodes'
 import { createGraphActions } from './useGraphActions'
 import { createNodeChromeApi } from './useNodeChrome'
 
@@ -33,7 +32,9 @@ export function createEditorPorts(stores: EditorEnvironment): EditorPorts {
     ui: stores.ui,
     history: stores.history,
     validation: stores.validation,
-    rules: productionNodeRules,
+    rules: stores.rules,
+    report: stores.report,
+    redactSecrets: stores.redactSecrets,
   })
 
   const validation: NodeValidationApi = {

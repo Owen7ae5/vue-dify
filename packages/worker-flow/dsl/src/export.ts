@@ -25,7 +25,7 @@ import { edgeContainerFlags } from '@mg/worker-flow-core/domain/container/index'
 import { isContainerType } from '@mg/worker-flow-core/domain/node-rules'
 import { omitCanvasNodeData } from './persist-data'
 import { isNodeType } from '@mg/worker-flow-core/types/node-data'
-import { AppMode, BlockEnum } from '@mg/worker-flow-core/types/workflow'
+import { AppMode, BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'
 import type {
   CommonNodeType,
   DifyAppDsl,
@@ -49,6 +49,14 @@ export type SerializeOptions = {
   conversationVariables?: WorkflowVariable[]
   features?: WorkflowFeatures
   dependencies?: WorkflowDependency[]
+  /** 默认 false：对齐 Dify，secret 明文写出。true 时 env secret 值置空。 */
+  redactSecrets?: boolean
+}
+
+function maybeRedactVars(vars: WorkflowVariable[] | undefined, redact?: boolean) {
+  if (!vars?.length) return vars ?? []
+  if (!redact) return vars
+  return vars.map((item) => (item.value_type === VarType.secret ? { ...item, value: '' } : item))
 }
 
 function toDslNodeData(data: CommonNodeType): Record<string, unknown> {
@@ -137,7 +145,7 @@ export function toDsl(graph: WorkflowGraph, options: SerializeOptions = {}): Dif
         viewport: persistent.viewport ?? DEFAULT_VIEWPORT,
       },
       features: options.features ?? {},
-      environment_variables: options.environmentVariables ?? [],
+      environment_variables: maybeRedactVars(options.environmentVariables, options.redactSecrets),
       conversation_variables: options.conversationVariables ?? [],
     },
     dependencies: options.dependencies ?? [],

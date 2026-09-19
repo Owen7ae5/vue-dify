@@ -18,14 +18,7 @@ export type NodeActionsDeps = GraphSessionDeps & {
 export function useNodeActions(deps?: NodeActionsDeps) {
   const workflow = deps?.workflow ?? useWorkflowStore()
   const canvas = deps?.canvas ?? useCanvasStore()
-  const sessionDeps: GraphSessionDeps = {
-    workflow,
-    canvas,
-    ui: deps?.ui,
-    history: deps?.history,
-    meta: deps?.meta,
-  }
-  const actions = deps?.actions ?? useGraphActions(sessionDeps)
+  const actions = deps?.actions ?? useGraphActions()
 
   function addNode(type: BlockEnum, position: { x: number; y: number }) {
     if (!nodeRegistry.get(type)) return

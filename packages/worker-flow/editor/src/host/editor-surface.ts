@@ -46,7 +46,7 @@ export type WorkflowEditorModeApi = {
 }
 
 export type WorkflowDslApi = {
-  importDsl(source: string): void
+  importDsl(source: string): boolean
   exportDsl(): string
   downloadDsl(filename?: string): void
 }

@@ -8,6 +8,8 @@
 
 当前包是 `private`，`exports` 指向源码（`.ts` / `.vue`），**还不能**从私服 `npm install @mg/worker-flow-editor` 即用。业务项目把整棵 `packages/worker-flow/` 放进对方的 workspaces 即可。
 
+单宿主 vendor：拷出后不要就地改 vendor 源码。修 bug 回本仓库，再抽一次。不做独立 lib 构建 / semver 发布。
+
 包内 import 已统一为 `@mg/worker-flow-*`，**业务仓库不必再配 `@/` 路径别名**。解析靠各包 `package.json` 的 `name` + `exports` + workspace 链接。
 
 包级环依赖只剩 devDependency：`core` 的测试 setup 依赖 `nodes` 的生产注册表，`nodes` 的 dom 测试依赖 `editor`。源码层无环；跑子包测试时装齐 workspace 依赖即可。
@@ -144,7 +146,7 @@ Lexical 只在注释节点里动态加载，但 DEV 必须写进 `optimizeDeps.i
 
 ## 3. Vite 与 tsconfig
 
-**不必**配置 `@/` paths，本仓库自身也不配——解析全靠各包 `exports`（`./*` 是数组 fallback，覆盖 `*.ts` / `*.vue` / `*/index.*`）。
+**不必**配置 `@/` paths，本仓库自身也不配——解析全靠各包 `exports`（`./*` 是数组 fallback，覆盖 `*.ts` / `*.vue` / `*/index.*`）。宿主请优先使用 `@mg/worker-flow-editor` 主入口已导出的 composable。
 
 ```ts
 // vite.config.ts

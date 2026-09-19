@@ -1,10 +1,10 @@
+import type { GraphActions } from '@mg/worker-flow-core/domain/ports'
 import { useGraphActions } from './useGraphActions'
 
 /**
  * 节点缩放手势。自己打开的 Preview 才在结束时提交；嵌在拖拽里则只改尺寸。
  */
-export function usePreviewResize(nodeId: () => string) {
-  const actions = useGraphActions()
+export function usePreviewResize(nodeId: () => string, actions: GraphActions = useGraphActions()) {
   let ignoreEnterUntil = 0
   let owned = false
 

@@ -16,7 +16,10 @@ const emit = defineEmits<{
 
 defineOptions({ name: 'WorkflowConfigProvider' })
 
-const stores = provideEditorStores()
+const stores = provideEditorStores({
+  report: props.report,
+  redactSecrets: props.redactSecrets,
+})
 const { theme: themeStore } = stores
 provideEditorPorts(stores)
 provide(LAYER_CONFIG_KEY, { teleported: true })

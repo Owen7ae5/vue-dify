@@ -22,8 +22,7 @@ alwaysApply: true
 
 ```vue
 <!-- BAD -->
-import { Button } from '@/components/ui/button'
-app.use(ElementPlus)
+import { Button } from '@/components/ui/button' app.use(ElementPlus)
 
 <!-- GOOD -->
 import { ElButton } from 'element-plus'

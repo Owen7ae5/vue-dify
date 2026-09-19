@@ -1,5 +1,9 @@
 import { productionNodeRules } from '@mg/worker-flow-nodes'
-import { createEditorEnvironment, provideEditorEnvironment } from './create-editor-environment'
+import {
+  createEditorEnvironment,
+  provideEditorEnvironment,
+  type EditorEnvironmentOptions,
+} from './create-editor-environment'
 import { useCanvasStore } from './canvas/index'
 import { useHistoryStore } from './history/index'
 import { useImageExportStore } from './image-export/index'
@@ -14,8 +18,12 @@ import { peekWorkflowStore, useWorkflowStore } from './workflow/index'
  * 宿主请用 `<WorkflowConfigProvider>`（可传 `:theme`）；勿在 App setup 裸调后同组件 inject。
  * 测试 / 无组件边界时仍可直接调用；端口见 `provideEditorPorts()`。
  */
-export function provideEditorStores() {
-  const stores = createEditorEnvironment(productionNodeRules)
+export function provideEditorStores(options: EditorEnvironmentOptions = {}) {
+  const stores = createEditorEnvironment({
+    rules: options.rules ?? productionNodeRules,
+    report: options.report,
+    redactSecrets: options.redactSecrets,
+  })
   provideEditorEnvironment(stores)
   return stores
 }
@@ -38,6 +46,7 @@ export function ensureEditorStores() {
       history: useHistoryStore(),
       validation: useValidationStore(),
       imageExport: useImageExportStore(),
+      redactSecrets: false,
     }
   }
   return provideEditorStores()

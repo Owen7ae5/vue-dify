@@ -254,6 +254,28 @@ describe('history store', () => {
     expect(canvas.nodes).toHaveLength(before)
   })
 
+  it('jump N 步只 restore 一次，落到目标快照', () => {
+    const canvas = useWorkflowStore()
+    const history = useHistoryStore()
+    const actions = useGraphActions()
+    const startId = canvas.nodes[0]!.id
+    const before = canvas.nodes.length
+
+    actions.addNodeAfter(BlockEnum.LLM, startId)
+    actions.addNodeAfter(BlockEnum.Code, startId)
+    actions.addNodeAfter(BlockEnum.HttpRequest, startId)
+    expect(canvas.nodes.length).toBe(before + 3)
+    expect(history.historyCount).toBeGreaterThanOrEqual(3)
+
+    actions.jumpHistory(-2)
+    expect(canvas.nodes.length).toBe(before + 1)
+    expect(history.canRedo).toBe(true)
+
+    actions.jumpHistory(2)
+    expect(canvas.nodes.length).toBe(before + 3)
+    expect(history.canRedo).toBe(false)
+  })
+
   it('skips no-op data patches instead of pushing empty history entries', () => {
     const canvas = useWorkflowStore()
     const history = useHistoryStore()

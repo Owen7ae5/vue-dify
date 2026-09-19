@@ -16,8 +16,10 @@
   },
   "dependencies": {
     "@mg/worker-flow-core": "workspace:*",
-    "@mg/worker-flow-dsl": "workspace:*",
     "@mg/worker-flow-forms": "workspace:*"
+  },
+  "devDependencies": {
+    "@mg/worker-flow-dsl": "workspace:*"
   },
   "peerDependencies": {
     "@lexical/extension": "0.50.0",

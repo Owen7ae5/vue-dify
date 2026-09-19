@@ -410,6 +410,11 @@ export type CommonEdgeType = {
   _hovering?: boolean
 }
 
+/**
+ * 画布节点。`selected` / `dragging` / `style` / 抬层后的 `zIndex` 是呈现态：
+ * `persistLayers` 剥离、`presentGraph` / `markSelected` / `setGraph` 再投影回去。
+ * 不要拆成两个类型——历史快照和 live 共用这一份。
+ */
 export type WorkflowNode = {
   id: string
   type: 'custom'

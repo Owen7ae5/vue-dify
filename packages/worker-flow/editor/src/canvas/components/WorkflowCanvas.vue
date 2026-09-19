@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<WorkflowEditorProps>(), {
 })
 
 ensureEditorStores()
-if (props.host) provideWorkflowHost(props.host)
+provideWorkflowHost(props.host ?? {})
 
 const workflow = useWorkflowStore()
 const canvas = useCanvasStore()

@@ -178,10 +178,34 @@ export function createGraphHistory(hooks: {
   }
 
   function jumpHistory(delta: number) {
-    if (!hooks.recordable()) return
+    if (!hooks.recordable() || !delta) return
     const steps = Math.abs(delta)
-    const run = delta < 0 ? undo : redo
-    for (let i = 0; i < steps; i++) run()
+    abortPreview()
+    lastSaveAt = 0
+    if (delta < 0) {
+      if (steps > past.value.length) return
+      const moving = past.value.slice(-steps)
+      const target = moving[0]
+      if (!target) return
+      const toFuture = [
+        ...(current.value ? [current.value] : []),
+        ...moving.slice(1).slice().reverse(),
+      ]
+      past.value = past.value.slice(0, -steps)
+      future.value = [...future.value, ...toFuture]
+      current.value = target
+      hooks.restore(target.graph, target.panelTargetId)
+      return
+    }
+    if (steps > future.value.length) return
+    const moving = future.value.slice(-steps)
+    const target = moving[0]
+    if (!target) return
+    const toPast = [...(current.value ? [current.value] : []), ...moving.slice(1).slice().reverse()]
+    past.value = [...past.value, ...toPast]
+    future.value = future.value.slice(0, -steps)
+    current.value = target
+    hooks.restore(target.graph, target.panelTargetId)
   }
 
   seedCurrent()
