@@ -3,6 +3,7 @@ export { WorkflowCanvas, WorkflowEditor } from './canvas'
 // ── 宿主树根（provide stores + theme）───────────────────────────────────────
 export { WorkflowConfigProvider } from './components/configProvider'
 export type { WorkflowConfigProviderProps } from './components/configProvider'
+export type { EditorReport, EditorReportEvent } from './stores/create-editor-environment'
 
 // ── 契约（props / emits / slots / expose 占位）──────────────────────────────
 export type {

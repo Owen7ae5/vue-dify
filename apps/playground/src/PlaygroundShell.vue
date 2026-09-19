@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { WorkflowConfigProvider, resolveInitialTheme, ThemeMode } from '@mg/worker-flow-editor'
 import { ref, watch } from 'vue'
+import { report } from './lib/report'
 import PlaygroundBody from './PlaygroundBody.vue'
 
 const theme = ref(resolveInitialTheme())
@@ -24,7 +25,7 @@ watch(
 </script>
 
 <template>
-  <WorkflowConfigProvider v-model:theme="theme">
+  <WorkflowConfigProvider v-model:theme="theme" :report="report">
     <PlaygroundBody />
   </WorkflowConfigProvider>
 </template>
