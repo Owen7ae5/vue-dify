@@ -172,16 +172,6 @@ html.dark {
 }
 
 /******************** 组件样式 ********************/
-.el-button + .el-button {
-  margin-left: 0;
-}
-/* tag 样式覆盖 */
-.el-tag {
-  &.tag-border-none {
-    border: none;
-  }
-}
-
 /* 弹窗/消息框/气泡框 - 圆角与标题字重 */
 .el-dialog,
 .el-message-box,
@@ -268,38 +258,4 @@ a {
 .el-input__inner {
   color: var(--el-text-color-regular);
   font-size: var(--el-font-size-base);
-}
-
-/* 统一菜单文字 */
-.el-menu {
-  font-size: var(--el-font-size-base);
-  color: var(--el-menu-text-color);
-  background-color: var(--el-menu-bg-color);
-}
-
-/* 统一面包屑文字 */
-.el-breadcrumb {
-  font-size: var(--el-font-size-base);
-
-  .el-breadcrumb__item {
-    .el-breadcrumb__inner {
-      color: var(--el-header-text-color-regular);
-
-      .breadcrumb-icon {
-        color: var(--el-header-text-color-regular);
-      }
-
-      .breadcrumb-title {
-        color: var(--el-header-text-color-regular);
-      }
-    }
-
-    &:last-child .el-breadcrumb__inner {
-      color: var(--el-header-text-color-regular);
-    }
-  }
-
-  .el-breadcrumb__separator {
-    color: var(--el-text-color-secondary);
-  }
 }

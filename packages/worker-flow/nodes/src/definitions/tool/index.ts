@@ -10,7 +10,7 @@ export default defineNode({
     title: '工具',
     description: '调用外部或内置工具',
     color: '#875bf7',
-    group: 'tool',
+    group: 'default',
     icon: 'Wrench',
   },
   rules: { inPalette: true, nextable: true, inner: true },

@@ -10,7 +10,7 @@ export default defineNode({
     title: '列表操作',
     description: '过滤、排序或截取列表',
     color: '#06aed4',
-    group: 'transform',
+    group: 'utilities',
     icon: 'ListFilter',
   },
   rules: { inPalette: true, nextable: true, inner: true },

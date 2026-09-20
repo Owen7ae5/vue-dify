@@ -11,7 +11,7 @@ export default defineNode({
     title: '直接回复',
     description: '向对话回复一条消息',
     color: '#f79009',
-    group: 'output',
+    group: 'default',
     icon: 'MessageSquare',
   },
   rules: { inPalette: true, nextable: true, chatOnly: true, isEnd: true },

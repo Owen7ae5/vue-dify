@@ -6,7 +6,7 @@ export default defineNode({
   type: BlockEnum.IterationStart,
   order: 200,
   kind: 'anchor',
-  meta: { title: '迭代起点', description: '', color: '#06aed4', group: 'container' },
+  meta: { title: '迭代起点', description: '', color: '#06aed4', group: 'logic' },
   rules: { protected: true, noIncoming: true },
   defaults: () => ({ title: '' }),
   outputVars: () => [

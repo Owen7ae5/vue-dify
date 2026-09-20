@@ -10,7 +10,7 @@ export default defineNode({
     title: '开始',
     description: '点击以配置工作流的启动表单',
     color: '#296dff',
-    group: 'output',
+    group: 'start',
     icon: 'House',
   },
   rules: { isStart: true, isSingleton: true, noIncoming: true },

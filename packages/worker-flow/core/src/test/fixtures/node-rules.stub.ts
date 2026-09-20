@@ -192,7 +192,7 @@ export const fixtureOmega = stubNode({
   type: BlockEnum.Answer,
   order: 10,
   kind: 'base',
-  meta: { title: 'Omega', description: '最后一个', color: '#222222', group: 'output' },
+  meta: { title: 'Omega', description: '最后一个', color: '#222222', group: 'default' },
   rules: { inPalette: true, nextable: true, chatOnly: true, noOutgoing: true, isEnd: true },
 })
 

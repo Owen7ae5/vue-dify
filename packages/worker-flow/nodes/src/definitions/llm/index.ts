@@ -17,7 +17,7 @@ export default defineNode({
     title: 'LLM',
     description: '调用大语言模型',
     color: '#6172f3',
-    group: 'model',
+    group: 'default',
     icon: 'Sparkles',
   },
   rules: { inPalette: true, nextable: true, inner: true },

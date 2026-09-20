@@ -10,7 +10,7 @@ export default defineNode({
     title: '迭代',
     description: '对数组逐项执行',
     color: '#06aed4',
-    group: 'container',
+    group: 'logic',
     hint: '对数组逐项执行内部节点',
     icon: 'Repeat',
   },

@@ -10,7 +10,7 @@ export default defineNode({
     title: '知识入库',
     description: '将上游文本动态写入知识库',
     color: '#17b26a',
-    group: 'knowledge',
+    group: 'default',
     icon: 'Library',
   },
   rules: { inPalette: true, nextable: true, inner: true },

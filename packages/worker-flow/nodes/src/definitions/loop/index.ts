@@ -16,7 +16,7 @@ export default defineNode({
     title: '循环',
     description: '在容器内重复执行',
     color: '#6172f3',
-    group: 'container',
+    group: 'logic',
     hint: '在容器内重复执行内部节点',
     icon: 'RefreshCw',
   },

@@ -57,7 +57,12 @@ describe('domain/selector', () => {
 
   it('filters palette metas by allow-list and keyword', () => {
     const metas = [
-      { type: BlockEnum.LLM, title: 'LLM', description: '调用大语言模型', group: 'model' as const },
+      {
+        type: BlockEnum.LLM,
+        title: 'LLM',
+        description: '调用大语言模型',
+        group: 'default' as const,
+      },
       { type: BlockEnum.Code, title: '代码', description: '运行代码', group: 'transform' as const },
     ]
     expect(filterPaletteMetas(metas, [BlockEnum.LLM, BlockEnum.Code], '')).toHaveLength(2)
@@ -71,9 +76,10 @@ describe('domain/selector', () => {
   it('groups filtered metas in BLOCK_GROUP_ORDER', () => {
     const grouped = groupPaletteMetas([
       { type: BlockEnum.Code, title: '代码', description: '', group: 'transform' },
-      { type: BlockEnum.LLM, title: 'LLM', description: '', group: 'model' },
+      { type: BlockEnum.LLM, title: 'LLM', description: '', group: 'default' },
     ])
-    expect(grouped.map((item) => item.group)).toEqual(['model', 'transform'])
-    expect(grouped[0]?.title).toBe('模型')
+    expect(grouped.map((item) => item.group)).toEqual(['default', 'transform'])
+    expect(grouped[0]?.title).toBe('')
+    expect(grouped[1]?.title).toBe('转换')
   })
 })

@@ -23,7 +23,7 @@ export default defineNode({
     title: '开始',
     description: '定义工作流输入变量',
     color: '#296dff',
-    group: 'output',
+    group: 'start',
     icon: 'House',
   },
   rules: {

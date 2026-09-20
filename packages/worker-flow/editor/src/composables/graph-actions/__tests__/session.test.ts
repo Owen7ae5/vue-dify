@@ -14,7 +14,7 @@ describe('containerChildIds', () => {
           title: 'Answer',
           description: '',
           color: '#333',
-          group: 'output',
+          group: 'default',
         },
       }),
     ])

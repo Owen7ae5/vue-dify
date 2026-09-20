@@ -10,7 +10,7 @@ export default defineNode({
     title: '插件触发',
     description: '订阅插件事件',
     color: '#296dff',
-    group: 'trigger',
+    group: 'start',
     icon: 'Plug',
   },
   rules: { inPalette: true, isEntry: true, noIncoming: true },

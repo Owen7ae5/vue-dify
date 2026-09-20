@@ -38,8 +38,7 @@
 .wf-config-provider {
   display: contents;
 }
-.wf-theme {
-  .el-button + .el-button {
-    margin-left: 0 !important;
-  }
+
+:is(.wf-theme, .wf-layer-popper) .el-button + .el-button {
+  margin-left: 0 !important;
 }
