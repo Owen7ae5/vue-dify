@@ -22,6 +22,7 @@ const buttonType = computed(() => (props.primary || props.active ? 'primary' : '
     :type="buttonType"
     :disabled="disabled"
     :title="title"
+    :autofocus="false"
     @click="$emit('click')"
   >
     <slot />
