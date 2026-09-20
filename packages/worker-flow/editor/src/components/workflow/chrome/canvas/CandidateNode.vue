@@ -150,8 +150,12 @@ useEventListener(
         <div v-if="!preview.items.length" class="candidate-node__empty">
           {{ preview.empty }}
         </div>
-        <div v-for="item in preview.items" :key="item" class="candidate-node__chip">
-          {{ item }}
+        <div
+          v-for="item in preview.items"
+          :key="typeof item === 'string' ? item : item.text"
+          class="candidate-node__chip"
+        >
+          {{ typeof item === 'string' ? item : item.text }}
         </div>
       </div>
       <div v-else-if="preview.kind === 'text' && preview.text" class="candidate-node__body">
