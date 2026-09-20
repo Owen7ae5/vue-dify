@@ -176,8 +176,4 @@ const chromeStyle = {
 .container-node__title {
   @include chrome.node-title-common;
 }
-
-.container-node__desc {
-  @include chrome.node-desc-common;
-}
 </style>
