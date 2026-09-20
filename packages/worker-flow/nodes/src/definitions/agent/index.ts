@@ -10,7 +10,7 @@ export default defineNode({
     title: 'Agent',
     description: '按策略调用模型和工具',
     color: '#6172f3',
-    group: 'model',
+    group: 'default',
     icon: 'Bot',
   },
   rules: { inPalette: true, nextable: true, inner: true },

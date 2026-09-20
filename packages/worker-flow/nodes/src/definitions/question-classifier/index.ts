@@ -10,7 +10,7 @@ export default defineNode({
     title: '问题分类',
     description: '把问题分到不同类别',
     color: '#17b26a',
-    group: 'model',
+    group: 'question-understand',
     icon: 'ListTree',
   },
   rules: { inPalette: true, nextable: true, inner: true },

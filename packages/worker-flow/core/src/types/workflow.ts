@@ -82,29 +82,32 @@ export const AppMode = {
 
 export type AppMode = (typeof AppMode)[keyof typeof AppMode]
 
+/**
+ * Palette 分组，对齐 Dify 的 `BlockClassification`：`default` 对应其 `'-'`
+ *（默认组，不渲染组头），后四个是具名分类。Dify 用 tab 拆出「开始 / 数据源」，
+ * 本实现是单层分组列表，入口节点归 `start` / `sources` 两个组。
+ */
 export type BlockGroup =
-  'trigger' | 'model' | 'knowledge' | 'tool' | 'transform' | 'logic' | 'container' | 'output'
+  'start' | 'sources' | 'default' | 'question-understand' | 'logic' | 'transform' | 'utilities'
 
 export const BLOCK_GROUP_TITLE: Record<BlockGroup, string> = {
-  trigger: '触发器',
-  model: '模型',
-  knowledge: '知识',
-  tool: '工具',
-  transform: '转换',
+  default: '',
+  start: '开始',
+  sources: '数据源',
+  'question-understand': '问题理解',
   logic: '逻辑',
-  container: '循环',
-  output: '输出',
+  transform: '转换',
+  utilities: '工具',
 }
 
 export const BLOCK_GROUP_ORDER: BlockGroup[] = [
-  'trigger',
-  'model',
-  'knowledge',
-  'tool',
-  'transform',
+  'default',
+  'start',
+  'sources',
+  'question-understand',
   'logic',
-  'container',
-  'output',
+  'transform',
+  'utilities',
 ]
 
 export const NodeRunningStatus = {

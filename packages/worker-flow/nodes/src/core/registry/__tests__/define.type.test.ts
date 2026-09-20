@@ -19,7 +19,7 @@ describe('defineNode 的回调入参按 type 收窄', () => {
       type: BlockEnum.LLM,
       order: 0,
       kind: 'base',
-      meta: { title: '', description: '', color: '', group: 'model' },
+      meta: { title: '', description: '', color: '', group: 'default' },
       preview: (data) => {
         expectTypeOf(data).toEqualTypeOf<NodeByType[typeof BlockEnum.LLM]>()
         expectTypeOf(data.prompt_template).not.toBeNever()
@@ -37,7 +37,7 @@ describe('defineNode 的回调入参按 type 收窄', () => {
       type: BlockEnum.HttpRequest,
       order: 0,
       kind: 'base',
-      meta: { title: '', description: '', color: '', group: 'tool' },
+      meta: { title: '', description: '', color: '', group: 'utilities' },
       defaults: () => ({ url: 'https://example.com', method: 'get' }),
     })
     expectTypeOf(ok).toEqualTypeOf<AnyNodeDefinition>()
@@ -46,7 +46,7 @@ describe('defineNode 的回调入参按 type 收窄', () => {
       type: BlockEnum.HttpRequest,
       order: 0,
       kind: 'base',
-      meta: { title: '', description: '', color: '', group: 'tool' },
+      meta: { title: '', description: '', color: '', group: 'utilities' },
       // @ts-expect-error code 是 Code 节点的字段
       defaults: () => ({ code: 'print(1)' }),
     })
@@ -75,7 +75,7 @@ describe('defineNode 的回调入参按 type 收窄', () => {
       type: BlockEnum.LLM,
       order: 0,
       kind: 'base',
-      meta: { title: '', description: '', color: '', group: 'model' },
+      meta: { title: '', description: '', color: '', group: 'default' },
       preview: (data) => {
         expectTypeOf(data).toEqualTypeOf<NodeByType[BlockEnum]>()
         // @ts-expect-error K 退化为 BlockEnum，联合里并非每个成员都有 model

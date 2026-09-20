@@ -10,7 +10,7 @@ export default defineNode({
     title: '知识检索',
     description: '从知识库检索相关内容',
     color: '#17b26a',
-    group: 'knowledge',
+    group: 'default',
     icon: 'BookOpen',
   },
   rules: { inPalette: true, nextable: true, inner: true },

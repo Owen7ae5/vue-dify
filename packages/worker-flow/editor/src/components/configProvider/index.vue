@@ -18,13 +18,10 @@ const props = withDefaults(
   }>(),
   { abstract: false },
 )
-
 const emit = defineEmits<{
   'update:theme': [theme: ThemeMode]
 }>()
-
 defineOptions({ name: 'WorkflowConfigProvider' })
-
 const stores = provideEditorStores({
   report: props.report,
   redactSecrets: props.redactSecrets,
@@ -58,9 +55,3 @@ watch(
   </div>
   <RenderSlot v-else />
 </template>
-
-<style lang="scss" scoped>
-.wf-config-provider {
-  display: contents;
-}
-</style>

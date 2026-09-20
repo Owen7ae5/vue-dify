@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { SearchIcon } from '@lucide/vue'
-import { ElButton, ElInput, ElPopover, type InputInstance } from 'element-plus'
+import { ElButton, ElInput, ElSpace, ElPopover, type InputInstance } from 'element-plus'
 import { BlockIcon } from '@mg/worker-flow-nodes/ui/index'
 import { useGraphActions } from '@mg/worker-flow-editor/composables/useGraphActions'
 import {
@@ -137,7 +137,7 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
       </header>
       <div class="block-selector__list">
         <section v-for="group in groups" :key="group.group" class="block-selector__group">
-          <h3 class="block-selector__group-title">{{ group.title }}</h3>
+          <h3 v-if="group.title" class="block-selector__group-title">{{ group.title }}</h3>
           <ElPopover
             v-for="item in group.children"
             :key="item.type"
@@ -160,13 +160,17 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
                 class="block-selector__item"
                 @click.stop="pick(item.type, $event)"
               >
-                <BlockIcon :type="item.type" />
-                <strong class="block-selector__name">{{ item.title }}</strong>
+                <ElSpace>
+                  <BlockIcon :type="item.type" />
+                  <strong class="block-selector__name">{{ item.title }}</strong>
+                </ElSpace>
               </ElButton>
             </template>
             <div class="block-selector__tip" data-popover>
-              <BlockIcon :type="item.type" />
-              <strong class="block-selector__tip-title">{{ item.title }}</strong>
+              <ElSpace>
+                <BlockIcon :type="item.type" />
+                <strong class="block-selector__tip-title">{{ item.title }}</strong>
+              </ElSpace>
               <p v-if="item.description" class="block-selector__tip-desc">{{ item.description }}</p>
             </div>
           </ElPopover>
@@ -245,7 +249,6 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
   }
 
   &__name {
-    margin-left: 8px;
     font-weight: 500;
   }
 

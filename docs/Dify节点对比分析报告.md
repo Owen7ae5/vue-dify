@@ -4,9 +4,9 @@
 
 本报告对比了《Dify 工作流（Workflow）全量节点类型与 DSL 规范全景手册（标准修复版）》文档中描述的 32 种节点类型与实际代码库中实现的节点类。
 
-**分析时间**: 2026-09-13  
-**代码库路径**: `/Users/owentong/worker/migu-flow`  
-**文档基准版本**: Dify v1.17.0  
+**分析时间**: 2026-09-13
+**代码库路径**: `/Users/owentong/worker/migu-flow`
+**文档基准版本**: Dify v1.17.0
 **实现版本**: 基于 `@mg/worker-flow` 项目
 
 ---
@@ -450,17 +450,16 @@ export default defineNode({
 **实际实现**:
 
 ```typescript
-export type BlockGroup = 'trigger' | 'model' | 'knowledge' | 'tool' | 'transform' | 'logic' | 'container' | 'output'
+export type BlockGroup = 'start' | 'sources' | 'default' | 'question-understand' | 'logic' | 'transform' | 'utilities'
 
 const BLOCK_GROUP_TITLE: Record<BlockGroup, string> = {
-  trigger: '触发器',
-  model: '模型',
-  knowledge: '知识',
-  tool: '工具',
-  transform: '转换',
+  start: '开始',
+  sources: '数据源',
+  default: '',
+  'question-understand': '问题理解',
   logic: '逻辑',
-  container: '循环',
-  output: '输出',
+  transform: '转换',
+  utilities: '工具',
 }
 ```
 
@@ -499,17 +498,17 @@ const ErrorHandleMode = {
 
 ### 5.1 DSL 版本
 
-**文档**: `version: 0.7.0` (`CURRENT_APP_DSL_VERSION`)  
+**文档**: `version: 0.7.0` (`CURRENT_APP_DSL_VERSION`)
 **实现**: 支持导入和导出 Dify DSL 格式，版本兼容性在 DSL 解析层处理
 
 ### 5.2 变量选择器语法
 
-**文档**: `["<node_id>", "<variable_key>"]`  
+**文档**: `["<node_id>", "<variable_key>"]`
 **实现**: 完全兼容，类型定义为 `export type ValueSelector = string[]`
 
 ### 5.3 模板插值语法
 
-**文档**: `{{#<node_id>.<key>#}}`  
+**文档**: `{{#<node_id>.<key>#}}`
 **实现**: 完全兼容，在模板转换节点和 LLM 节点中支持
 
 ---
@@ -590,8 +589,8 @@ const ErrorHandleMode = {
 
 ### 8.1 总体评价
 
-**匹配度**: ⭐⭐⭐⭐⭐ (5/5)  
-**实现质量**: ⭐⭐⭐⭐⭐ (5/5)  
+**匹配度**: ⭐⭐⭐⭐⭐ (5/5)
+**实现质量**: ⭐⭐⭐⭐⭐ (5/5)
 **架构设计**: ⭐⭐⭐⭐⭐ (5/5)
 
 ### 8.2 主要优势
@@ -611,9 +610,9 @@ const ErrorHandleMode = {
 
 ### 8.4 兼容性结论
 
-✅ **完全兼容**: 实现与文档描述的 Dify DSL 规范完全兼容  
-✅ **功能完整**: 所有文档描述的节点类型都已实现  
-✅ **架构合理**: 实现架构在兼容性的基础上提供了更好的扩展性  
+✅ **完全兼容**: 实现与文档描述的 Dify DSL 规范完全兼容
+✅ **功能完整**: 所有文档描述的节点类型都已实现
+✅ **架构合理**: 实现架构在兼容性的基础上提供了更好的扩展性
 ✅ **类型安全**: 完整的类型系统确保了数据结构的正确性
 
 ---
@@ -676,6 +675,6 @@ packages/worker-flow/nodes/src/
 
 ---
 
-**报告生成时间**: 2026-09-13  
-**分析工具**: 人工代码审查 + 文档对比  
+**报告生成时间**: 2026-09-13
+**分析工具**: 人工代码审查 + 文档对比
 **置信度**: 高 (基于完整的代码库分析)

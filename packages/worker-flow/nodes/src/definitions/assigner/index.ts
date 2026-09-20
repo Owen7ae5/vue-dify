@@ -10,7 +10,7 @@ export default defineNode({
     title: '变量赋值',
     description: '给变量赋值',
     color: '#2e90fa',
-    group: 'logic',
+    group: 'transform',
     icon: 'ArrowRightLeft',
   },
   rules: { inPalette: true, nextable: true, inner: true },

@@ -17,7 +17,7 @@ export default defineNode({
     title: 'HTTP 请求',
     description: '发送 HTTP 请求',
     color: '#875bf7',
-    group: 'tool',
+    group: 'utilities',
     icon: 'Globe',
   },
   rules: { inPalette: true, nextable: true, inner: true },

@@ -10,7 +10,7 @@ export default defineNode({
     title: '变量聚合',
     description: '聚合多个分支变量',
     color: '#2e90fa',
-    group: 'logic',
+    group: 'transform',
     icon: 'Combine',
   },
   rules: { inPalette: true, nextable: true, inner: true },

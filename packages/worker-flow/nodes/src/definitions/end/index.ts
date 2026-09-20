@@ -10,7 +10,7 @@ export default defineNode({
     title: '结束',
     description: '定义工作流输出',
     color: '#f79009',
-    group: 'output',
+    group: 'default',
     icon: 'Square',
   },
   rules: {
