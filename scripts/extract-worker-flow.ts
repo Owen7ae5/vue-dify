@@ -15,15 +15,15 @@ import { fileURLToPath } from 'node:url'
  * 剔除 node_modules 与全部测试内容（__tests__/、*.test.*、*.spec.*、
  * core/src/test 里的 vitest setup 与 fixtures）。不做编译与打包。
  *
- * 用法：pnpm extract [--npm] [输出目录]   默认输出到 <repo>/extracted/worker-flow
- *   --npm  宿主用 npm（workspace:* 是 pnpm 协议，npm 不认），把子包里的
- *          workspace:* 改写成 *
+ * 用法：pnpm extract [--pnpm] [输出目录]   默认输出到 <repo>/extracted/worker-flow
+ *   默认按 npm 宿主处理：把子包里的 workspace:* 改写成 *
+ *   --pnpm  宿主用 pnpm，保留 workspace:* 不改写
  */
 
 const repoRoot = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
 const sourceDir = path.join(repoRoot, 'packages/worker-flow')
 const args = process.argv.slice(2)
-const npmMode = args.includes('--npm')
+const npmMode = !args.includes('--pnpm')
 const outputDir = path.resolve(
   args.find((a) => !a.startsWith('--')) ?? path.join(repoRoot, 'extracted/worker-flow'),
 )
