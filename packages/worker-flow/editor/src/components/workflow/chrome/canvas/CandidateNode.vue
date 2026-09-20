@@ -151,11 +151,11 @@ useEventListener(
           {{ preview.empty }}
         </div>
         <div
-          v-for="item in preview.items"
-          :key="typeof item === 'string' ? item : item.text"
+          v-for="(item, index) in preview.items"
+          :key="`${index}-${item}`"
           class="candidate-node__chip"
         >
-          {{ typeof item === 'string' ? item : item.text }}
+          {{ item }}
         </div>
       </div>
       <div v-else-if="preview.kind === 'text' && preview.text" class="candidate-node__body">
