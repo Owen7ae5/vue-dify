@@ -91,7 +91,9 @@ describe('BaseNode 壳', () => {
 
     expect(ports(wrapper, 'target')).toHaveLength(0)
     expect(ports(wrapper, 'source').length).toBeGreaterThan(0)
-    expect(wrapper.findAll('.base-node__chip').map((chip) => chip.text())).toContain('query')
+    expect(wrapper.findAll('.base-node__chip').map((chip) => chip.text())).toContain(
+      'query · Query',
+    )
     expect(wrapper.find('.base-node__issue').exists()).toBe(false)
     wrapper.unmount()
   })

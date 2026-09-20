@@ -103,8 +103,8 @@ describe('面板与它所属节点的连通性', () => {
   afterEach(() => disposeStores?.())
 
   it('注册了面板的节点数量符合预期（防止列表为空导致断言空跑）', () => {
-    // 原 28 个自定义 panel，减去 Answer/Start/3 triggers/3 schema-only → 20；另有 schema-only 由 getNodePanel 回退
-    expect(withPanel).toHaveLength(20)
+    // 原 28 个自定义 panel，减去 Answer/3 triggers/3 schema-only → 21；另有 schema-only 由 getNodePanel 回退
+    expect(withPanel).toHaveLength(21)
     expect(nodeRegistry.list()).toHaveLength(32)
   })
 

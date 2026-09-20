@@ -191,18 +191,38 @@ onBeforeUnmount(() => {
   .base-node__body {
     margin-top: 10px;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 6px;
   }
 
+  .base-node__empty {
+    padding: 6px 0;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+    text-align: center;
+  }
+
   .base-node__chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     max-width: 100%;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: var(--el-fill-color-light);
-    color: var(--el-text-color-regular);
+    padding: 6px 10px;
+    border: 1px solid var(--el-border-color);
+    border-radius: 8px;
+    background: var(--el-bg-color);
+    color: var(--el-text-color-primary);
     font-size: 12px;
     line-height: 18px;
+    box-shadow: var(--el-box-shadow-lighter);
+
+    &::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--el-color-primary);
+    }
   }
 
   .base-node__branches {

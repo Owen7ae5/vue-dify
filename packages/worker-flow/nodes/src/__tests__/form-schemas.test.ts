@@ -16,7 +16,6 @@ describe('节点 formSchema', () => {
         BlockEnum.Answer,
         BlockEnum.DataSourceEmpty,
         BlockEnum.DocExtractor,
-        BlockEnum.Start,
         BlockEnum.TemplateTransform,
         BlockEnum.TriggerPlugin,
         BlockEnum.TriggerSchedule,
@@ -27,8 +26,8 @@ describe('节点 formSchema', () => {
 
   it('自定义 panel 节点数量符合预期', () => {
     const withPanel = nodeRegistry.list().filter((def) => def.panel)
-    // 28 减去 Answer/Start/3 triggers/3 schema-only = 20
-    expect(withPanel).toHaveLength(20)
+    // 28 减去 Answer/3 triggers/3 schema-only = 21
+    expect(withPanel).toHaveLength(21)
   })
 
   it('定义带 identity serialize / deserialize / migrate，以及 create', () => {

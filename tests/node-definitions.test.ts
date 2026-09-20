@@ -134,8 +134,8 @@ describe('节点定义目录约定', () => {
       .map((def) => ({ def, served: servedTypes(def.panelPath) }))
       .filter((item) => item.served.length > 0)
 
-    expect(withPanel).toHaveLength(20)
-    expect(declaring).toHaveLength(20)
+    expect(withPanel).toHaveLength(21)
+    expect(declaring).toHaveLength(21)
 
     const problems = declaring
       .filter((item) => !item.served.includes(item.def.typeKey))

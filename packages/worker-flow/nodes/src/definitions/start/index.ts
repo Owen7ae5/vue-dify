@@ -1,7 +1,6 @@
 import { defineNode } from '@mg/worker-flow-nodes/core/registry/define'
 import { BlockEnum, InputVarType, VarType } from '@mg/worker-flow-core/types/workflow'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
-import { startFormSchema } from '@mg/worker-flow-nodes/core/form-schemas'
 
 function startVariables(): InputVar[] {
   return [
@@ -38,8 +37,17 @@ export default defineNode({
     (data.variables ?? []).map((item) => ({ variable: item.variable, type: VarType.string })),
   preview: (data) => ({
     kind: 'chips',
-    items: (data.variables ?? []).map((item) => item.variable),
+    items: (data.variables ?? []).map(
+      (item) => `${item.variable} · ${item.label || item.variable}`,
+    ),
     empty: '设置输入变量',
   }),
-  formSchema: startFormSchema,
+  migrate: (data) => {
+    const variables = data.variables?.map((item) => ({
+      ...item,
+      label: item.label || item.variable,
+    }))
+    return { ...data, variables }
+  },
+  panel: () => import('./Panel.vue'),
 })

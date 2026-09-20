@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ElButton } from 'element-plus'
-import InputVarsField from '@mg/worker-flow-forms/fields/components/InputVarsField.vue'
+import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
+import VarList from '../../ui/panels/start/VarList.vue'
 import { useGraphActions } from '@mg/worker-flow-nodes/ui/surface/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
 
 const { data, host } = usePanelCommit(BlockEnum.StartPlaceholder)
 const actions = useGraphActions()
+const disabled = host.disabled?.value ?? false
 
 function promote() {
   const id = host.nodeId.value
@@ -20,13 +22,17 @@ function promote() {
 </script>
 
 <template>
-  <div class="start-placeholder-panel">
-    <InputVarsField />
-    <ElButton type="primary" native-type="button" @click="promote">完成并升级为开始节点</ElButton>
-  </div>
+  <PanelShell :gap="12">
+    <div class="start-placeholder-panel">
+      <VarList />
+      <ElButton type="primary" native-type="button" :disabled="disabled" @click="promote">
+        完成并升级为开始节点
+      </ElButton>
+    </div>
+  </PanelShell>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .start-placeholder-panel {
   display: grid;
   gap: 12px;

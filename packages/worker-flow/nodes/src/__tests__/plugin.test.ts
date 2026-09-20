@@ -169,8 +169,8 @@ describe('生产节点注册表', () => {
 
   it('attaches a lazy panel loader without importing Vue panels into domain', () => {
     expect(typeof nodeRegistry.panelLoaderOf(BlockEnum.LLM)).toBe('function')
-    // Start 已 schema 化，无自定义 panelLoader；仍可通过 formSchema + SchemaDrivenPanel 打开
-    expect(nodeRegistry.panelLoaderOf(BlockEnum.Start)).toBeUndefined()
+    // Start 现在使用自定义 Panel
+    expect(typeof nodeRegistry.panelLoaderOf(BlockEnum.Start)).toBe('function')
     expect(nodeRegistry.formSchemaOf(BlockEnum.Start)).toBeTruthy()
     expect(nodeRegistry.panelLoaderOf(BlockEnum.LoopStart)).toBeUndefined()
   })
@@ -205,7 +205,7 @@ describe('生产节点注册表', () => {
   it('renders node preview from the definition', () => {
     expect(nodeRegistry.previewOf(getDefaultNodeData(BlockEnum.Start))).toEqual({
       kind: 'chips',
-      items: ['query'],
+      items: ['query · Query'],
       empty: '设置输入变量',
     })
     expect(nodeRegistry.previewOf(getDefaultNodeData(BlockEnum.LLM))).toEqual({
