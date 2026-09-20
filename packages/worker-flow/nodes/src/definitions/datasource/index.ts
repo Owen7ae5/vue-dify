@@ -10,7 +10,7 @@ export default defineNode({
     title: '数据源',
     description: '从外部源拉取文件或内容',
     color: '#17b26a',
-    group: 'knowledge',
+    group: 'sources',
     icon: 'Database',
   },
   rules: { inPalette: true, isEntry: true, noIncoming: true },

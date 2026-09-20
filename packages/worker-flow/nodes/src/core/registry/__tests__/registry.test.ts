@@ -42,7 +42,7 @@ const omega = defineNode({
   type: BlockEnum.Answer,
   order: 10,
   kind: 'base',
-  meta: { title: 'Omega', description: '最后一个', color: '#222222', group: 'output' },
+  meta: { title: 'Omega', description: '最后一个', color: '#222222', group: 'default' },
   rules: { inPalette: true, nextable: true, chatOnly: true, noOutgoing: true, isEnd: true },
 })
 
@@ -51,7 +51,7 @@ const box = defineNode({
   type: BlockEnum.Iteration,
   order: 30,
   kind: 'container',
-  meta: { title: 'Box', description: '容器', color: '#333333', group: 'container' },
+  meta: { title: 'Box', description: '容器', color: '#333333', group: 'logic' },
   rules: { nextable: true, protected: true },
 })
 
@@ -185,7 +185,7 @@ describe('createNodeRegistry 全链路', () => {
       type: BlockEnum.Start,
       order: 0,
       kind: 'base',
-      meta: { title: 'Start', description: '', color: '#000', group: 'output' },
+      meta: { title: 'Start', description: '', color: '#000', group: 'start' },
       rules: { nextable: true, inner: true, noIncoming: true },
     })
     const registry = createNodeRegistry([start, alpha, omega, box])

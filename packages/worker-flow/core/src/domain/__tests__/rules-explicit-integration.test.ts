@@ -99,7 +99,7 @@ describe('explicit NodeRules in validation, variables and DSL', () => {
         type: BlockEnum.Start,
         order: 1,
         kind: 'base',
-        meta: { title: 'Start', description: '', color: '#333', group: 'trigger' },
+        meta: { title: 'Start', description: '', color: '#333', group: 'start' },
         rules: { isStart: true, isEntry: true, nextable: true, inPalette: true },
       }),
       stubNode({
@@ -127,7 +127,7 @@ describe('explicit NodeRules in validation, variables and DSL', () => {
         type: BlockEnum.Answer,
         order: 1,
         kind: 'base',
-        meta: { title: 'Answer', description: '', color: '#333', group: 'output' },
+        meta: { title: 'Answer', description: '', color: '#333', group: 'default' },
         rules: { inPalette: true, isEnd: true, noOutgoing: true },
         validate: () => [{ level: 'error', field: 'answer', message: '显式校验失败' }],
       }),
@@ -182,7 +182,7 @@ describe('explicit NodeRules in validation, variables and DSL', () => {
         type: BlockEnum.Answer,
         order: 2,
         kind: 'base',
-        meta: { title: 'Answer', description: '', color: '#333', group: 'output' },
+        meta: { title: 'Answer', description: '', color: '#333', group: 'default' },
         rules: { inPalette: true, isEnd: true },
       }),
     ])

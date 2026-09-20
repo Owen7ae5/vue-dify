@@ -11,7 +11,7 @@ export default defineNode({
     title: '定时触发',
     description: '按 Cron 或可视化规则拉起工作流',
     color: '#296dff',
-    group: 'trigger',
+    group: 'start',
     icon: 'Clock',
   },
   rules: { inPalette: true, isEntry: true, noIncoming: true },

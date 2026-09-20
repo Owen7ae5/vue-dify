@@ -10,7 +10,7 @@ export default defineNode({
     title: '数据源',
     description: '待配置具体云盘或外部接入源',
     color: '#17b26a',
-    group: 'knowledge',
+    group: 'sources',
     icon: 'Database',
   },
   rules: { isEntry: true, noIncoming: true },

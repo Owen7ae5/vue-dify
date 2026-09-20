@@ -11,7 +11,7 @@ export default defineNode({
     title: '人工输入',
     description: '暂停并等待用户填写',
     color: '#f79009',
-    group: 'output',
+    group: 'logic',
     icon: 'Keyboard',
   },
   rules: { inPalette: true, nextable: true, inner: true },

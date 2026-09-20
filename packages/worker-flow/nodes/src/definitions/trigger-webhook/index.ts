@@ -10,7 +10,7 @@ export default defineNode({
     title: 'Webhook 触发',
     description: '接收外部 HTTP 回调',
     color: '#296dff',
-    group: 'trigger',
+    group: 'start',
     icon: 'Webhook',
   },
   rules: { inPalette: true, isEntry: true, noIncoming: true },

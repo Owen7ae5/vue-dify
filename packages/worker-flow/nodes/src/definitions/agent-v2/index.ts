@@ -10,7 +10,7 @@ export default defineNode({
     title: 'Agent v2',
     description: '多智能体 Roster / 内联快照',
     color: '#6172f3',
-    group: 'model',
+    group: 'default',
     icon: 'Users',
   },
   rules: { inPalette: true, nextable: true, inner: true },

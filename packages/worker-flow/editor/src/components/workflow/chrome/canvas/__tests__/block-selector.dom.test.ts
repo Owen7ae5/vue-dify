@@ -86,11 +86,12 @@ describe('BlockSelector 接线', () => {
     await flushPromises()
 
     const text = wrapper.text()
-    expect(text).toContain('触发器')
+    expect(text).toContain('开始')
     expect(text).toContain('Webhook 触发')
     expect(text).toContain('定时触发')
     expect(text).toContain('插件触发')
     expect(text).toContain('数据源')
+    expect(text).toContain('问题理解')
     expect(text).toContain('Agent v2')
     expect(text).toContain('知识入库')
     expect(text).not.toContain('开始占位')

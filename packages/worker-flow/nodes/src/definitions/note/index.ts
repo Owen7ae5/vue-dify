@@ -10,7 +10,7 @@ export default defineNode({
   type: BlockEnum.Note,
   order: 230,
   kind: 'note',
-  meta: { title: '便签', description: '', color: '#f79009', group: 'output' },
+  meta: { title: '便签', description: '', color: '#f79009', group: 'default' },
   rules: { noOutgoing: true, noIncoming: true },
   defaults: () => ({
     title: '便签',
