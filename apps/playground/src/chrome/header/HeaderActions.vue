@@ -2,20 +2,24 @@
 import { ElMessage } from 'element-plus'
 import { ref } from 'vue'
 import ToolbarButton from './ToolbarButton.vue'
-import { useGraphActions, useWorkflowDsl, useWorkflowTheme } from '@mg/worker-flow-editor'
-import { layerPopperClass, useLayerConfig } from '@mg/worker-flow-nodes/ui/surface/index'
+import { useGraphActions, useWorkflowDsl } from '@mg/worker-flow-editor'
+
 import { PERF_FIXTURE_YAML } from '../../lib/perf'
 import { WORKFLOW_TEMPLATES } from '../../lib/workflow-templates'
 
 const actions = useGraphActions()
 const dsl = useWorkflowDsl()
-const { isDark } = useWorkflowTheme()
-const { teleported } = useLayerConfig()
+
 // const uploadRef = ref<UploadInstance | null>(null)
 const templatesOpen = ref(false)
 
 function onVisible(open: boolean) {
   templatesOpen.value = open
+}
+
+function blockMenuKeys(e: KeyboardEvent) {
+  e.preventDefault()
+  e.stopPropagation()
 }
 
 function loadTemplate(id: string | number | object) {
@@ -63,28 +67,32 @@ function loadPerfFixture() {
       trigger="click"
       placement="bottom-end"
       :show-arrow="false"
-      :teleported="teleported"
       :persistent="false"
       :hide-timeout="0"
       :show-timeout="0"
-      :popper-class="layerPopperClass(isDark)"
+      role="navigation"
+      :trigger-keys="[]"
       @command="loadTemplate"
       @visible-change="onVisible"
     >
-      <ToolbarButton :active="templatesOpen">模版</ToolbarButton>
+      <span @keydown.space.prevent @keydown.enter.prevent>
+        <ToolbarButton :active="templatesOpen">模版</ToolbarButton>
+      </span>
       <template #dropdown>
-        <ElDropdownMenu class="header-actions__templates">
-          <ElDropdownItem disabled class="header-actions__label">本地模版</ElDropdownItem>
-          <ElDropdownItem
-            v-for="item in WORKFLOW_TEMPLATES"
-            :key="item.id"
-            :command="item.id"
-            class="header-actions__item"
-          >
-            <strong>{{ item.name }}</strong>
-            <!-- <span>{{ item.desc }}</span> -->
-          </ElDropdownItem>
-        </ElDropdownMenu>
+        <div @keydown.capture="blockMenuKeys">
+          <ElDropdownMenu class="header-actions__templates">
+            <ElDropdownItem disabled class="header-actions__label">本地模版</ElDropdownItem>
+            <ElDropdownItem
+              v-for="item in WORKFLOW_TEMPLATES"
+              :key="item.id"
+              :command="item.id"
+              class="header-actions__item"
+            >
+              <strong>{{ item.name }}</strong>
+              <!-- <span>{{ item.desc }}</span> -->
+            </ElDropdownItem>
+          </ElDropdownMenu>
+        </div>
       </template>
     </ElDropdown>
     <ToolbarButton

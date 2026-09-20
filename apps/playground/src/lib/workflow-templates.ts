@@ -8,6 +8,7 @@ import contentFactoryYaml from './yml/content-factory.yml?raw'
 import opsAlertYaml from './yml/ops-alert-dispatch.yml?raw'
 import toolLongVideoSearch200910BakYaml from './yml/TOOL-长视频搜索工具-2.0-0910-bak.yml?raw'
 import agentMatchScheduleV262QwenYaml from './yml/agent_match_schedule_v262_qwen.yml?raw'
+import perfTestYaml from './yml/性能测试.yml?raw'
 import catalogWorkflowYaml from './yml/catalog-workflow.yml?raw'
 import catalogChatflowYaml from './yml/catalog-chatflow.yml?raw'
 export type WorkflowTemplate = {
@@ -82,6 +83,13 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
     desc: '体育赛事Agent-R-2.6.3.0909-dev-qwen',
     mode: AppMode.AdvancedChat,
     yaml: agentMatchScheduleV262QwenYaml,
+  },
+  {
+    id: 'perf-test',
+    name: '性能测试',
+    desc: '体育赛事Agent + 长视频搜索工具合并图（235 节点）',
+    mode: AppMode.AdvancedChat,
+    yaml: perfTestYaml,
   },
   {
     id: 'catalog-workflow',
