@@ -1,7 +1,7 @@
 import { computed, defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { VarPicker } from '../fields'
+import { VarPicker } from '../controls'
 import { providePanelHost, type PanelHost } from '../host'
 import { createStubNodeRules, stubNode } from '@mg/worker-flow-core/test/fixtures/node-rules.stub'
 import { BlockEnum, VarType } from '@mg/worker-flow-core/types/workflow'

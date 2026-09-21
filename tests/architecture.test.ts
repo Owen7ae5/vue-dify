@@ -581,7 +581,7 @@ describe('架构守卫', () => {
       'packages/worker-flow/nodes/src/ui/_base/schema/FormRenderer.vue',
       'packages/worker-flow/editor/src/components/workflow/chrome/sidebar/NodeInspector.vue',
       'packages/worker-flow/nodes/src/ui/_base/host/panel-host.ts',
-      'packages/worker-flow/nodes/src/ui/_base/fields/components/TextField.vue',
+      'packages/worker-flow/nodes/src/ui/_base/controls/TextField.vue',
       'packages/worker-flow/nodes/src/ui/_base/schema/formSchema.ts',
       'packages/worker-flow/nodes/src/ui/panels/SchemaDrivenPanel.vue',
       'packages/worker-flow/editor/src/stores/workflow/store.ts',

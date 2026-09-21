@@ -1,15 +1,12 @@
+export { PanelShell, PanelField, PanelTypeSelector, EditorFrame } from './panel'
+export type { PanelTypeOption } from './panel'
 export {
-  PanelShell,
-  PanelField,
-  PanelTypeSelector,
-  EditorFrame,
   PanelVarList,
   PanelOutputVarList,
   PanelInputVarList,
   PanelInputVarItem,
   PanelInputVarDialog,
-} from './panel'
-export type { PanelTypeOption } from './panel'
+} from './variable'
 export {
   CodeJsonField,
   FieldIssue,
@@ -20,12 +17,7 @@ export {
   VariableInput,
   VarPicker,
   VarSelect,
-  registerField,
-  getFieldComponent,
-  listRegisteredFields,
-  ensureBuiltinFields,
-} from './fields'
-export type { FieldRegistryKey } from './fields'
+} from './controls'
 export {
   PANEL_HOST_KEY,
   providePanelHost,
@@ -34,8 +26,15 @@ export {
   usePanelCommit,
 } from './host'
 export type { PanelHost } from './host'
-export { FormRenderer, FieldRenderer } from './schema'
-export type { FormSchema, FormFieldSchema } from './schema'
-export { InputVarTypeIcon, VarTypeIcon } from './components'
-export { toType, typesToFormFields } from './utils/toType'
-import './fields/register-builtins'
+export {
+  FormRenderer,
+  FieldRenderer,
+  registerField,
+  getFieldComponent,
+  listRegisteredFields,
+  ensureBuiltinFields,
+  toType,
+  typesToFormFields,
+} from './schema'
+export type { FormSchema, FormFieldSchema, FieldRegistryKey } from './schema'
+export { InputVarTypeIcon, VarTypeIcon } from './icons'

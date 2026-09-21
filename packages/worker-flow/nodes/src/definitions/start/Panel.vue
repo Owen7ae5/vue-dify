@@ -2,16 +2,15 @@
 import { computed, ref } from 'vue'
 import { ElButton } from 'element-plus'
 import { Plus } from '@lucide/vue'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
 import {
-  PanelShell,
-  PanelField,
   PanelInputVarItem,
   PanelInputVarList,
   PanelInputVarDialog,
-} from '@mg/worker-flow-nodes/ui/_base/panel'
-import { InputVarTypeIcon } from '@mg/worker-flow-nodes/ui/_base/components'
-import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+} from '@mg/worker-flow-nodes/ui/_base/variable'
+import { InputVarTypeIcon } from '@mg/worker-flow-nodes/ui/_base/icons'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 import { AppMode, BlockEnum, InputVarType } from '@mg/worker-flow-core/types/workflow'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
 

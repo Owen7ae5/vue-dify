@@ -19,11 +19,17 @@ Accepted（2026-09-12）
 
 ### kit 允许清单（`nodes/src/ui/_base`）
 
-- `PanelShell` / `PanelField` / `EditorFrame`
-- 字段控件（Text / Number / Select / Var* / FieldIssue / …）
-- `FormRenderer` / `FieldRenderer`（+ 字段注册表；仅 schema-only 节点）
-- `panel/fields.scss`
-- `PanelHostKey` + `usePanelHost()`（纯 inject 契约）
+按目录各管一块，消费方从对应 barrel 取，不深挖 `.vue`：
+
+| 目录        | 职责                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| `host/`     | `PanelHost` inject + `usePanelCommit`                                                       |
+| `panel/`    | 壳与分节：`PanelShell` / `PanelField` / `EditorFrame` / `PanelTypeSelector` / `fields.scss` |
+| `variable/` | 变量列表：`PanelVarList` / `PanelInputVarList` / `PanelOutputVarList` 及 Dialog             |
+| `controls/` | 原子输入：Text / Number / Select / Var* / `FieldIssue`                                      |
+| `schema/`   | `FormRenderer` / `FieldRenderer` / 字段注册表（仅 schema-only 节点）                        |
+| `icons/`    | `InputVarTypeIcon` / `VarTypeIcon`                                                          |
+
 - `FormSchema` 类型 re-export（来自 `@mg/worker-flow-core`）
 
 ### kit 禁止清单

@@ -2,16 +2,12 @@
 import { computed, ref } from 'vue'
 import { ElButton, ElFormItem, ElInput } from 'element-plus'
 import { Plus } from '@lucide/vue'
-import {
-  PanelShell,
-  PanelField,
-  PanelInputVarList,
-  PanelInputVarDialog,
-} from '@mg/worker-flow-nodes/ui/_base/panel'
-import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { PanelInputVarList, PanelInputVarDialog } from '@mg/worker-flow-nodes/ui/_base/variable'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
 import { BlockEnum, InputVarType } from '@mg/worker-flow-core/types/workflow'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 
 const { data, commit, list, host } = usePanelCommit(BlockEnum.HumanInput)
 const disabled = computed(() => host.disabled?.value ?? false)

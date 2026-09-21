@@ -1,5 +1,5 @@
 import { defineComponent, h, shallowRef, watch, type Component } from 'vue'
-import { providePanelHost } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { providePanelHost } from '@mg/worker-flow-nodes/ui/_base/host'
 import { createEditorPanelHost } from '@mg/worker-flow-editor/composables/createEditorPanelHost'
 import { PANEL_NODE_ID_KEY } from '@mg/worker-flow-editor/composables/useNodeData'
 import { useUiStore } from '@mg/worker-flow-editor/stores/ui/index'

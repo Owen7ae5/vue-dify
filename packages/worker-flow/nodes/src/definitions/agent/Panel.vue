@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
 import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
-import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
 const { data, commit } = usePanelCommit(BlockEnum.Agent)

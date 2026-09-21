@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FormSchema } from '@mg/worker-flow-core/domain/form-schema'
 import FieldRenderer from './FieldRenderer.vue'
-import FieldIssue from '../fields/components/FieldIssue.vue'
+import FieldIssue from '../controls/FieldIssue.vue'
 
 defineProps<{
   schema: FormSchema

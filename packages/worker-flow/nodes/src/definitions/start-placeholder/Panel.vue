@@ -2,17 +2,13 @@
 import { computed, ref } from 'vue'
 import { ElButton } from 'element-plus'
 import { Plus } from '@lucide/vue'
-import {
-  PanelShell,
-  PanelField,
-  PanelInputVarList,
-  PanelInputVarDialog,
-} from '@mg/worker-flow-nodes/ui/_base/panel'
-import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { PanelInputVarList, PanelInputVarDialog } from '@mg/worker-flow-nodes/ui/_base/variable'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
 import { useGraphActions } from '@mg/worker-flow-nodes/ui/surface/index'
 import { BlockEnum, InputVarType } from '@mg/worker-flow-core/types/workflow'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 
 const { data, list, host } = usePanelCommit(BlockEnum.StartPlaceholder)
 const actions = useGraphActions()

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton, ElInput, ElMessage } from 'element-plus'
 import { Trash2 } from '@lucide/vue'
-import VarSelect from '../../fields/components/VarSelect.vue'
+import VarSelect from '../controls/VarSelect.vue'
 import type { ValueSelector, Variable } from '@mg/worker-flow-core/types/workflow'
 
 defineProps<{

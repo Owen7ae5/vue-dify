@@ -2,9 +2,10 @@
 import { computed } from 'vue'
 import { ElButton } from 'element-plus'
 import { Plus } from '@lucide/vue'
-import { PanelShell, PanelField, PanelVarList } from '@mg/worker-flow-nodes/ui/_base/panel'
-import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { PanelVarList } from '@mg/worker-flow-nodes/ui/_base/variable'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import { createVariableResolver } from '@mg/worker-flow-core/domain/variable/index'
 

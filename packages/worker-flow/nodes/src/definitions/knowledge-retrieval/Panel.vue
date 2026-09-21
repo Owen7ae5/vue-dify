@@ -2,9 +2,9 @@
 import { ElButton, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
 import { Plus } from '@lucide/vue'
 import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
-import { FieldIssue, VarSelect } from '@mg/worker-flow-nodes/ui/_base/fields'
+import { FieldIssue, VarSelect } from '@mg/worker-flow-nodes/ui/_base/controls'
 import { useHostOptions } from '@mg/worker-flow-nodes/ui/composables/useHostOptions'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 import { useWorkflowHost } from '@mg/worker-flow-nodes/core/host'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 

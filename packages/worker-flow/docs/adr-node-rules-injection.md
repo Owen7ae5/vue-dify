@@ -76,9 +76,9 @@ export function opensConfigPanel(type: BlockEnum, rules?: NodeRules) {
 10. `packages/worker-flow/nodes/src/ui/_base/host/panel-host.ts` 的 `PanelHost` 契约新增可选 `rules?: NodeRules`。
 11. `packages/worker-flow/editor/src/composables/createEditorPanelHost.ts` 从 `useGraphActions().rules` 读取 `rules` 并写入 `PanelHost`。
 12. 字段组件与节点面板已改为 `createVariableResolver(host?.rules)`：
-    - `packages/worker-flow/nodes/src/ui/_base/fields/components/VarPicker.vue`
-    - `packages/worker-flow/nodes/src/ui/_base/fields/components/VarSelect.vue`
-    - `packages/worker-flow/nodes/src/ui/_base/fields/components/VariableInput.vue`
+    - `packages/worker-flow/nodes/src/ui/_base/controls/VarPicker.vue`
+    - `packages/worker-flow/nodes/src/ui/_base/controls/VarSelect.vue`
+    - `packages/worker-flow/nodes/src/ui/_base/controls/VariableInput.vue`
     - `packages/worker-flow/nodes/src/ui/_base/schema/FieldRenderer.vue`
     - `packages/worker-flow/nodes/src/definitions/end/Panel.vue`
 13. 新增测试：

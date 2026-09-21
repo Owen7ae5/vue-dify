@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { ElOption, ElOptionGroup, ElSelect } from 'element-plus'
 import type { NodeOutPutVar, ValueSelector } from '@mg/worker-flow-core/types/workflow'
-import { tryUsePanelHost } from '../../host/panel-host'
+import { tryUsePanelHost } from '../host/panel-host'
 import { createVariableResolver } from '@mg/worker-flow-core/domain/variable/index'
 
 const props = defineProps<{

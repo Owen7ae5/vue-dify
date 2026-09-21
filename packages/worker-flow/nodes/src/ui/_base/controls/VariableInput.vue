@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ElButton, ElFormItem, ElInput } from 'element-plus'
 import { createVariableResolver } from '@mg/worker-flow-core/domain/variable'
 import type { NodeOutPutVar } from '@mg/worker-flow-core/types/workflow'
-import { tryUsePanelHost } from '../../host'
+import { tryUsePanelHost } from '../host'
 
 defineProps<{
   variables?: NodeOutPutVar[]

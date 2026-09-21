@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { ElButton, ElInput, ElMessage } from 'element-plus'
 import { Trash2 } from '@lucide/vue'
-import PanelTypeSelector from '../PanelTypeSelector.vue'
-import type { PanelTypeOption } from '../types'
+import PanelTypeSelector from '../panel/PanelTypeSelector.vue'
+import type { PanelTypeOption } from '../panel/types'
 import type { CodeOutputSchema } from '@mg/worker-flow-core/types/workflow'
 
 const props = defineProps<{

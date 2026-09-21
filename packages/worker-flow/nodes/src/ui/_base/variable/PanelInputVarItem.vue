@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton } from 'element-plus'
 import { Variable, Pencil, Trash2 } from '@lucide/vue'
-import InputVarTypeIcon from '../../components/InputVarTypeIcon.vue'
+import InputVarTypeIcon from '../icons/InputVarTypeIcon.vue'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
 
 defineProps<{

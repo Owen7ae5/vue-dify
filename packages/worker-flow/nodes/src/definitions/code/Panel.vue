@@ -6,12 +6,11 @@ import {
   PanelShell,
   PanelField,
   PanelTypeSelector,
-  PanelVarList,
-  PanelOutputVarList,
   EditorFrame,
 } from '@mg/worker-flow-nodes/ui/_base/panel'
-import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { PanelVarList, PanelOutputVarList } from '@mg/worker-flow-nodes/ui/_base/variable'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { CodeOutputSchema } from '@mg/worker-flow-core/types/workflow'
 

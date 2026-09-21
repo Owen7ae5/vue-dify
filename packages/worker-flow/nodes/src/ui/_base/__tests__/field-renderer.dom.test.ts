@@ -1,8 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { FieldRenderer } from '../schema'
-import { listRegisteredFields, registerField } from '../fields/registry'
-import '../fields/register-builtins'
+import { FieldRenderer, listRegisteredFields, registerField } from '../schema'
 import { defineComponent, h } from 'vue'
 import type { FormFieldSchema } from '../schema'
 

@@ -13,7 +13,7 @@ import {
   opensConfigPanel,
 } from '@mg/worker-flow-core/domain/node-rules'
 import { getNodePanel } from '@mg/worker-flow-nodes/ui/panels/index'
-import { providePanelHost } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { providePanelHost } from '@mg/worker-flow-nodes/ui/_base/host'
 import { useWorkflowStore } from '@mg/worker-flow-editor/stores/workflow/index'
 import { useUiStore } from '@mg/worker-flow-editor/stores/ui/index'
 import { EditorMode } from '@mg/worker-flow-core/types/workflow'

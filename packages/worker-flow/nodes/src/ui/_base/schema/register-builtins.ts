@@ -6,7 +6,7 @@ import {
   TextAreaField,
   TextField,
   VarSelect,
-} from './components'
+} from '../controls'
 
 let done = false
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ElCheckbox, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
 import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
-import { FieldIssue, VarSelect } from '@mg/worker-flow-nodes/ui/_base/fields'
-import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import { FieldIssue, VarSelect } from '@mg/worker-flow-nodes/ui/_base/controls'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
 import { BlockEnum, ErrorHandleMode } from '@mg/worker-flow-core/types/workflow'
 
 const { data, commit } = usePanelCommit(BlockEnum.Iteration)

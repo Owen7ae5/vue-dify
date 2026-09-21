@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Variable } from '@lucide/vue'
-import { InputVarTypeIcon } from '@mg/worker-flow-nodes/ui/_base/components'
+import { InputVarTypeIcon } from '@mg/worker-flow-nodes/ui/_base/icons'
 import { useNodeView } from '@mg/worker-flow-nodes/ui/bodies/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 

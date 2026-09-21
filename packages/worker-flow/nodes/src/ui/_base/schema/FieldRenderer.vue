@@ -3,11 +3,11 @@ import { computed, type Component } from 'vue'
 import { ElFormItem } from 'element-plus'
 import type { FormFieldSchema } from '@mg/worker-flow-core/domain/form-schema'
 import { tryUsePanelHost } from '../host/panel-host'
-import { getFieldComponent } from '../fields/registry'
+import { getFieldComponent } from './registry'
 import { createVariableResolver } from '@mg/worker-flow-core/domain/variable/index'
-import '../fields/register-builtins'
-import VariableInput from '../fields/components/VariableInput.vue'
-import VarSelect from '../fields/components/VarSelect.vue'
+import './register-builtins'
+import VariableInput from '../controls/VariableInput.vue'
+import VarSelect from '../controls/VarSelect.vue'
 
 const props = defineProps<{
   field: FormFieldSchema

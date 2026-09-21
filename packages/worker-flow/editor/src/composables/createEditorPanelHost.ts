@@ -1,5 +1,5 @@
 import { computed, type Ref } from 'vue'
-import type { PanelHost } from '@mg/worker-flow-nodes/ui/_base/host/index'
+import type { PanelHost } from '@mg/worker-flow-nodes/ui/_base/host'
 import { useGraphActions } from '@mg/worker-flow-editor/composables/useGraphActions'
 import { useWorkflowStore } from '@mg/worker-flow-editor/stores/workflow/index'
 import { useValidationStore } from '@mg/worker-flow-editor/stores/validation/index'

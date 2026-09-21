@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { tryUsePanelHost } from '../../host/panel-host'
+import { tryUsePanelHost } from '../host/panel-host'
 
 const props = defineProps<{
   field: string

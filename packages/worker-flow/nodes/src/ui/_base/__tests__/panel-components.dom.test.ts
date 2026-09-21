@@ -1,13 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import {
-  PanelField,
-  PanelTypeSelector,
-  PanelVarList,
-  PanelOutputVarList,
-  PanelInputVarList,
-  EditorFrame,
-} from '../panel'
+import { PanelField, PanelTypeSelector, EditorFrame } from '../panel'
+import { PanelVarList, PanelOutputVarList, PanelInputVarList } from '../variable'
 import { InputVarType } from '@mg/worker-flow-core/types/workflow'
 import type { CodeOutputSchema, InputVar } from '@mg/worker-flow-core/types/workflow'
 
