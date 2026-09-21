@@ -1,7 +1,7 @@
 ---
 description: UI 组件优先用 Element Plus；禁 Tailwind/shadcn-vue
-globs: **/*.{ts,vue}
-alwaysApply: true
+globs: '**/*.{ts,vue}'
+trigger: glob
 ---
 
 # UI 组件优先用 Element Plus

@@ -76,10 +76,14 @@ export { useGraphActions, useNodeActions } from './composables/useNodeActions'
 export { useUndoRedo } from './composables/useUndoRedo'
 export { useWorkflow } from './composables/useWorkflow'
 
-// ── WorkflowHost 注入 ────────────────────────────────────────────────────────
-// 按编辑器树 provide（`host` prop 或 `provideWorkflowHost`），勿 app 根挂一份给多实例共用。
-export { WORKFLOW_HOST_KEY, provideWorkflowHost, useWorkflowHost } from '@mg/worker-flow-nodes'
-export type { WorkflowHost, WorkflowHostOption } from '@mg/worker-flow-nodes'
+// ── WorkflowOptionHost 注入 ────────────────────────────────────────────────────────
+// 按编辑器树 provide（`host` prop 或 `provideWorkflowOptionHost`），勿 app 根挂一份给多实例共用。
+export {
+  WORKFLOW_OPTION_HOST_KEY,
+  provideWorkflowOptionHost,
+  useWorkflowOptionHost,
+} from '@mg/worker-flow-nodes'
+export type { WorkflowOptionHost, WorkflowOption } from '@mg/worker-flow-nodes'
 
 // ── @internal：高级接入场景保留，宿主请优先 WorkflowConfigProvider / 分域 composable ─
 // 直接操作 Store 会绕过 composable 封装的防护逻辑，请谨慎使用。

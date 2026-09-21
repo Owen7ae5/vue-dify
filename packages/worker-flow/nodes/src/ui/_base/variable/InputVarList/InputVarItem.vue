@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton } from 'element-plus'
-import { Variable, Pencil, Trash2 } from '@lucide/vue'
-import InputVarTypeIcon from '../icons/InputVarTypeIcon.vue'
+import { Variable, Pencil, Trash2, GripVertical } from '@lucide/vue'
+import InputVarTypeIcon from '../../icons/InputVarTypeIcon.vue'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
 
 defineProps<{
@@ -19,7 +19,19 @@ defineOptions({ name: 'PanelInputVarItem' })
 </script>
 
 <template>
-  <div class="panel-input-var-item">
+  <div class="panel-input-var-item" :class="{ 'is-readonly': readonly }">
+    <ElButton
+      role="button"
+      tag="div"
+      text
+      link
+      size="small"
+      v-if="!readonly"
+      class="panel-input-var-item__drag"
+      aria-label="拖拽排序"
+    >
+      <GripVertical :size="14" />
+    </ElButton>
     <div class="panel-input-var-item__name">
       <Variable :size="14" class="panel-input-var-item__icon" />
       <span class="panel-input-var-item__variable" :title="item.variable">{{ item.variable }}</span>
@@ -34,12 +46,12 @@ defineOptions({ name: 'PanelInputVarItem' })
     <div class="panel-input-var-item__right">
       <slot name="right">
         <template v-if="readonly">
-          <span v-if="item.required" class="panel-input-var-item__required">Required</span>
+          <span v-if="item.required" class="panel-input-var-item__required">必填</span>
           <InputVarTypeIcon :type="item.type" class="panel-input-var-item__type" />
         </template>
         <template v-else>
           <span class="panel-input-var-item__meta">
-            <span v-if="item.required" class="panel-input-var-item__required">Required</span>
+            <span v-if="item.required" class="panel-input-var-item__required">必填</span>
             <InputVarTypeIcon :type="item.type" class="panel-input-var-item__type" />
           </span>
           <span class="panel-input-var-item__actions">
@@ -56,8 +68,9 @@ defineOptions({ name: 'PanelInputVarItem' })
             <ElButton
               native-type="button"
               text
+              class="panel-input-var-item__action"
               size="small"
-              class="panel-input-var-item__action panel-input-var-item__action--danger"
+              type="danger"
               aria-label="删除"
               @click="$emit('remove')"
             >
@@ -83,8 +96,22 @@ defineOptions({ name: 'PanelInputVarItem' })
   cursor: pointer;
 }
 
+.panel-input-var-item.is-readonly {
+  cursor: default;
+}
+
 .panel-input-var-item:hover {
   box-shadow: var(--el-box-shadow-lighter);
+}
+
+.panel-input-var-item__drag {
+  display: none;
+  align-items: center;
+  padding-right: 2px;
+}
+
+.panel-input-var-item:not(.is-readonly):hover .panel-input-var-item__drag {
+  display: flex;
 }
 
 .panel-input-var-item__name {
@@ -152,11 +179,11 @@ defineOptions({ name: 'PanelInputVarItem' })
 .panel-input-var-item__required {
   margin-right: 8px;
   font-size: 12px;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 
 .panel-input-var-item__type {
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 
 .panel-input-var-item__actions {
@@ -165,18 +192,18 @@ defineOptions({ name: 'PanelInputVarItem' })
   gap: 2px;
 }
 
-.panel-input-var-item:hover .panel-input-var-item__meta {
+.panel-input-var-item:not(.is-readonly):hover .panel-input-var-item__meta {
+  display: none;
+}
+.panel-input-var-item:not(.is-readonly):hover .panel-input-var-item__icon {
   display: none;
 }
 
-.panel-input-var-item:hover .panel-input-var-item__actions {
+.panel-input-var-item:not(.is-readonly):hover .panel-input-var-item__actions {
   display: flex;
 }
 
 .panel-input-var-item__action {
-  --el-button-text-color: var(--el-text-color-secondary);
-  --el-button-hover-text-color: var(--el-text-color-regular);
-  --el-button-hover-bg-color: var(--el-fill-color);
   width: 24px;
   height: 24px;
   padding: 0;
@@ -185,10 +212,5 @@ defineOptions({ name: 'PanelInputVarItem' })
 
 .panel-input-var-item__action + .panel-input-var-item__action {
   margin-left: 0;
-}
-
-.panel-input-var-item__action--danger {
-  --el-button-hover-text-color: var(--el-color-danger);
-  --el-button-hover-bg-color: var(--el-color-danger-light-9);
 }
 </style>

@@ -1,7 +1,7 @@
 ---
 description: Prefer any matching VueUse hook over hand-rolled browser or Vue utilities
-globs: **/*.{ts,vue}
-alwaysApply: true
+globs: '**/*.{ts,vue}'
+trigger: glob
 ---
 
 # VueUse 优先

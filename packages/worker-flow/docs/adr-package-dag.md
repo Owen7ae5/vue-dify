@@ -27,13 +27,13 @@ playground → editor → nodes → core
 
 编辑态契约只含类型与 `Symbol.for` key，无 Vue 实现：
 
-| Key                 | 用途                                    |
-| ------------------- | --------------------------------------- |
-| `GraphActions`      | 选中 / Preview / promote / 菜单等图命令 |
-| `NodeChromeFactory` | 节点壳 Click / + / 读图助手             |
-| `NodeValidationApi` | `badgeOf`                               |
-| `EditorChromeUi`    | flashNotice / isDark / closeMenus       |
-| `WorkflowHost`      | 模型/工具/知识库名单                    |
+| Key                  | 用途                                    |
+| -------------------- | --------------------------------------- |
+| `GraphActions`       | 选中 / Preview / promote / 菜单等图命令 |
+| `NodeChromeFactory`  | 节点壳 Click / + / 读图助手             |
+| `NodeValidationApi`  | `badgeOf`                               |
+| `EditorChromeUi`     | flashNotice / isDark / closeMenus       |
+| `WorkflowOptionHost` | 模型/工具/知识库名单                    |
 
 editor 的 `WorkflowConfigProvider`（或等价 provide 根）**provide 实现**；nodes 只 `inject`。
 

@@ -2,26 +2,24 @@
 import { computed } from 'vue'
 import { ElOption, ElOptionGroup, ElSelect } from 'element-plus'
 import type { NodeOutPutVar, ValueSelector } from '@mg/worker-flow-core/types/workflow'
-import { tryUsePanelHost } from '../host/panel-host'
-import { createVariableResolver } from '@mg/worker-flow-core/domain/variable/index'
+import { useUpstreamVariables } from '../../composables/useUpstreamVariables'
 
 const props = defineProps<{
   variables?: NodeOutPutVar[]
 }>()
 const modelValue = defineModel<ValueSelector>({ default: () => [] })
-const host = tryUsePanelHost()
-const resolver = createVariableResolver(host?.rules)
-const groups = computed(() => {
-  if (props.variables) return props.variables
-  if (!host) return []
-  const id = host.nodeId.value
-  return id ? resolver.resolve(host.graph.value, id) : []
-})
+const { groups } = useUpstreamVariables({ variables: () => props.variables })
 
-const current = computed(() => modelValue.value.join('::'))
+const current = computed(() =>
+  modelValue.value.length ? JSON.stringify(modelValue.value) : undefined,
+)
 
 function onChange(raw: string | undefined | null) {
-  modelValue.value = raw ? String(raw).split('::') : []
+  try {
+    modelValue.value = raw ? (JSON.parse(raw) as ValueSelector) : []
+  } catch {
+    modelValue.value = []
+  }
 }
 </script>
 
@@ -38,7 +36,7 @@ function onChange(raw: string | undefined | null) {
         v-for="item in group.vars"
         :key="`${group.nodeId}-${item.variable}`"
         :label="`${group.title} / ${item.variable}`"
-        :value="`${group.nodeId}::${item.variable}`"
+        :value="JSON.stringify([group.nodeId, item.variable])"
       />
     </ElOptionGroup>
   </ElSelect>

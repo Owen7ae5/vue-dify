@@ -1,5 +1,5 @@
 import { defineNode } from '@mg/worker-flow-nodes/core/registry/define'
-import { BlockEnum, InputVarType, VarType } from '@mg/worker-flow-core/types/workflow'
+import { AppMode, BlockEnum, InputVarType, VarType } from '@mg/worker-flow-core/types/workflow'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
 
 function startVariables(): InputVar[] {
@@ -35,6 +35,25 @@ export default defineNode({
   defaults: () => ({ variables: startVariables() }),
   outputVars: (data) =>
     (data.variables ?? []).map((item) => ({ variable: item.variable, type: VarType.string })),
+  sysInputVars: (_data, appMode) => {
+    const items: InputVar[] = [
+      {
+        variable: 'sys.files',
+        label: '',
+        type: InputVarType.multiFiles,
+        required: false,
+      },
+    ]
+    if (appMode === AppMode.AdvancedChat) {
+      items.unshift({
+        variable: 'sys.query',
+        label: '',
+        type: InputVarType.paragraph,
+        required: false,
+      })
+    }
+    return items
+  },
   preview: (data) => ({
     kind: 'chips',
     items: (data.variables ?? []).map((item) => item.variable),

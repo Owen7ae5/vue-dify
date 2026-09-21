@@ -96,7 +96,7 @@ describe('BaseNode 壳', () => {
     expect(ports(wrapper, 'source').length).toBeGreaterThan(0)
     const rows = wrapper.findAll('.start-body__row')
     expect(rows[0]!.text()).toContain('query')
-    expect(rows[0]!.text()).toContain('REQUIRED')
+    expect(rows[0]!.text()).toContain('必填')
     expect(rows[0]!.find('.input-var-type-icon').exists()).toBe(true)
     expect(wrapper.find('.base-node__chip').exists()).toBe(false)
     expect(wrapper.find('.base-node__issue').exists()).toBe(false)

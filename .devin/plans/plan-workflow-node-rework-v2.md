@@ -6,7 +6,7 @@
 
 - 不引入 Tailwind，不替换现有 Element Plus 基础。
 - 不臆造 Dify 没有的行为：所有结构、命名、变量展示方式均来自上游源码。
-- 保持本地 `defineNode`、`WorkflowHost`、`graph action`、面板提交等架构不变。
+- 保持本地 `defineNode`、`WorkflowOptionHost`、`graph action`、面板提交等架构不变。
 - 采用“节点级 body 组件 + preview fallback”的渐进方式，从简单到复杂分批迁移；复杂节点每批开始前与用户确认。
 
 ## 上游关键参考文件

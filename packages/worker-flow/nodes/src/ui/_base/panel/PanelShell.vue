@@ -24,7 +24,6 @@ const disabled = computed(() => host?.disabled?.value ?? false)
     v-if="!requireSelected || present"
     class="panel-shell"
     label-position="top"
-    size="small"
     :disabled="disabled"
     :style="{ '--panel-gap': `${gap}px` }"
     @submit.prevent

@@ -29,5 +29,9 @@ export type {
 } from './core/registry/types'
 export type { NodeDefinition, NodeIssue } from './core/registry/types'
 export type { NodeRegistry } from './core/registry/registry'
-export { WORKFLOW_HOST_KEY, provideWorkflowHost, useWorkflowHost } from './core/host'
-export type { WorkflowHost, WorkflowHostOption } from './core/host'
+export {
+  WORKFLOW_OPTION_HOST_KEY,
+  provideWorkflowOptionHost,
+  useWorkflowOptionHost,
+} from './core/host'
+export type { WorkflowOptionHost, WorkflowOption } from './core/host'

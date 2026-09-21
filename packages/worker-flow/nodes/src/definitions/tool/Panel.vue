@@ -5,12 +5,12 @@ import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
 import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
 import { useHostOptions } from '@mg/worker-flow-nodes/ui/composables/useHostOptions'
 import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
-import { useWorkflowHost } from '@mg/worker-flow-nodes/core/host'
+import { useWorkflowOptionHost } from '@mg/worker-flow-nodes/core/host'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { ToolParameterValue } from '@mg/worker-flow-core/types/workflow'
 
 const { data, commit } = usePanelCommit(BlockEnum.Tool)
-const host = useWorkflowHost()
+const host = useWorkflowOptionHost()
 
 const {
   options: toolOptions,

@@ -31,7 +31,7 @@ stores 不是 Pinia：`provideEditorStores()` 按编辑器树 provide/inject（`
 
 有 `panel` 的节点选中后打开配置栏。`note` 就地 Lexical 编辑，不打开侧栏。校验结果进 Issues 检查清单。
 
-模型 / 工具 / 知识库名单由业务注入：`WorkflowHost`（`provideWorkflowHost` / `useWorkflowHost`，按编辑器树注入），编辑器只存选中值。
+模型 / 工具 / 知识库名单由业务注入：`WorkflowOptionHost`（`provideWorkflowOptionHost` / `useWorkflowOptionHost`，按编辑器树注入），编辑器只存选中值。
 
 ## 验证
 

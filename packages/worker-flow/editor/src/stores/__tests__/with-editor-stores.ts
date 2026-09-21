@@ -10,7 +10,7 @@ import { useWorkflowMeta } from '@mg/worker-flow-editor/composables/useWorkflowM
 import { useWorkflowHotkeys } from '@mg/worker-flow-editor/composables/useWorkflowHotkeys'
 import { useWorkflowVariables } from '@mg/worker-flow-editor/composables/useWorkflowVariables'
 import { useWorkflowValidation } from '@mg/worker-flow-editor/composables/useWorkflowValidation'
-import { productionNodeRules, WORKFLOW_HOST_KEY } from '@mg/worker-flow-nodes'
+import { productionNodeRules, WORKFLOW_OPTION_HOST_KEY } from '@mg/worker-flow-nodes'
 import {
   createEditorEnvironment,
   EDITOR_STORE_KEYS,
@@ -75,7 +75,7 @@ export function withEditorStores<T>(
     ...storeProvides,
     ...ports,
     [LAYER_CONFIG_KEY]: { teleported: false },
-    [WORKFLOW_HOST_KEY]: {},
+    [WORKFLOW_OPTION_HOST_KEY]: {},
   }
 
   const graphActions = ports[GRAPH_ACTIONS_KEY]

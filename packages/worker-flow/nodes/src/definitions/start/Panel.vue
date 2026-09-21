@@ -11,10 +11,11 @@ import {
 import { InputVarTypeIcon } from '@mg/worker-flow-nodes/ui/_base/icons'
 import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/controls'
 import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host'
+import { nodeRegistry } from '@mg/worker-flow-nodes'
 import { AppMode, BlockEnum, InputVarType } from '@mg/worker-flow-core/types/workflow'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
 
-const { list, host } = usePanelCommit(BlockEnum.Start)
+const { list, host, data } = usePanelCommit(BlockEnum.Start)
 
 const disabled = computed(() => host.disabled?.value ?? false)
 const isChat = computed(() => host.appMode?.value === AppMode.AdvancedChat)
@@ -26,19 +27,11 @@ const variables = list('variables', () => ({
   required: true,
 }))
 
-/** 上游底部恒挂 userinput.files（workflow 带 LEGACY），chat 模式再挂 userinput.query。本地对应 sys.*。 */
-const sysQueryItem: InputVar = {
-  variable: 'sys.query',
-  label: '',
-  type: InputVarType.paragraph,
-  required: false,
-}
-const sysFilesItem: InputVar = {
-  variable: 'sys.files',
-  label: '',
-  type: InputVarType.multiFiles,
-  required: false,
-}
+const sysItems = computed(() => {
+  const def = nodeRegistry.get(BlockEnum.Start)
+  if (!def?.sysInputVars || !data.value) return []
+  return def.sysInputVars(data.value, host.appMode?.value ?? AppMode.Workflow)
+})
 
 const editing = ref<number | 'add' | null>(null)
 
@@ -71,14 +64,16 @@ function onConfirm(item: InputVar, target: number | 'add') {
           @update:model-value="variables.set"
           @edit="editing = $event"
         />
-        <PanelInputVarItem v-if="isChat" :item="sysQueryItem" readonly>
+        <ElDivider class="start-panel__vars-divider" />
+        <PanelInputVarItem
+          v-for="item in sysItems"
+          :key="item.variable"
+          :item="item"
+          readonly
+          :show-legacy-badge="item.variable === 'sys.files' && !isChat"
+        >
           <template #right>
-            <InputVarTypeIcon :type="sysQueryItem.type" class="start-panel__sys-icon" />
-          </template>
-        </PanelInputVarItem>
-        <PanelInputVarItem :item="sysFilesItem" readonly :show-legacy-badge="!isChat">
-          <template #right>
-            <InputVarTypeIcon :type="sysFilesItem.type" class="start-panel__sys-icon" />
+            <InputVarTypeIcon :type="item.type" class="start-panel__sys-icon" />
           </template>
         </PanelInputVarItem>
       </div>
@@ -108,5 +103,9 @@ function onConfirm(item: InputVar, target: number | 'add') {
 
 .start-panel__sys-icon {
   color: var(--el-text-color-secondary);
+}
+
+.start-panel__vars-divider {
+  margin: 4px 0;
 }
 </style>

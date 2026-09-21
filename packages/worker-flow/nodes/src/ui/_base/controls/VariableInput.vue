@@ -1,20 +1,33 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElButton, ElFormItem, ElInput } from 'element-plus'
-import { createVariableResolver } from '@mg/worker-flow-core/domain/variable'
 import type { NodeOutPutVar } from '@mg/worker-flow-core/types/workflow'
-import { tryUsePanelHost } from '../host'
+import { useUpstreamVariables } from '../../composables/useUpstreamVariables'
 
-defineProps<{
+const props = defineProps<{
   variables?: NodeOutPutVar[]
   label?: string
   placeholder?: string
 }>()
 const emit = defineEmits<{ change: [value: string] }>()
 const modelValue = defineModel<string>()
-const host = tryUsePanelHost()
-const resolver = createVariableResolver(host?.rules)
+const { host, resolver, groups } = useUpstreamVariables({ variables: () => props.variables })
 const disabled = computed(() => host?.disabled?.value ?? false)
+
+const flatVariables = computed(() => {
+  const result: Array<{ key: string; nodeId: string; title: string; variable: string }> = []
+  for (const group of groups.value) {
+    for (const item of group.vars) {
+      result.push({
+        key: `${group.nodeId}-${item.variable}`,
+        nodeId: group.nodeId,
+        title: group.title,
+        variable: item.variable,
+      })
+    }
+  }
+  return result
+})
 
 function write(value: string) {
   modelValue.value = value
@@ -37,19 +50,19 @@ function insert(nodeId: string, variable: string) {
         @update:model-value="write"
       />
     </ElFormItem>
-    <div v-if="variables?.length" class="variable-input__picker">
+    <div v-if="flatVariables.length" class="variable-input__picker">
       <ElButton
-        v-for="group in variables"
-        :key="group.nodeId"
+        v-for="item in flatVariables"
+        :key="item.key"
         native-type="button"
         size="small"
         plain
         :disabled="disabled"
-        :title="group.title"
+        :title="item.title"
         class="variable-input__chip"
-        @click="insert(group.nodeId, group.vars[0]?.variable ?? '')"
+        @click="insert(item.nodeId, item.variable)"
       >
-        <span class="variable-input__chip-text">{{ group.title }}</span>
+        <span class="variable-input__chip-text">{{ item.variable }}</span>
       </ElButton>
     </div>
   </div>

@@ -9,7 +9,7 @@ import type { Ref } from 'vue'
 import type { ExportScope, ImageFormat } from '@mg/worker-flow-core/domain/canvas'
 import type { EditorMode } from '@mg/worker-flow-core/types/workflow'
 import type { AppMode } from '@mg/worker-flow-core/types/workflow'
-import type { WorkflowHost } from '@mg/worker-flow-nodes'
+import type { WorkflowOptionHost } from '@mg/worker-flow-nodes'
 
 /** 声明式配置：进组件，改编辑器行为/外观开关 */
 export type WorkflowEditorProps = {
@@ -19,7 +19,7 @@ export type WorkflowEditorProps = {
    * 本编辑器树的宿主能力（模型/工具/知识库名单等）。
    * 按实例注入；多编辑器勿在 `app.provide` 挂一份共用。
    */
-  host?: WorkflowHost
+  host?: WorkflowOptionHost
 }
 
 /** 编辑器 → 宿主通知（不要把命令塞进 emit） */

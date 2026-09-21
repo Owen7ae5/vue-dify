@@ -248,14 +248,3 @@ a {
     color: var(--el-color-primary-light-3);
   }
 }
-
-/* 统一表单文字 */
-.el-form-item__label {
-  color: var(--el-text-color-regular);
-  font-size: var(--el-font-size-base);
-}
-
-.el-input__inner {
-  color: var(--el-text-color-regular);
-  font-size: var(--el-font-size-base);
-}

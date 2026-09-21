@@ -1,5 +1,5 @@
 import { ref, watchEffect, toValue, type MaybeRefOrGetter } from 'vue'
-import type { WorkflowHostOption } from '@mg/worker-flow-nodes/core/host'
+import type { WorkflowOption } from '@mg/worker-flow-nodes/core/host'
 
 /**
  * 统一封装宿主异步选项加载。
@@ -9,9 +9,9 @@ import type { WorkflowHostOption } from '@mg/worker-flow-nodes/core/host'
  * - 加载失败时静默保持空数组，不向画布抛错。
  */
 export function useHostOptions(
-  loaderSource: MaybeRefOrGetter<(() => Promise<WorkflowHostOption[]>) | undefined>,
+  loaderSource: MaybeRefOrGetter<(() => Promise<WorkflowOption[]>) | undefined>,
 ) {
-  const options = ref<WorkflowHostOption[]>([])
+  const options = ref<WorkflowOption[]>([])
   const loading = ref(false)
   const hasLoader = ref(false)
 

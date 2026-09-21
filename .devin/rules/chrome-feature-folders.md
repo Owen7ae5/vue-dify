@@ -1,6 +1,6 @@
 ---
 description: Chrome feature folders — business modules vs components vs common vs barrel
-alwaysApply: false
+trigger: always_on
 ---
 
 # Chrome 功能目录约定

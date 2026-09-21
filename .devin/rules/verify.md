@@ -1,6 +1,6 @@
 ---
 description: 改代码后必须跑完验证清单，verify 全绿才能收工
-alwaysApply: true
+trigger: always_on
 ---
 
 # 验证

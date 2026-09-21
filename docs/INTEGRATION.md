@@ -14,7 +14,7 @@
 
 包级环依赖只剩 devDependency：`core` 的测试 setup 依赖 `nodes` 的生产注册表，`nodes` 的 dom 测试依赖 `editor`。源码层无环；跑子包测试时装齐 workspace 依赖即可。
 
-宿主注入（模型 / 工具 / 知识库等接口枚举）已落地：`WorkflowHost` 契约 + `provideWorkflowHost` / `useWorkflowHost`，见第 6 节。图上只存选中值，名单不进 DSL。
+宿主注入（模型 / 工具 / 知识库等接口枚举）已落地：`WorkflowOptionHost` 契约 + `provideWorkflowOptionHost` / `useWorkflowOptionHost`，见第 6 节。图上只存选中值，名单不进 DSL。
 
 ## 1. 把包放进业务仓库
 
@@ -185,7 +185,7 @@ TypeScript 用 `moduleResolution: "bundler"`（或 `node16` / `nodenext`），�
 - 顶栏与画布是兄弟时：在二者共同祖先使用 `WorkflowConfigProvider v-model:theme`（内部调用 `provideEditorStores()` 含 theme），画布侧 `ensureEditorStores()` 复用。**provide 与 `useXxxStore` / 分域 hook 不能写在同一个 setup**（Vue 同组件不能 inject 自己 provide 的值）；hooks 放到子组件。
 - 仅画布、无外层 chrome：可只挂 `WorkflowEditor`，内部自行 ensure。
 - **多编辑器**：每个编辑器外壳各自 `provideEditorStores()`；不要在多实例共同祖先挂一份。
-- **WorkflowHost**：按编辑器树注入（`<WorkflowEditor :host="..." />` 或该树 `provideWorkflowHost`），不要 `app.provide` 一份给多实例共用。
+- **WorkflowOptionHost**：按编辑器树注入（`<WorkflowEditor :host="..." />` 或该树 `provideWorkflowOptionHost`），不要 `app.provide` 一份给多实例共用。
 
 外层必须是确定高度，画布才铺得开。
 
@@ -321,30 +321,30 @@ body,
 
 模型、工具、知识库这类名单是业务数据：编辑器只定契约，业务启动时注入实现。Panel `inject` 后调用，不写 URL、不碰鉴权。图上只存选中值。
 
-契约形态（`@mg/worker-flow-editor` 导出的 `WorkflowHost`，定义在 `core/src/domain/ports/types.ts`）：
+契约形态（`@mg/worker-flow-editor` 导出的 `WorkflowOptionHost`，定义在 `core/src/domain/ports/types.ts`）：
 
 ```ts
-export type WorkflowHost = {
-  listProviders?: () => Promise<WorkflowHostOption[]>
-  listModels?: (provider?: string) => Promise<WorkflowHostOption[]>
-  listTools?: () => Promise<WorkflowHostOption[]>
-  listDatasets?: () => Promise<WorkflowHostOption[]>
-  listAgents?: () => Promise<WorkflowHostOption[]>
+export type WorkflowOptionHost = {
+  listProviders?: () => Promise<WorkflowOption[]>
+  listModels?: (provider?: string) => Promise<WorkflowOption[]>
+  listTools?: () => Promise<WorkflowOption[]>
+  listDatasets?: () => Promise<WorkflowOption[]>
+  listAgents?: () => Promise<WorkflowOption[]>
 }
 ```
 
-`WorkflowHostOption` 即 `{ label: string; value: string }`。未注入时 `useWorkflowHost()` 返回空对象，对应面板退化为手输。
+`WorkflowOption` 即 `{ label: string; value: string }`。未注入时 `useWorkflowOptionHost()` 返回空对象，对应面板退化为手输。
 
 业务侧（**每个编辑器树各自一份**，勿挂 App 根给多实例共用）：
 
 ```ts
-import { provideWorkflowHost, WorkflowEditor } from '@mg/worker-flow-editor'
+import { provideWorkflowOptionHost, WorkflowEditor } from '@mg/worker-flow-editor'
 
 // 方案 A：prop
 // <WorkflowEditor :host="host" />
 
 // 方案 B：编辑器外壳 setup
-provideWorkflowHost({
+provideWorkflowOptionHost({
   listModels: (provider) => api.getModels(provider),
   listTools: () => api.getTools(),
   listDatasets: () => api.getDatasets(),

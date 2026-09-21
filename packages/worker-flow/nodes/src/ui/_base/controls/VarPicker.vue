@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElButton } from 'element-plus'
-import { createVariableResolver } from '@mg/worker-flow-core/domain/variable'
 import type { NodeOutPutVar } from '@mg/worker-flow-core/types/workflow'
-import { tryUsePanelHost } from '../host/panel-host'
+import { useUpstreamVariables } from '../../composables/useUpstreamVariables'
 
 const props = defineProps<{
   variables?: NodeOutPutVar[]
@@ -13,16 +12,8 @@ const emit = defineEmits<{
   pick: [value: string]
 }>()
 
-const host = tryUsePanelHost()
-const resolver = createVariableResolver(host?.rules)
+const { host, resolver, groups } = useUpstreamVariables({ variables: () => props.variables })
 const disabled = computed(() => host?.disabled?.value ?? false)
-
-const groups = computed(() => {
-  if (props.variables) return props.variables
-  if (!host) return []
-  const id = host.nodeId.value
-  return id ? resolver.resolve(host.graph.value, id) : []
-})
 
 function pick(nodeId: string, variable: string) {
   emit('pick', resolver.serializeTokens([{ kind: 'variable', nodeId, variable }]))

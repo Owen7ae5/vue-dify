@@ -42,3 +42,30 @@
 :is(.wf-theme, .wf-layer-popper) .el-button + .el-button {
   margin-left: 0 !important;
 }
+
+/* 表单控件：未聚焦时无边框 + 浅灰底，聚焦后恢复默认主色边框 */
+:is(.wf-theme, .wf-layer-dialog) {
+  .el-input__wrapper,
+  .el-textarea__inner,
+  .el-select__wrapper {
+    border-radius: var(--el-border-radius-base);
+    background: var(--el-fill-color-light);
+    box-shadow: 0 0 0 1px transparent inset;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
+  }
+  .el-textarea__inner:hover,
+  .el-input__wrapper:hover,
+  .el-select__wrapper:hover {
+    box-shadow: 0 0 0 1px var(--el-input-hover-border-color, var(--el-color-primary)) inset;
+  }
+  .el-input__wrapper.is-focus,
+  .el-input__wrapper:focus-within,
+  .el-textarea__inner:focus,
+  .el-select__wrapper.is-focused,
+  .el-select__wrapper:focus-within {
+    background: var(--el-fill-color-blank);
+    box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+  }
+}

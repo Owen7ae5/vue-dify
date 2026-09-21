@@ -3,7 +3,7 @@ export {
   GRAPH_ACTIONS_KEY,
   NODE_CHROME_KEY,
   NODE_VALIDATION_KEY,
-  WORKFLOW_HOST_KEY,
+  WORKFLOW_OPTION_HOST_KEY,
 } from './keys'
 export type {
   EditorChromeUi,
@@ -13,6 +13,6 @@ export type {
   NodeChromeFactory,
   NodeValidationApi,
   ReadableRef,
-  WorkflowHost,
-  WorkflowHostOption,
+  WorkflowOptionHost,
+  WorkflowOption,
 } from './types'

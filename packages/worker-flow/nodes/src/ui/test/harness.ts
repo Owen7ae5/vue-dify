@@ -34,7 +34,7 @@ import {
   GRAPH_ACTIONS_KEY,
   NODE_CHROME_KEY,
   NODE_VALIDATION_KEY,
-  WORKFLOW_HOST_KEY,
+  WORKFLOW_OPTION_HOST_KEY,
 } from '@mg/worker-flow-core/domain/ports'
 import type {
   EditorChromeUi,
@@ -42,7 +42,7 @@ import type {
   NodeChildBox,
   NodeChromeFactory,
   NodeValidationApi,
-  WorkflowHost,
+  WorkflowOptionHost,
 } from '@mg/worker-flow-core/domain/ports'
 import { nodeIssueBadge, validateGraph } from '@mg/worker-flow-core/domain/validation'
 import { anyReplaced } from '@mg/worker-flow-core/utils/array'
@@ -1135,14 +1135,14 @@ function createNodeHarness(dispose: () => void): NodeHarness {
     isDark: computed(() => false),
     closeMenus: () => canvas.closeMenus(),
   }
-  const workflowHost: WorkflowHost = {}
+  const workflowHost: WorkflowOptionHost = {}
 
   const provides: NodeTestProvides = {
     [GRAPH_ACTIONS_KEY]: actions,
     [NODE_CHROME_KEY]: nodeChromeFactory,
     [NODE_VALIDATION_KEY]: nodeValidation,
     [EDITOR_CHROME_UI_KEY]: editorChromeUi,
-    [WORKFLOW_HOST_KEY]: workflowHost,
+    [WORKFLOW_OPTION_HOST_KEY]: workflowHost,
     [LAYER_CONFIG_KEY]: { teleported: false },
   }
 

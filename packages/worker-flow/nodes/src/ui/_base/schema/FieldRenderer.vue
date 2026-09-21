@@ -2,9 +2,8 @@
 import { computed, type Component } from 'vue'
 import { ElFormItem } from 'element-plus'
 import type { FormFieldSchema } from '@mg/worker-flow-core/domain/form-schema'
-import { tryUsePanelHost } from '../host/panel-host'
 import { getFieldComponent } from './registry'
-import { createVariableResolver } from '@mg/worker-flow-core/domain/variable/index'
+import { useUpstreamVariables } from '../../composables/useUpstreamVariables'
 import './register-builtins'
 import VariableInput from '../controls/VariableInput.vue'
 import VarSelect from '../controls/VarSelect.vue'
@@ -13,13 +12,7 @@ const props = defineProps<{
   field: FormFieldSchema
 }>()
 const modelValue = defineModel<unknown>({ required: true })
-const host = tryUsePanelHost()
-const resolver = createVariableResolver(host?.rules)
-const upstream = computed(() => {
-  if (!host) return []
-  const id = host.nodeId.value
-  return id ? resolver.resolve(host.graph.value, id) : []
-})
+const { groups: upstream } = useUpstreamVariables()
 
 /**
  * 解析优先级：

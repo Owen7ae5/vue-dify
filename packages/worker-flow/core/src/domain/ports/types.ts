@@ -92,15 +92,15 @@ export type EditorChromeUi = {
 }
 
 /** 宿主侧模型/工具/知识库名单（面板 inject，不进 DSL）。 */
-export type WorkflowHostOption = {
+export type WorkflowOption = {
   label: string
   value: string
 }
 
-export type WorkflowHost = {
-  listProviders?: () => Promise<WorkflowHostOption[]>
-  listModels?: (provider?: string) => Promise<WorkflowHostOption[]>
-  listTools?: () => Promise<WorkflowHostOption[]>
-  listDatasets?: () => Promise<WorkflowHostOption[]>
-  listAgents?: () => Promise<WorkflowHostOption[]>
+export type WorkflowOptionHost = {
+  listProviders?: () => Promise<WorkflowOption[]>
+  listModels?: (provider?: string) => Promise<WorkflowOption[]>
+  listTools?: () => Promise<WorkflowOption[]>
+  listDatasets?: () => Promise<WorkflowOption[]>
+  listAgents?: () => Promise<WorkflowOption[]>
 }

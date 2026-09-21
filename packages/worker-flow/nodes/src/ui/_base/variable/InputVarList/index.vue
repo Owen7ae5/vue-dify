@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import PanelInputVarItem from './PanelInputVarItem.vue'
+import draggable from 'vuedraggable'
+import PanelInputVarItem from './InputVarItem.vue'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
 
 defineProps<{
@@ -22,19 +23,32 @@ function onRemove(index: number) {
 <template>
   <div class="panel-input-var-list">
     <div v-if="!modelValue.length" class="panel-input-var-list__empty">暂无变量</div>
-    <PanelInputVarItem
-      v-for="(item, index) in modelValue"
-      :key="`${index}-${item.variable}`"
-      :item="item"
-      :readonly="readonly"
-      @edit="emit('edit', index)"
-      @remove="onRemove(index)"
-    />
+    <draggable
+      v-else
+      v-model="modelValue"
+      tag="div"
+      item-key="variable"
+      handle=".panel-input-var-item__drag"
+      :disabled="readonly"
+      animation="100"
+      class="panel-input-var-list__items"
+    >
+      <template #item="{ element, index }">
+        <PanelInputVarItem
+          :key="element.variable"
+          :item="element"
+          :readonly="readonly"
+          @edit="emit('edit', index)"
+          @remove="onRemove(index)"
+        />
+      </template>
+    </draggable>
   </div>
 </template>
 
 <style scoped>
-.panel-input-var-list {
+.panel-input-var-list,
+.panel-input-var-list__items {
   display: flex;
   flex-direction: column;
   gap: 4px;

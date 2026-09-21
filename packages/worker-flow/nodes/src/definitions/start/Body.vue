@@ -21,7 +21,7 @@ const vars = computed(() => data.value.variables ?? [])
         <span class="start-body__var">{{ item.variable }}</span>
       </div>
       <div class="start-body__meta">
-        <span v-if="item.required" class="start-body__required">REQUIRED</span>
+        <span v-if="item.required" class="start-body__required">必填</span>
         <InputVarTypeIcon :type="item.type" class="start-body__type" />
       </div>
     </div>
@@ -78,10 +78,10 @@ const vars = computed(() => data.value.variables ?? [])
   margin-right: 4px;
   font-size: 10px;
   line-height: 14px;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 
 .start-body__type {
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 </style>

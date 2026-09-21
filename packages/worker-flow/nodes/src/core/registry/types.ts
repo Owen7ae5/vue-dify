@@ -2,7 +2,13 @@ import type { FormSchema } from '@mg/worker-flow-core/domain/form-schema'
 import type { NodeKind, SourceHandle } from '@mg/worker-flow-core/domain/node-rules'
 import type { NodeIssue } from '@mg/worker-flow-core/domain/validation/types'
 import type { BlockEnum, BlockGroup } from '@mg/worker-flow-core/types/workflow'
-import type { NodeByType, NodeDataPatch, Var } from '@mg/worker-flow-core/types/workflow'
+import type {
+  AppMode,
+  InputVar,
+  NodeByType,
+  NodeDataPatch,
+  Var,
+} from '@mg/worker-flow-core/types/workflow'
 
 export type { NodeKind, SourceHandle } from '@mg/worker-flow-core/domain/node-rules'
 export type { NodeIssue }
@@ -112,6 +118,7 @@ export type NodeDefinition<K extends BlockEnum> = {
   rules?: NodeRuleFlags
   defaults?: () => NodeDataPatch<K>
   outputVars?: (data: NodeByType[K]) => Var[]
+  sysInputVars?: (data: NodeByType[K], appMode: AppMode) => InputVar[]
   sourceHandles?: (data: NodeByType[K]) => SourceHandle[]
   preview?: (data: NodeByType[K]) => NodePreview
   validate?: (data: NodeByType[K]) => NodeIssue[]

@@ -20,9 +20,9 @@
 - 未注册 type 降为 `unknown` + `_raw`，导出写回原 type，不把 `"unknown"` 写进 DSL
 - Dify YAML 导入 / 导出 / 下载；画布截图（snapdom，非整图走 DSL）
 - 图校验与 Issues 清单；环境变量 / 会话变量
-- 多编辑器实例隔离：每棵树各自 `provide` stores 与 `WorkflowHost`，不用 Pinia
+- 多编辑器实例隔离：每棵树各自 `provide` stores 与 `WorkflowOptionHost`，不用 Pinia
 
-模型、工具、知识库等名单由宿主注入（`WorkflowHost`）。图上只存选中值，名单不进 DSL。未注入时对应面板退化为手输。
+模型、工具、知识库等名单由宿主注入（`WorkflowOptionHost`）。图上只存选中值，名单不进 DSL。未注入时对应面板退化为手输。
 
 ## 不在范围内
 
@@ -150,7 +150,7 @@ createApp(App).mount('#app')
 要点：
 
 - `WorkflowConfigProvider` 与分域 hook **不能写在同一个 setup**（Vue 不能 inject 自己 provide 的值）。hooks 放到子组件。
-- 多编辑器：每个外壳各自一套 provide；`WorkflowHost` 按树注入，不要 `app.provide` 一份共用。
+- 多编辑器：每个外壳各自一套 provide；`WorkflowOptionHost` 按树注入，不要 `app.provide` 一份共用。
 - 外层必须是确定高度，画布才铺得开。
 - 文档 IO 走 `useWorkflowDsl()`（`importDsl` / `exportDsl`）。编辑器不提供试运行入口。
 

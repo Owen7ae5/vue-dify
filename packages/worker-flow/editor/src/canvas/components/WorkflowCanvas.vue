@@ -27,7 +27,7 @@ import { useThemeStore } from '@mg/worker-flow-editor/stores/theme/index'
 import { useWorkflowStore } from '@mg/worker-flow-editor/stores/workflow/index'
 import { useCanvasStore } from '@mg/worker-flow-editor/stores/canvas/index'
 import { useUiStore } from '@mg/worker-flow-editor/stores/ui/index'
-import { provideWorkflowHost } from '@mg/worker-flow-nodes'
+import { provideWorkflowOptionHost } from '@mg/worker-flow-nodes'
 import { BlockEnum, EditorMode } from '@mg/worker-flow-core/types/workflow'
 import type { EditorMode as EditorModeType } from '@mg/worker-flow-core/types/workflow'
 import type { WorkflowEditorProps } from '@mg/worker-flow-editor/host/editor-surface'
@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<WorkflowEditorProps>(), {
 })
 
 ensureEditorStores()
-provideWorkflowHost(props.host ?? {})
+provideWorkflowOptionHost(props.host ?? {})
 
 const workflow = useWorkflowStore()
 const canvas = useCanvasStore()
