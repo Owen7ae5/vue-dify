@@ -23,8 +23,8 @@ export type NodePanelCommitDeps = NodeDataDeps & {
  * 并集推导——LLM 面板可以 `list('cases')` 而编译通过。现在它同时喂给 `useNodeData`、
  * `ListFieldKey<K>` 与 `updateNodeData` 的 dev 断言，是承重参数。
  *
- * 一个面板服务多种节点时（`InputVarsField` 同时服务 Start 与 StartPlaceholder）必须把类型列全，
- * 漏一个会让 `data` 在那个类型上恒为 null，且首次提交就在 dev 期抛错。
+ * 一个面板服务多种节点时必须把类型列全，漏一个会让 `data` 在那个类型上恒为 null，
+ * 且首次提交就在 dev 期抛错。
  *
  * 写回：只更新 workflow 图（即时写回），不写 nodeConfig draft。
  */

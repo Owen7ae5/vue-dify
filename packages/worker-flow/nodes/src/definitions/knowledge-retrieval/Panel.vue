@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ElButton, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
-import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
-import FieldIssue from '@mg/worker-flow-forms/fields/components/FieldIssue.vue'
-import VarSelect from '@mg/worker-flow-forms/fields/components/VarSelect.vue'
+import { Plus } from '@lucide/vue'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { FieldIssue, VarSelect } from '@mg/worker-flow-nodes/ui/_base/fields'
 import { useHostOptions } from '@mg/worker-flow-nodes/ui/composables/useHostOptions'
-import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { useWorkflowHost } from '@mg/worker-flow-nodes/core/host'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
@@ -22,12 +22,13 @@ const {
 <template>
   <PanelShell>
     <div class="knowledge-retrieval-panel">
-      <h3>查询变量</h3>
-      <VarSelect
-        :model-value="data?.query_variable_selector"
-        @update:model-value="commit({ query_variable_selector: $event })"
-      />
-      <FieldIssue field="query_variable_selector" />
+      <PanelField title="查询变量">
+        <VarSelect
+          :model-value="data?.query_variable_selector"
+          @update:model-value="commit({ query_variable_selector: $event })"
+        />
+        <FieldIssue field="query_variable_selector" />
+      </PanelField>
       <ElFormItem label="检索模式">
         <ElSelect
           :model-value="data?.retrieval_mode ?? 'multiple'"
@@ -38,52 +39,58 @@ const {
         </ElSelect>
       </ElFormItem>
 
-      <div class="knowledge-retrieval-panel__row">
-        <h3>知识库</h3>
-        <ElButton
-          native-type="button"
-          text
-          class="knowledge-retrieval-panel__link"
-          @click="datasets.add()"
+      <PanelField title="知识库">
+        <template #operations>
+          <ElButton
+            native-type="button"
+            text
+            size="small"
+            class="knowledge-retrieval-panel__add"
+            aria-label="添加知识库"
+            @click="datasets.add()"
+          >
+            <Plus :size="16" />
+          </ElButton>
+        </template>
+        <div
+          v-for="(item, index) in datasets.items"
+          :key="index"
+          class="knowledge-retrieval-panel__card"
         >
-          添加
-        </ElButton>
-      </div>
-
-      <div
-        v-for="(item, index) in datasets.items"
-        :key="index"
-        class="knowledge-retrieval-panel__card"
-      >
-        <!-- 宿主注入了 listDatasets → 下拉选择；否则退化为文本输入 -->
-        <ElSelect
-          v-if="hasDatasets"
-          :model-value="item"
-          :loading="datasetsLoading"
-          filterable
-          allow-create
-          placeholder="选择知识库"
-          @update:model-value="datasets.replace(index, $event)"
-        >
-          <ElOption
-            v-for="opt in datasetOptions"
-            :key="opt.value"
-            :label="opt.label"
-            :value="opt.value"
+          <!-- 宿主注入了 listDatasets → 下拉选择；否则退化为文本输入 -->
+          <ElSelect
+            v-if="hasDatasets"
+            :model-value="item"
+            :loading="datasetsLoading"
+            filterable
+            allow-create
+            placeholder="选择知识库"
+            @update:model-value="datasets.replace(index, $event)"
+          >
+            <ElOption
+              v-for="opt in datasetOptions"
+              :key="opt.value"
+              :label="opt.label"
+              :value="opt.value"
+            />
+          </ElSelect>
+          <ElInput
+            v-else
+            :model-value="item"
+            @update:model-value="datasets.replace(index, $event)"
           />
-        </ElSelect>
-        <ElInput v-else :model-value="item" @update:model-value="datasets.replace(index, $event)" />
-        <ElButton
-          native-type="button"
-          text
-          type="danger"
-          class="knowledge-retrieval-panel__danger"
-          @click="datasets.remove(index)"
-        >
-          删除
-        </ElButton>
-      </div>
-      <FieldIssue field="dataset_ids" />
+          <ElButton
+            native-type="button"
+            text
+            type="danger"
+            class="knowledge-retrieval-panel__danger"
+            @click="datasets.remove(index)"
+          >
+            删除
+          </ElButton>
+        </div>
+        <FieldIssue field="dataset_ids" />
+      </PanelField>
 
       <ElFormItem label="Top K">
         <ElInput
@@ -104,7 +111,7 @@ const {
 </template>
 
 <style lang="scss" scoped>
-@use '@mg/worker-flow-forms/panel-fields.scss' as fields;
+@use '@mg/worker-flow-nodes/ui/_base/panel/fields.scss' as fields;
 
 .knowledge-retrieval-panel {
   @include fields.fields;

@@ -4,15 +4,14 @@
 
 ## 包
 
-| 包       | 职责                                           |
-| -------- | ---------------------------------------------- |
-| `core`   | 零框架 domain：图编辑、校验、变量、历史、布局  |
-| `dsl`    | Dify YAML 解析 / 序列化 / 迁移                 |
-| `forms`  | 通用表单字段与 `PanelShell`                    |
-| `nodes`  | 节点注册表、侧栏 Panel、画布外壳、注释 Lexical |
-| `editor` | stores、画布壳、chrome、快捷键、对外入口       |
+| 包       | 职责                                                     |
+| -------- | -------------------------------------------------------- |
+| `core`   | 零框架 domain：图编辑、校验、变量、历史、布局            |
+| `dsl`    | Dify YAML 解析 / 序列化 / 迁移                           |
+| `nodes`  | 节点注册表、侧栏 Panel、画布外壳、注释 Lexical、面板 kit |
+| `editor` | stores、画布壳、chrome、快捷键、对外入口                 |
 
-依赖方向：`editor → nodes / forms / dsl / core`，`nodes → {core, forms}`，`dsl → core`。`nodes` 对 dsl 只在测试 harness。原 `canvas` 包已并入 `editor/src/canvas/`。ADR 见 `packages/worker-flow/docs/adr.md`。
+依赖方向：`editor → nodes / dsl / core`，`nodes → core`，`dsl → core`。`nodes` 对 dsl 只在测试 harness。原 `canvas` 包已并入 `editor/src/canvas/`，原 `forms` 包已并入 `nodes/src/ui/_base/`。ADR 见 `packages/worker-flow/docs/adr.md`。
 
 stores 不是 Pinia：`provideEditorStores()` 按编辑器树 provide/inject（`useContext`），多实例各自隔离（见 `packages/worker-flow/docs/adr-editor-stores-use-context.md`）。
 

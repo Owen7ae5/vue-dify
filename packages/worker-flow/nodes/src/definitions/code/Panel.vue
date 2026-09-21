@@ -1,82 +1,130 @@
 <script setup lang="ts">
-import { ElButton, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
-import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
-import FieldIssue from '@mg/worker-flow-forms/fields/components/FieldIssue.vue'
-import VarSelect from '@mg/worker-flow-forms/fields/components/VarSelect.vue'
-import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
+import { computed } from 'vue'
+import { ElButton, ElDivider, ElInput } from 'element-plus'
+import { Plus } from '@lucide/vue'
+import {
+  PanelShell,
+  PanelField,
+  PanelTypeSelector,
+  PanelVarList,
+  PanelOutputVarList,
+  EditorFrame,
+} from '@mg/worker-flow-nodes/ui/_base/panel'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
+import type { CodeOutputSchema } from '@mg/worker-flow-core/types/workflow'
 
-const { data, commit, list } = usePanelCommit(BlockEnum.Code)
+const { data, commit, list, host } = usePanelCommit(BlockEnum.Code)
+
+const languages = [
+  { value: 'python3', label: 'Python3' },
+  { value: 'javascript', label: 'JavaScript' },
+]
+
+const disabled = computed(() => host.disabled?.value ?? false)
+
 const vars = list('variables', () => ({
   variable: `arg${(data.value?.variables?.length ?? 0) + 1}`,
   value_selector: [],
 }))
+
+const outputs = computed<CodeOutputSchema>(() => data.value?.outputs ?? {})
+
+function addOutput() {
+  const current = outputs.value
+  let index = Object.keys(current).length + 1
+  let key = `result_${index}`
+  while (key in current) {
+    index += 1
+    key = `result_${index}`
+  }
+  commit({ outputs: { ...current, [key]: { type: 'string' } } })
+}
 </script>
 
 <template>
-  <PanelShell>
-    <div class="code-panel">
-      <ElFormItem label="语言">
-        <ElSelect
-          :model-value="data?.code_language"
-          @update:model-value="commit({ code_language: $event as 'python3' | 'javascript' })"
-        >
-          <ElOption label="Python3" value="python3" />
-          <ElOption label="JavaScript" value="javascript" />
-        </ElSelect>
-      </ElFormItem>
-
-      <div class="code-panel__row">
-        <h3>输入变量</h3>
-        <ElButton native-type="button" text class="code-panel__link" @click="vars.add()">
-          添加
-        </ElButton>
-      </div>
-      <div v-for="(item, index) in vars.items" :key="index" class="code-panel__card">
-        <ElInput
-          :model-value="item.variable"
-          @update:model-value="vars.update(index, { variable: $event })"
-        />
-        <VarSelect
-          :model-value="item.value_selector"
-          @update:model-value="vars.update(index, { value_selector: $event })"
-        />
+  <PanelShell :gap="12">
+    <PanelField title="输入变量">
+      <template #operations>
         <ElButton
           native-type="button"
           text
-          type="danger"
-          class="code-panel__danger"
-          @click="vars.remove(index)"
+          size="small"
+          class="code-panel__add"
+          aria-label="添加输入变量"
+          :disabled="disabled"
+          @click="vars.add()"
         >
-          删除
+          <Plus :size="16" />
         </ElButton>
-      </div>
+      </template>
+      <PanelVarList :model-value="vars.items" :readonly="disabled" @update:model-value="vars.set" />
+    </PanelField>
 
-      <h3>代码</h3>
-      <ElFormItem>
+    <ElDivider class="code-panel__split" />
+
+    <PanelField title="代码" required>
+      <EditorFrame>
+        <template #title>
+          <PanelTypeSelector
+            :model-value="data?.code_language ?? 'python3'"
+            :options="languages"
+            :readonly="disabled"
+            @update:model-value="commit({ code_language: $event as 'python3' | 'javascript' })"
+          />
+        </template>
         <ElInput
           type="textarea"
           :model-value="data?.code ?? ''"
           :rows="10"
-          class="code-panel__mono"
+          :disabled="disabled"
           @update:model-value="commit({ code: $event })"
         />
-      </ElFormItem>
+      </EditorFrame>
       <FieldIssue field="code" />
-    </div>
+    </PanelField>
+
+    <ElDivider class="code-panel__split" />
+
+    <PanelField title="输出变量" required>
+      <template #operations>
+        <ElButton
+          native-type="button"
+          text
+          size="small"
+          class="code-panel__add"
+          aria-label="添加输出变量"
+          :disabled="disabled"
+          @click="addOutput"
+        >
+          <Plus :size="16" />
+        </ElButton>
+      </template>
+      <PanelOutputVarList
+        :model-value="outputs"
+        :readonly="disabled"
+        @update:model-value="commit({ outputs: $event })"
+      />
+    </PanelField>
   </PanelShell>
 </template>
 
 <style lang="scss" scoped>
-@use '@mg/worker-flow-forms/panel-fields.scss' as fields;
-
-.code-panel {
-  @include fields.fields;
+.code-panel__add {
+  --el-button-text-color: var(--el-text-color-secondary);
+  --el-button-hover-text-color: var(--el-text-color-regular);
+  --el-button-hover-bg-color: var(--el-fill-color);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
 }
 
-.code-panel__mono {
-  :deep(.el-textarea__inner) {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
+.code-panel__split {
+  height: 0;
+  margin: 0;
+  border-top-width: 0.5px;
+  --el-border-color: var(--el-border-color-light);
 }
 </style>

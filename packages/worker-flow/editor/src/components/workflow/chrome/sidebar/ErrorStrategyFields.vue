@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
-import { usePanelHost } from '@mg/worker-flow-forms/host/index'
+import { usePanelHost } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { ErrorHandleType } from '@mg/worker-flow-core/types/workflow'
 
 const host = usePanelHost()

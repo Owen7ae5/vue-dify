@@ -1,12 +1,35 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { ElButton } from 'element-plus'
-import InputVarsField from '@mg/worker-flow-forms/fields/components/InputVarsField.vue'
+import { Plus } from '@lucide/vue'
+import {
+  PanelShell,
+  PanelField,
+  PanelInputVarList,
+  PanelInputVarDialog,
+} from '@mg/worker-flow-nodes/ui/_base/panel'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
 import { useGraphActions } from '@mg/worker-flow-nodes/ui/surface/index'
-import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
-import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
+import { BlockEnum, InputVarType } from '@mg/worker-flow-core/types/workflow'
+import type { InputVar } from '@mg/worker-flow-core/types/workflow'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
 
-const { data, host } = usePanelCommit(BlockEnum.StartPlaceholder)
+const { data, list, host } = usePanelCommit(BlockEnum.StartPlaceholder)
 const actions = useGraphActions()
+const disabled = computed(() => host.disabled?.value ?? false)
+const editing = ref<number | 'add' | null>(null)
+
+const variables = list('variables', () => ({
+  variable: '',
+  label: '',
+  type: InputVarType.paragraph,
+  required: true,
+}))
+
+function onConfirm(item: InputVar, target: number | 'add') {
+  if (target === 'add') variables.add(item)
+  else variables.replace(target, item)
+}
 
 function promote() {
   const id = host.nodeId.value
@@ -20,15 +43,43 @@ function promote() {
 </script>
 
 <template>
-  <div class="start-placeholder-panel">
-    <InputVarsField />
+  <PanelShell :gap="12">
+    <PanelField title="输入变量">
+      <template #operations>
+        <ElButton
+          native-type="button"
+          text
+          size="small"
+          class="start-placeholder-panel__add"
+          aria-label="添加变量"
+          :disabled="disabled"
+          @click="editing = 'add'"
+        >
+          <Plus :size="16" />
+        </ElButton>
+      </template>
+      <PanelInputVarList
+        :model-value="variables.items"
+        :readonly="disabled"
+        @update:model-value="variables.set"
+        @edit="editing = $event"
+      />
+      <FieldIssue field="variables" />
+    </PanelField>
+
     <ElButton type="primary" native-type="button" @click="promote">完成并升级为开始节点</ElButton>
-  </div>
+    <PanelInputVarDialog v-model="editing" :items="variables.items" @confirm="onConfirm" />
+  </PanelShell>
 </template>
 
 <style scoped>
-.start-placeholder-panel {
-  display: grid;
-  gap: 12px;
+.start-placeholder-panel__add {
+  --el-button-text-color: var(--el-text-color-secondary);
+  --el-button-hover-text-color: var(--el-text-color-regular);
+  --el-button-hover-bg-color: var(--el-fill-color);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
 }
 </style>

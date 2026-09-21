@@ -14,7 +14,7 @@ const LAYERS: Record<string, string> = {
   'nodes/registry': 'packages/worker-flow/nodes/src/core/registry',
   composables: 'packages/worker-flow/editor/src/composables',
   components: 'packages/worker-flow/editor/src/components',
-  'components/workflow/panels': 'packages/worker-flow/forms/src',
+  'nodes/ui/_base': 'packages/worker-flow/nodes/src/ui/_base',
   'components/workflow/chrome': 'packages/worker-flow/editor/src/components/workflow/chrome',
 }
 
@@ -34,15 +34,19 @@ const BARE_IMPORT_RE = /^\s*import\s*['"]([^'"]+)['"]/gm
 const PKG = {
   core: '@mg/worker-flow-core',
   dsl: '@mg/worker-flow-dsl',
-  forms: '@mg/worker-flow-forms',
   nodes: '@mg/worker-flow-nodes',
   editor: '@mg/worker-flow-editor',
 } as const
 
 const BANNED_CANVAS_PKG = '@mg/worker-flow-canvas'
+const BANNED_FORMS_PKG = '@mg/worker-flow-forms'
 
 function importsCanvasPkg(specifier: string) {
   return specifier === BANNED_CANVAS_PKG || specifier.startsWith(`${BANNED_CANVAS_PKG}/`)
+}
+
+function importsFormsPkg(specifier: string) {
+  return specifier === BANNED_FORMS_PKG || specifier.startsWith(`${BANNED_FORMS_PKG}/`)
 }
 
 /** `@mg/worker-flow-editor/stores` 或带更深层路径 */
@@ -96,7 +100,7 @@ describe('架构守卫', () => {
       (s) =>
         pkgPath(PKG.editor)(s) ||
         pkgPath(PKG.nodes)(s) ||
-        pkgPath(PKG.forms)(s) ||
+        importsFormsPkg(s) ||
         importsCanvasPkg(s),
     )
     expect(found).toEqual([])
@@ -109,7 +113,7 @@ describe('架构守卫', () => {
         pkgPath(PKG.core, 'domain')(s) ||
         pkgPath(PKG.editor)(s) ||
         pkgPath(PKG.nodes)(s) ||
-        pkgPath(PKG.forms)(s) ||
+        importsFormsPkg(s) ||
         pkgPath(PKG.dsl)(s) ||
         importsCanvasPkg(s),
     )
@@ -122,7 +126,7 @@ describe('架构守卫', () => {
       (s) =>
         pkgPath(PKG.editor, 'composables')(s) ||
         pkgPath(PKG.editor, 'components')(s) ||
-        pkgPath(PKG.forms)(s) ||
+        importsFormsPkg(s) ||
         importsCanvasPkg(s),
     )
     expect(found).toEqual([])
@@ -134,7 +138,7 @@ describe('架构守卫', () => {
       (s) =>
         pkgPath(PKG.editor)(s) ||
         pkgPath(PKG.nodes)(s) ||
-        pkgPath(PKG.forms)(s) ||
+        importsFormsPkg(s) ||
         importsCanvasPkg(s),
     )
     expect(found).toEqual([])
@@ -154,7 +158,7 @@ describe('架构守卫', () => {
   it('AnyNodePatch 不泄漏到组件层', () => {
     const found = [
       ...sourceFiles('components'),
-      ...sourceFiles('components/workflow/panels'),
+      ...sourceFiles('nodes/ui/_base'),
       ...sourceFiles('packages/worker-flow/editor/src/canvas'),
     ].filter((file) => /\bAnyNodePatch\b/.test(readFileSync(path.join(repoRoot, file), 'utf8')))
     expect(found).toEqual([])
@@ -197,7 +201,8 @@ describe('架构守卫', () => {
     const found: string[] = []
     for (const file of sourceFiles('nodes')) {
       if (file.includes('/ui/')) continue
-      if (file.endsWith('Panel.vue')) continue
+      // Panel.vue / Body.vue 均为视图组件（对应 Dify 的 node.tsx/panel.tsx 同目录约定）
+      if (file.endsWith('Panel.vue') || file.endsWith('Body.vue')) continue
       for (const specifier of importsOf(file)) {
         if (specifier === '@lucide/vue') found.push(`${file} -> ${specifier}`)
       }
@@ -352,9 +357,7 @@ describe('架构守卫', () => {
 
   it('panels 目录不引用 workflow facade', () => {
     expect(
-      violations('components/workflow/panels', (s) =>
-        pkgPath(PKG.editor, 'stores/workflow-facade')(s),
-      ),
+      violations('nodes/ui/_base', (s) => pkgPath(PKG.editor, 'stores/workflow-facade')(s)),
     ).toEqual([])
   })
 
@@ -387,7 +390,7 @@ describe('架构守卫', () => {
       'nodes',
       'dsl',
       'components',
-      'components/workflow/panels',
+      'nodes/ui/_base',
     ]
     const banned = (s: string) =>
       s === 'reka-ui' ||
@@ -575,11 +578,11 @@ describe('架构守卫', () => {
       'packages/worker-flow/nodes/src/definitions/start',
       'packages/worker-flow/nodes/src/definitions/llm',
       'packages/worker-flow/nodes/src/core/registry',
-      'packages/worker-flow/forms/src/components/FormRenderer.vue',
+      'packages/worker-flow/nodes/src/ui/_base/schema/FormRenderer.vue',
       'packages/worker-flow/editor/src/components/workflow/chrome/sidebar/NodeInspector.vue',
-      'packages/worker-flow/forms/src/host/panel-host.ts',
-      'packages/worker-flow/forms/src/fields/components/TextField.vue',
-      'packages/worker-flow/forms/src/schema/formSchema.ts',
+      'packages/worker-flow/nodes/src/ui/_base/host/panel-host.ts',
+      'packages/worker-flow/nodes/src/ui/_base/fields/components/TextField.vue',
+      'packages/worker-flow/nodes/src/ui/_base/schema/formSchema.ts',
       'packages/worker-flow/nodes/src/ui/panels/SchemaDrivenPanel.vue',
       'packages/worker-flow/editor/src/stores/workflow/store.ts',
       'packages/worker-flow/editor/src/stores/workflow-meta/store.ts',
@@ -605,10 +608,15 @@ describe('架构守卫', () => {
     expect(violations('nodes', (s) => pkgPath(PKG.editor)(s))).toEqual([])
   })
 
-  it('forms 不依赖 @mg/worker-flow-editor', () => {
-    expect(violations('components/workflow/panels', (s) => pkgPath(PKG.editor)(s), true)).toEqual(
-      [],
-    )
+  it('nodes/ui/_base kit 不依赖 @mg/worker-flow-editor', () => {
+    expect(violations('nodes/ui/_base', (s) => pkgPath(PKG.editor)(s), true)).toEqual([])
+  })
+
+  it('@mg/worker-flow-forms 包已删除，生产源码不得引用', () => {
+    expect(existsSync(path.join(repoRoot, 'packages/worker-flow/forms'))).toBe(false)
+    const dirs = ['domain', 'types', 'stores', 'dsl', 'nodes', 'components', 'composables']
+    const found = dirs.flatMap((dir) => violations(dir, importsFormsPkg, true))
+    expect(found).toEqual([])
   })
 
   it('playground 只从 @mg/worker-flow-editor 接入，不直连其它包', () => {

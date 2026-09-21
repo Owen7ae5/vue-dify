@@ -1,22 +1,11 @@
-import { defineAsyncComponent, type Component } from 'vue'
 import { nodeRegistry } from '@mg/worker-flow-nodes'
-import type { BlockEnum } from '@mg/worker-flow-core/types/workflow'
+import { createLazyView } from '../lazy-view'
 
-const cache = new Map<BlockEnum, Component>()
-
-export function getNodePanel(type: BlockEnum): Component | undefined {
-  const cached = cache.get(type)
-  if (cached) return cached
-  const load = nodeRegistry.panelLoaderOf(type)
-  if (load) {
-    const panel = defineAsyncComponent(load as () => Promise<{ default: Component }>)
-    cache.set(type, panel)
-    return panel
-  }
-  if (nodeRegistry.formSchemaOf(type)) {
-    const panel = defineAsyncComponent(() => import('./SchemaDrivenPanel.vue'))
-    cache.set(type, panel)
-    return panel
-  }
-  return undefined
-}
+/**
+ * 属性面板懒加载：自定义 Panel 优先，否则回落 SchemaDrivenPanel（formSchema）。
+ */
+export const getNodePanel = createLazyView(
+  (type) =>
+    nodeRegistry.panelLoaderOf(type) ??
+    (nodeRegistry.formSchemaOf(type) ? () => import('./SchemaDrivenPanel.vue') : undefined),
+)

@@ -3,7 +3,7 @@ import { computed, effectScope, markRaw, reactive, ref, shallowRef, toRaw } from
 import { useTimeoutFn } from '@vueuse/core'
 import type { ComponentMountingOptions, VueWrapper } from '@vue/test-utils'
 import { mount as vueMount } from '@vue/test-utils'
-import { DEFAULT_VIEWPORT } from '@mg/worker-flow-core/constants/workflow'
+import { CHAT_SYS_VARS, DEFAULT_VIEWPORT, SYS_VARS } from '@mg/worker-flow-core/constants/workflow'
 import { presentGraph } from '@mg/worker-flow-core/domain/canvas'
 import { fitParentContainer } from '@mg/worker-flow-core/domain/container'
 import {
@@ -28,6 +28,7 @@ import {
   withNodeSize,
 } from '@mg/worker-flow-core/domain/graph'
 import { opensConfigPanel, isContainerType } from '@mg/worker-flow-core/domain/node-rules'
+import { createVariableResolver, filterVarsByType } from '@mg/worker-flow-core/domain/variable'
 import {
   EDITOR_CHROME_UI_KEY,
   GRAPH_ACTIONS_KEY,
@@ -49,7 +50,6 @@ import { createNodeId } from '@mg/worker-flow-core/utils/id'
 import { EXAMPLE_DSL, parseDslDocument } from '@mg/worker-flow-dsl'
 import { LAYER_CONFIG_KEY } from '@mg/worker-flow-nodes/ui/surface/index'
 import type {
-  AppMode,
   BlockEnum,
   CommonNodeType,
   PersistentGraph,
@@ -58,8 +58,9 @@ import type {
   WorkflowEdge,
   WorkflowGraph,
   WorkflowNode,
+  WorkflowVariable,
 } from '@mg/worker-flow-core/types/workflow'
-import { ControlMode, EditorMode } from '@mg/worker-flow-core/types/workflow'
+import { AppMode, ControlMode, EditorMode, VarType } from '@mg/worker-flow-core/types/workflow'
 import type { AnyNodePatch } from '@mg/worker-flow-core/types/workflow'
 import type { PopoverBox, PopoverPlacement } from '@mg/worker-flow-core/domain/chrome/popover'
 
@@ -674,8 +675,8 @@ function createNodeUiStore(workflow: NodeWorkflowStore) {
 function createNodeMetaStore(markDirty?: () => void) {
   const appName = ref('示例工作流')
   const appMode = ref<AppMode>('workflow')
-  const environmentVariables = ref([])
-  const conversationVariables = ref([])
+  const environmentVariables = ref<WorkflowVariable[]>([])
+  const conversationVariables = ref<WorkflowVariable[]>([])
 
   function setAppMode(mode: AppMode) {
     appMode.value = mode
@@ -955,6 +956,41 @@ function createNodeGraphActions(stores: {
     updateNodeData(id, { type, ...keep })
   }
 
+  const resolver = createVariableResolver()
+
+  function getUpstreamVars(nodeId: string, expected?: VarType) {
+    const fromGraph = resolver.resolve(liveGraph(), nodeId)
+    const extras = [
+      {
+        nodeId: 'sys',
+        title: '系统变量',
+        vars: [...SYS_VARS, ...(meta.appMode === AppMode.AdvancedChat ? CHAT_SYS_VARS : [])].map(
+          (item) => ({ variable: item.variable, type: item.type }),
+        ),
+      },
+      {
+        nodeId: 'env',
+        title: '环境变量',
+        vars: meta.environmentVariables.map((item) => ({
+          variable: item.name,
+          type: item.value_type === 'llm' ? VarType.string : item.value_type,
+        })),
+      },
+    ]
+    if (meta.appMode === AppMode.AdvancedChat) {
+      extras.push({
+        nodeId: 'conversation',
+        title: '会话变量',
+        vars: meta.conversationVariables.map((item) => ({
+          variable: item.name,
+          type: item.value_type === 'llm' ? VarType.string : item.value_type,
+        })),
+      })
+    }
+    const groups = [...fromGraph, ...extras.filter((item) => item.vars.length)]
+    return expected ? filterVarsByType(groups, expected) : groups
+  }
+
   return {
     beginPreview,
     commitPreview,
@@ -972,6 +1008,7 @@ function createNodeGraphActions(stores: {
     addNodeAfter,
     addNodeBefore,
     importYaml,
+    getUpstreamVars,
   }
 }
 

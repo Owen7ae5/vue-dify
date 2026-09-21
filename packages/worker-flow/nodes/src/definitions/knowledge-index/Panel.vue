@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
-import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
-import FieldIssue from '@mg/worker-flow-forms/fields/components/FieldIssue.vue'
-import VarSelect from '@mg/worker-flow-forms/fields/components/VarSelect.vue'
-import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
+import { PanelShell } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { FieldIssue, VarSelect } from '@mg/worker-flow-nodes/ui/_base/fields'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
 const { data, commit } = usePanelCommit(BlockEnum.KnowledgeBase)

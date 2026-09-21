@@ -27,5 +27,6 @@ export default defineNode({
     empty: '设置输出变量',
   }),
   validate: (data) => requireNonEmpty(data.outputs, 'outputs', '请设置输出变量'),
+  body: () => import('./Body.vue'),
   panel: () => import('./Panel.vue'),
 })

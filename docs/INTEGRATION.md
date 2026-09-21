@@ -1,6 +1,6 @@
 # 接入指南
 
-把工作流编辑器接到业务项目。业务应用只依赖 `@mg/worker-flow-editor`，不要直连 `core` / `dsl` / `forms` / `nodes`。
+把工作流编辑器接到业务项目。业务应用只依赖 `@mg/worker-flow-editor`，不要直连 `core` / `dsl` / `nodes`。
 
 本仓库的 `apps/playground` 就是最小接入样例。
 
@@ -18,7 +18,7 @@
 
 ## 1. 把包放进业务仓库
 
-推荐：拷整棵 `packages/worker-flow/` 到业务仓库（五个包都要），用 workspaces 挂上。
+推荐：拷整棵 `packages/worker-flow/` 到业务仓库（四个包都要），用 workspaces 挂上。
 
 本仓库提供抽离脚本，产出干净副本（剔除 `node_modules`、全部测试文件与 fixtures，不做编译）：
 
@@ -35,7 +35,6 @@ your-app/
   packages/worker-flow/   # 或 vendor/worker-flow/，目录名随意
     core/
     dsl/
-    forms/
     nodes/
     editor/
   src/
@@ -66,7 +65,7 @@ pnpm install
 
 ### 业务侧用 npm
 
-`workspace:*` 是 pnpm 协议，npm 不认。用 `pnpm extract --npm` 抽离即可（子包里的 `workspace:*` 已自动改写成 `*`）；若是手动拷贝，则自己把五个包 `package.json` 里的 `workspace:*` 都改成 `*`。
+`workspace:*` 是 pnpm 协议，npm 不认。用 `pnpm extract --npm` 抽离即可（子包里的 `workspace:*` 已自动改写成 `*`）；若是手动拷贝，则自己把四个包 `package.json` 里的 `workspace:*` 都改成 `*`。
 
 业务根 `package.json`：
 
@@ -85,11 +84,11 @@ pnpm install
 npm install
 ```
 
-业务应用的依赖里只写 `@mg/worker-flow-editor`，不要再写其余四个包。workspace 会链 editor，editor 再链旁边的包。
+业务应用的依赖里只写 `@mg/worker-flow-editor`，不要再写其余三个包。workspace 会链 editor，editor 再链旁边的包。
 
 不要只拷 `editor` 一个目录。
 
-若暂时不拷代码、用相对路径指到本仓库，五个包都要 `file:`，并且那些包内部的 `workspace:*` 同样得改成 `*` 或对应的 `file:`，只链 editor 会断：
+若暂时不拷代码、用相对路径指到本仓库，四个包都要 `file:`，并且那些包内部的 `workspace:*` 同样得改成 `*` 或对应的 `file:`，只链 editor 会断：
 
 ```json
 {
@@ -97,7 +96,6 @@ npm install
     "@mg/worker-flow-editor": "file:../migu-flow/packages/worker-flow/editor",
     "@mg/worker-flow-core": "file:../migu-flow/packages/worker-flow/core",
     "@mg/worker-flow-dsl": "file:../migu-flow/packages/worker-flow/dsl",
-    "@mg/worker-flow-forms": "file:../migu-flow/packages/worker-flow/forms",
     "@mg/worker-flow-nodes": "file:../migu-flow/packages/worker-flow/nodes"
   }
 }
@@ -353,11 +351,11 @@ provideWorkflowHost({
 })
 ```
 
-不要在 `nodes` / `forms` 里写 `fetch('/api/...')`，不要把接口结果写进 `form-schemas.ts`，不要把整份名单塞进节点 `data` 再随 YAML 保存。
+不要在 `nodes` 里写 `fetch('/api/...')`，不要把接口结果写进 `form-schemas.ts`，不要把整份名单塞进节点 `data` 再随 YAML 保存。
 
 ## 7. 不要做的
 
-- 业务里 `import '@mg/worker-flow-core'` / `nodes` / `forms` / `dsl`
+- 业务里 `import '@mg/worker-flow-core'` / `nodes` / `dsl`
 - 只拷 `editor` 一个目录
 - 业务用 npm 时在根 `package.json` 写 `workspace:*`，或忘了把子包里的 `workspace:*` 改成 `*`
 - 再配一套 `@/` tsconfig paths（已不需要，exports 数组 fallback 覆盖深层导入）
@@ -367,7 +365,7 @@ provideWorkflowHost({
 
 ## 检查清单
 
-1. 五个包进 workspaces（npm 侧用 `pnpm extract --npm` 产物，子包 `workspace:*` 已是 `*`）；业务只依赖 `@mg/worker-flow-editor`
+1. 四个包进 workspaces（npm 侧用 `pnpm extract --npm` 产物，子包 `workspace:*` 已是 `*`）；业务只依赖 `@mg/worker-flow-editor`
 2. 业务根目录 `pnpm install` / `npm install`，peer 已装，且 `vue` 只有一份
 3. Vite：`unplugin-element-plus` + Lexical `optimizeDeps` + `dedupe: ['vue']`（**无** `@/` alias）
 4. tsconfig：`moduleResolution` 能吃包 `exports`；**无** `@/` paths

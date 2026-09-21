@@ -116,7 +116,12 @@ export type NodeDefinition<K extends BlockEnum> = {
   preview?: (data: NodeByType[K]) => NodePreview
   validate?: (data: NodeByType[K]) => NodeIssue[]
   panel?: () => Promise<{ default: unknown }>
-  /** 简单字段走 Schema；复杂节点可同时保留手写 Panel。 */
+  /**
+   * 画布 body 组件懒加载，与 `panel` 同形（不 import `.vue`，保住 node 环境逻辑测试）。
+   * 未提供时 BaseNode 回落 `preview` 渲染。
+   */
+  body?: () => Promise<{ default: unknown }>
+  /** 仅 schema-only 节点使用；有 `Panel.vue` 的不要挂。 */
   formSchema?: FormSchema
   serialize?: (data: NodeByType[K]) => NodeByType[K]
   deserialize?: (data: NodeByType[K]) => NodeByType[K]

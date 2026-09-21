@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
-import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
-import FieldIssue from '@mg/worker-flow-forms/fields/components/FieldIssue.vue'
-import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
 const { data, commit } = usePanelCommit(BlockEnum.Agent)
@@ -56,14 +56,15 @@ function patchParams(field: 'instruction' | 'max_iteration', value: string | num
         "
       />
     </ElFormItem>
-    <h3>指令</h3>
-    <ElFormItem>
-      <ElInput
-        type="textarea"
-        :model-value="data?.agent_parameters?.instruction ?? ''"
-        :rows="5"
-        @update:model-value="patchParams('instruction', $event)"
-      />
-    </ElFormItem>
+    <PanelField title="指令">
+      <ElFormItem>
+        <ElInput
+          type="textarea"
+          :model-value="data?.agent_parameters?.instruction ?? ''"
+          :rows="5"
+          @update:model-value="patchParams('instruction', $event)"
+        />
+      </ElFormItem>
+    </PanelField>
   </PanelShell>
 </template>

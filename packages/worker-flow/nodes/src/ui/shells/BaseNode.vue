@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
 import { Handle, Position } from '@vue-flow/core'
 import Ellipsis from '@mg/worker-flow-nodes/ui/Ellipsis/index.vue'
 import AddNodeButton from '@mg/worker-flow-nodes/ui/AddNodeButton.vue'
 import NodeMoreButton from '@mg/worker-flow-nodes/ui/NodeMoreButton.vue'
 import BlockIcon from '@mg/worker-flow-nodes/ui/BlockIcon/index.vue'
-import { useNodeChrome, useNodeValidation } from '@mg/worker-flow-nodes/ui/surface/index'
+import {
+  useGraphActions,
+  useNodeChrome,
+  useNodeValidation,
+} from '@mg/worker-flow-nodes/ui/surface/index'
 import { getSourceHandles } from '@mg/worker-flow-core/domain/node-rules'
 import type { SelectorAnchor } from '@mg/worker-flow-core/domain/chrome'
 import { nodeRegistry } from '@mg/worker-flow-nodes'
+import { getNodeBody, provideNodeView } from '@mg/worker-flow-nodes/ui/bodies/index'
 import { NODE_WIDTH } from '@mg/worker-flow-core/constants/workflow'
 import type { CommonNodeType } from '@mg/worker-flow-core/types/workflow'
 
@@ -31,7 +37,6 @@ const {
   getNodeSize,
 } = useNodeChrome(() => props.id)
 const root = useTemplateRef<HTMLElement>('root')
-let observer: ResizeObserver | null = null
 
 const validation = useNodeValidation()
 const def = computed(() => nodeRegistry.get(props.data.type))
@@ -40,6 +45,17 @@ const hideSource = computed(() => Boolean(def.value?.rules?.noOutgoing))
 const sourceHandles = computed(() => getSourceHandles(props.data))
 const isBranch = computed(() => sourceHandles.value.length > 1)
 const preview = computed(() => nodeRegistry.previewOf(props.data))
+const body = computed(() => getNodeBody(props.data.type))
+
+// 画布 body 的宿主上下文（与面板侧 PanelHost 对称）：body 及其子组件经 useNodeView 消费
+const graphActions = useGraphActions()
+provideNodeView({
+  nodeId: props.id,
+  type: props.data.type,
+  data: computed(() => props.data),
+  selected: computed(() => Boolean(props.selected)),
+  upstreamVars: (expected) => graphActions.getUpstreamVars(props.id, expected),
+})
 const badge = computed(() => validation.badgeOf(props.id))
 
 function syncMeasuredHeight() {
@@ -66,15 +82,10 @@ watch(
 
 onMounted(() => {
   void nextTick(syncMeasuredHeight)
-  if (typeof ResizeObserver === 'undefined') return
-  observer = new ResizeObserver(() => syncMeasuredHeight())
-  if (root.value) observer.observe(root.value)
 })
 
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  observer = null
-})
+// useResizeObserver 内部已做 isSupported 检测（无 ResizeObserver 的环境自动跳过）并随 scope 自动断开
+useResizeObserver(root, () => syncMeasuredHeight())
 </script>
 
 <template>
@@ -120,15 +131,22 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="preview.kind === 'chips'" class="base-node__body">
-      <div v-if="!preview.items.length" class="base-node__empty">{{ preview.empty }}</div>
-      <div v-for="(item, index) in preview.items" :key="`${index}-${item}`" class="base-node__chip">
-        {{ item }}
+    <component :is="body" v-if="body" />
+    <template v-else>
+      <div v-if="preview.kind === 'chips'" class="base-node__body">
+        <div v-if="!preview.items.length" class="base-node__empty">{{ preview.empty }}</div>
+        <div
+          v-for="(item, index) in preview.items"
+          :key="`${index}-${item}`"
+          class="base-node__chip"
+        >
+          {{ item }}
+        </div>
       </div>
-    </div>
-    <div v-else-if="preview.kind === 'text' && preview.text" class="base-node__body">
-      <Ellipsis :line-clamp="3" :tooltip="false">{{ preview.text }}</Ellipsis>
-    </div>
+      <div v-else-if="preview.kind === 'text' && preview.text" class="base-node__body">
+        <Ellipsis :line-clamp="3" :tooltip="false">{{ preview.text }}</Ellipsis>
+      </div>
+    </template>
 
     <div v-if="isBranch" class="base-node__branches">
       <div v-for="handle in sourceHandles" :key="handle.id" class="base-node__branch-row">

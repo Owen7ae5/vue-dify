@@ -63,7 +63,7 @@ describe('useNodePanelCommit', () => {
   })
 
   /**
-   * InputVarsField 同时服务 Start 与 StartPlaceholder。漏声明会让面板在占位节点上
+   * 一个面板服务多种节点时必须把类型列全。漏声明会让面板在未列出的类型上
    * 空白，且首次提交就在 dev 期抛错。
    */
   it('声明了全部服务类型的面板，在任一类型上都能提交', () => {

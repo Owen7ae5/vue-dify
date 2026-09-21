@@ -9,8 +9,6 @@
       "@mg/worker-flow-core/*": ["./packages/worker-flow/core/src/*"],
       "@mg/worker-flow-dsl": ["./packages/worker-flow/dsl/src/index.ts"],
       "@mg/worker-flow-dsl/*": ["./packages/worker-flow/dsl/src/*"],
-      "@mg/worker-flow-forms": ["./packages/worker-flow/forms/src/index.ts"],
-      "@mg/worker-flow-forms/*": ["./packages/worker-flow/forms/src/*"],
       "@mg/worker-flow-nodes": ["./packages/worker-flow/nodes/src/index.ts"],
       "@mg/worker-flow-nodes/*": ["./packages/worker-flow/nodes/src/*"],
       "@mg/worker-flow-editor": ["./packages/worker-flow/editor/src/index.ts"],
@@ -33,5 +31,5 @@
     "apps/playground/src/**/*.d.ts"
   ],
   "exclude": ["**/vite-env.d.ts"],
-  "files": ["packages/worker-flow/forms/src/vite-env.d.ts"]
+  "files": ["packages/worker-flow/nodes/src/vite-env.d.ts"]
 }

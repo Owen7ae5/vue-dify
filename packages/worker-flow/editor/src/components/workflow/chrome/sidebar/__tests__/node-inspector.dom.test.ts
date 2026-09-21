@@ -61,7 +61,7 @@ describe('NodeInspector 接线', () => {
     const wrapper = mountWith(NodeInspector)
     await flushPanel(wrapper)
     expect(wrapper.get('header input').element).toMatchObject({ value: llm!.data.title })
-    expect(wrapper.get('.node-inspector__body h3').text()).toBe('模型')
+    expect(wrapper.get('.node-inspector__body .panel-field__title').text()).toBe('模型')
 
     actions.selectNode(null)
     await flushPromises()

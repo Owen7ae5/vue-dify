@@ -33,8 +33,8 @@ importers:
         specifier: 0.50.0
         version: 0.50.0(typescript@6.0.3)
       '@lucide/vue':
-        specifier: ^1.46.0
-        version: 1.46.0(vue@3.5.42(typescript@6.0.3))
+        specifier: ^1.47.0
+        version: 1.47.0(vue@3.5.42(typescript@6.0.3))
       '@mg/worker-flow-core':
         specifier: workspace:*
         version: link:packages/worker-flow/core
@@ -44,9 +44,6 @@ importers:
       '@mg/worker-flow-editor':
         specifier: workspace:*
         version: link:packages/worker-flow/editor
-      '@mg/worker-flow-forms':
-        specifier: workspace:*
-        version: link:packages/worker-flow/forms
       '@mg/worker-flow-nodes':
         specifier: workspace:*
         version: link:packages/worker-flow/nodes
@@ -218,9 +215,6 @@ importers:
       '@mg/worker-flow-dsl':
         specifier: workspace:*
         version: link:../dsl
-      '@mg/worker-flow-forms':
-        specifier: workspace:*
-        version: link:../forms
       '@mg/worker-flow-nodes':
         specifier: workspace:*
         version: link:../nodes
@@ -248,18 +242,6 @@ importers:
       file-saver:
         specifier: ^2.0.5
         version: 2.0.5
-      vue:
-        specifier: '>=3.5.0'
-        version: 3.5.42(typescript@6.0.3)
-
-  packages/worker-flow/forms:
-    dependencies:
-      '@mg/worker-flow-core':
-        specifier: workspace:*
-        version: link:../core
-      element-plus:
-        specifier: '>=2.13.4'
-        version: 2.14.5(vue@3.5.42(typescript@6.0.3))
       vue:
         specifier: '>=3.5.0'
         version: 3.5.42(typescript@6.0.3)
@@ -296,9 +278,6 @@ importers:
       '@mg/worker-flow-core':
         specifier: workspace:*
         version: link:../core
-      '@mg/worker-flow-forms':
-        specifier: workspace:*
-        version: link:../forms
       '@vue-flow/core':
         specifier: ^1.48.2
         version: 1.48.2(vue@3.5.42(typescript@6.0.3))
@@ -649,6 +628,11 @@ packages:
 
   '@lucide/vue@1.46.0':
     resolution: {integrity: sha512-xp4mUamXKM/jYCve8TOcEcuikidFh3Jn9gs0THCeEKn/fAdeU0mKhPqk0fmIwn42fI4CwGLRWrLneLA69h8Nqw==}
+    peerDependencies:
+      vue: '>=3.0.1'
+
+  '@lucide/vue@1.47.0':
+    resolution: {integrity: sha512-S0/UX9zra4Z8xmqrA1MH5GiSKA8daAPFwkmORt/u+gUHAkYZoeOcr+DH3scZeyE9bdLWScGK+MJoDYi8rIU5Jg==}
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -2901,6 +2885,10 @@ snapshots:
       typescript: 6.0.3
 
   '@lucide/vue@1.46.0(vue@3.5.42(typescript@6.0.3))':
+    dependencies:
+      vue: 3.5.42(typescript@6.0.3)
+
+  '@lucide/vue@1.47.0(vue@3.5.42(typescript@6.0.3))':
     dependencies:
       vue: 3.5.42(typescript@6.0.3)
 

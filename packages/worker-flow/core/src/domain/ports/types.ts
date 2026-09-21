@@ -2,7 +2,7 @@ import type { NodeRules } from '../node-rules'
 import type { SelectorAnchor } from '../chrome'
 import type { PopoverPlacement } from '../chrome/popover'
 import type { NodeIssueBadge } from '../validation'
-import type { BlockEnum, CommonNodeType } from '../../types/workflow'
+import type { BlockEnum, CommonNodeType, NodeOutPutVar, VarType } from '../../types/workflow'
 
 /** 无 Vue 依赖的只读引用形状（兼容 computed / ref）。 */
 export type ReadableRef<T> = { readonly value: T }
@@ -45,6 +45,8 @@ export type GraphActions = {
       offset?: number
     },
   ) => void
+  /** 画布只读查询：nodeId 的上游变量分组（实现侧可附加 sys/env 等虚拟组）。 */
+  getUpstreamVars: (nodeId: string, expected?: VarType) => NodeOutPutVar[]
 }
 
 export type NodeChildBox = {

@@ -7,6 +7,6 @@
 | [adr-package-dag.md](adr-package-dag.md)                             | 包 DAG、端口、画布并入 editor          |
 | [adr-editor-stores-use-context.md](adr-editor-stores-use-context.md) | stores 用 provide/inject，不用 Pinia   |
 | [adr-node-rules-injection.md](adr-node-rules-injection.md)           | NodeRules 注入，domain 不 import nodes |
-| [adr-forms-boundaries.md](adr-forms-boundaries.md)                   | forms 边界与 PanelHost                 |
+| [adr-forms-boundaries.md](adr-forms-boundaries.md)                   | nodes/ui/_base kit 与 PanelHost        |
 
 禁边由 `eslint.config.ts` 的 `import-x/no-restricted-paths` + `tests/architecture.test.ts` 锁死，不装 dependency-cruiser。

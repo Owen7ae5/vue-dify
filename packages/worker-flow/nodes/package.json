@@ -15,8 +15,7 @@
     ]
   },
   "dependencies": {
-    "@mg/worker-flow-core": "workspace:*",
-    "@mg/worker-flow-forms": "workspace:*"
+    "@mg/worker-flow-core": "workspace:*"
   },
   "devDependencies": {
     "@mg/worker-flow-dsl": "workspace:*"

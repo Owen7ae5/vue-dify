@@ -1,6 +1,6 @@
 ---
 description: Chrome feature folders — business modules vs components vs common vs barrel
-globs: packages/worker-flow/editor/src/components/workflow/chrome/**/*
+globs: **/*.{ts,vue}
 alwaysApply: false
 ---
 

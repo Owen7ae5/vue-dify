@@ -1,6 +1,5 @@
 import { identityMigrate } from '@mg/worker-flow-core/domain/registry/index'
 import type { BlockEnum } from '@mg/worker-flow-core/types/workflow'
-import { NODE_FORM_SCHEMAS } from '@mg/worker-flow-nodes/core/form-schema-map'
 import type { AnyNodeDefinition, NodeDefinition } from './types'
 
 /**
@@ -21,7 +20,6 @@ import type { AnyNodeDefinition, NodeDefinition } from './types'
 export function defineNode<K extends BlockEnum>(def: NodeDefinition<K>): AnyNodeDefinition {
   return {
     ...def,
-    formSchema: def.formSchema ?? NODE_FORM_SCHEMAS[def.type],
     serialize: def.serialize ?? ((data) => data),
     deserialize: def.deserialize ?? ((data) => data),
     migrate: def.migrate ?? identityMigrate,

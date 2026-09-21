@@ -29,5 +29,6 @@ export default defineNode({
     })),
   preview: (data) => ({ kind: 'text', text: data.code_language ?? 'python3' }),
   validate: (data) => requireText(data.code, 'code', '请填写代码'),
+  body: () => import('./Body.vue'),
   panel: () => import('./Panel.vue'),
 })

@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
  *    而它的值是 `document-extractor`，于是同一个节点有了两套名字。这条挡住它。
  * 2. `Panel.vue` 的存在与 `index.ts` 里的 `panel:` 声明必须互为充要条件。
  * 3. 面板声明的服务类型必须包含注册它的节点。`start` 与 `start-placeholder` 共用
- *    `InputVarsField.vue`，漏声明会让面板在其中一个节点上空白且提交时抛错——
+ *    `PanelInputVarList.vue`，漏声明会让面板在其中一个节点上空白且提交时抛错——
  *    这个 bug 真实发生过。
  */
 
@@ -79,17 +79,12 @@ function servedTypes(panelPath: string): string[] {
   if (imported.length !== 1) return []
 
   const spec = imported[0]!
-  const formsPref = '@mg/worker-flow-forms/'
-  const target = spec.startsWith(formsPref)
-    ? path.join(repoRoot, 'packages/worker-flow/forms/src', spec.slice(formsPref.length))
-    : spec.startsWith('@mg/worker-flow-')
-      ? (() => {
-          const match = /^@mg\/worker-flow-(\w+)\/(.*)$/.exec(spec)
-          return match
-            ? path.join(repoRoot, 'packages/worker-flow', match[1]!, 'src', match[2]!)
-            : ''
-        })()
-      : path.resolve(path.dirname(panelPath), spec)
+  const target = spec.startsWith('@mg/worker-flow-')
+    ? (() => {
+        const match = /^@mg\/worker-flow-(\w+)\/(.*)$/.exec(spec)
+        return match ? path.join(repoRoot, 'packages/worker-flow', match[1]!, 'src', match[2]!) : ''
+      })()
+    : path.resolve(path.dirname(panelPath), spec)
   return target && existsSync(target) ? servedTypes(target) : []
 }
 
@@ -134,8 +129,8 @@ describe('节点定义目录约定', () => {
       .map((def) => ({ def, served: servedTypes(def.panelPath) }))
       .filter((item) => item.served.length > 0)
 
-    expect(withPanel).toHaveLength(20)
-    expect(declaring).toHaveLength(20)
+    expect(withPanel).toHaveLength(21)
+    expect(declaring).toHaveLength(21)
 
     const problems = declaring
       .filter((item) => !item.served.includes(item.def.typeKey))

@@ -1,0 +1,93 @@
+// 编译期拷贝：每个 Panel 在自己的 block 下 @include，生成 if-else-panel__card 等独立 class。
+@mixin fields {
+  display: contents;
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__card,
+  &__cond {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  &__card {
+    padding: 12px;
+    border: 1px solid var(--el-border-color);
+    border-radius: 12px;
+    background: var(--el-fill-color);
+  }
+
+  // 面板分节 hairline：`<ElDivider class="x-panel__split" />`
+  &__split {
+    height: 0;
+    margin: 0;
+    border-top-width: 0.5px;
+    --el-border-color: var(--el-border-color-light);
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--el-text-color-secondary);
+  }
+
+  &__add {
+    --el-button-text-color: var(--el-text-color-secondary);
+    --el-button-hover-text-color: var(--el-text-color-regular);
+    --el-button-hover-bg-color: var(--el-fill-color);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px;
+  }
+
+  &__link,
+  &__danger {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  &__link {
+    color: var(--el-color-primary);
+  }
+
+  &__danger {
+    color: var(--el-color-danger);
+  }
+
+  :deep(h3) {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  :deep(h3:not(:first-child)) {
+    margin-top: 8px;
+  }
+
+  :deep(p) {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--el-text-color-secondary);
+  }
+
+  :deep(code) {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--el-fill-color-light);
+  }
+}

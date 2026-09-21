@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import FormRenderer from '@mg/worker-flow-forms/components/FormRenderer.vue'
-import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
-import { usePanelHost } from '@mg/worker-flow-forms/host/index'
+import { FormRenderer } from '@mg/worker-flow-nodes/ui/_base/schema'
+import { PanelShell } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { usePanelHost } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { nodeRegistry } from '@mg/worker-flow-nodes'
 import type { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 

@@ -8,7 +8,7 @@
 
 ## 现状
 
-五个包都是 `private`，`exports` 指向源码（`.ts` / `.vue`）。**还不能** `npm install @mg/worker-flow-editor` 即用。接入方式是把整棵 `packages/worker-flow/` 放进业务仓的 workspaces（可用 `pnpm extract` 抽干净副本）。不做独立 lib 构建 / semver 发布。
+四个包都是 `private`，`exports` 指向源码（`.ts` / `.vue`）。**还不能** `npm install @mg/worker-flow-editor` 即用。接入方式是把整棵 `packages/worker-flow/` 放进业务仓的 workspaces（可用 `pnpm extract` 抽干净副本）。不做独立 lib 构建 / semver 发布。
 
 `apps/playground` 是最小接入样例，也是本仓库的开发入口。
 
@@ -16,7 +16,7 @@
 
 - 画布编辑：选中、连线、插入、对齐、撤销重做、快捷键、浅色 / 深色
 - 两种文档模式：Workflow / Chatflow（`AppMode`）；编辑 / 预览（`EditorMode`）
-- 32 种本地节点（schema + DSL 往返）；其中 20 种有自定义 `Panel.vue`，其余走 schema 面板；`note` 就地 Lexical 编辑
+- 32 种本地节点（schema + DSL 往返）；其中 21 种有自定义 `Panel.vue`，7 种走 schema 面板，其余无侧栏；`note` 就地 Lexical 编辑
 - 未注册 type 降为 `unknown` + `_raw`，导出写回原 type，不把 `"unknown"` 写进 DSL
 - Dify YAML 导入 / 导出 / 下载；画布截图（snapdom，非整图走 DSL）
 - 图校验与 Issues 清单；环境变量 / 会话变量
@@ -40,8 +40,7 @@ apps/playground/              开发与接入样例（顶栏由宿主自写）
 packages/worker-flow/
   core/                       图编辑、校验、变量、历史、布局（零 Vue）
   dsl/                        Dify YAML 解析 / 序列化 / 迁移
-  forms/                      通用表单字段与 PanelShell
-  nodes/                      节点注册表、侧栏 Panel、画布外壳、注释 Lexical
+  nodes/                      节点注册表、侧栏 Panel、画布外壳、注释 Lexical、面板 kit（ui/_base）
   editor/                     stores、画布壳、chrome、快捷键、对外入口
 docs/                         项目文档
 ```
@@ -49,13 +48,12 @@ docs/                         项目文档
 依赖方向（禁边由 ESLint `import-x/no-restricted-paths` + `tests/architecture.test.ts` 锁死）：
 
 ```
-playground → editor → nodes → forms → core
-                 ↘ forms ↗
+playground → editor → nodes → core
                  ↘ dsl → core
                  ↘ core
 ```
 
-`nodes` 对 `dsl` 只在测试 harness。原 `canvas` 包已并入 `editor/src/canvas/`，不是独立包。ADR 见 [packages/worker-flow/docs/adr.md](packages/worker-flow/docs/adr.md)。
+`nodes` 对 `dsl` 只在测试 harness。原 `canvas` 包已并入 `editor/src/canvas/`，原 `forms` 包已并入 `nodes/src/ui/_base/`，都不是独立包。ADR 见 [packages/worker-flow/docs/adr.md](packages/worker-flow/docs/adr.md)。
 
 状态不是 Pinia：`provideEditorStores()` 按编辑器树 provide/inject。多实例各自隔离。改图只走 `apply` / Preview，组件不直写 store。
 
@@ -92,7 +90,7 @@ pnpm dev
 
 完整步骤（workspaces、peer、Vite、YAML、宿主枚举）见 [docs/INTEGRATION.md](docs/INTEGRATION.md)。下面是最短路径。
 
-1. `pnpm extract [输出目录]` 抽出五个包（`--npm` 给 npm 宿主），整棵放进业务 workspaces。不要只拷 `editor`。
+1. `pnpm extract [输出目录]` 抽出四个包（`--npm` 给 npm 宿主），整棵放进业务 workspaces。不要只拷 `editor`。
 2. 业务只声明 `@mg/worker-flow-editor`。peer（`vue`、`element-plus`、`@vue-flow/*`、Lexical 等）由业务安装，且 `vue` 只留一份（Vite `resolve.dedupe: ['vue']`）。
 3. 不必再配 `@/` 别名。解析靠各包 `name` + `exports`。
 4. 不要 `app.use(ElementPlus)`，不要再引入 Tailwind / shadcn-vue。
@@ -216,7 +214,7 @@ Vue 3.5（`<script setup>` + TypeScript）、Vue Flow 1.48、provide/inject（`u
 | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | [CONTEXT.md](docs/CONTEXT.md)                                                                                              | 领域词汇：包、Graph / Insert、Node registry |
 | [INTEGRATION.md](docs/INTEGRATION.md)                                                                                      | 接入步骤、peer、Vite、YAML、宿主枚举        |
-| [ADR 索引](packages/worker-flow/docs/adr.md)                                                                               | 包 DAG、stores、NodeRules、forms 边界       |
+| [ADR 索引](packages/worker-flow/docs/adr.md)                                                                               | 包 DAG、stores、NodeRules、面板 kit 边界    |
 | [数据流架构图.md](docs/数据流架构图.md)                                                                                    | 分层与单向数据流                            |
 | [工作流编辑器架构审查.md](docs/工作流编辑器架构审查.md)                                                                    | 架构审查记录                                |
 | [F3-节点兼容计划.md](docs/F3-节点兼容计划.md)                                                                              | 缺依赖 / 未注册 type / version 迁移         |

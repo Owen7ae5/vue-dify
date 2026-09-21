@@ -17,7 +17,6 @@
   "dependencies": {
     "@mg/worker-flow-core": "workspace:*",
     "@mg/worker-flow-dsl": "workspace:*",
-    "@mg/worker-flow-forms": "workspace:*",
     "@mg/worker-flow-nodes": "workspace:*"
   },
   "peerDependencies": {

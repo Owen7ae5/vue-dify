@@ -10,12 +10,13 @@ import type { EditorTestProvides } from '../../stores/__tests__/with-editor-stor
 import { nextTick } from 'vue'
 import { BlockEnum, PromptRole } from '@mg/worker-flow-core/types/workflow'
 import CodePanel from '@mg/worker-flow-nodes/definitions/code/Panel.vue'
+import StartPanel from '@mg/worker-flow-nodes/definitions/start/Panel.vue'
 import IterationPanel from '@mg/worker-flow-nodes/definitions/iteration/Panel.vue'
 import KnowledgePanel from '@mg/worker-flow-nodes/definitions/knowledge-retrieval/Panel.vue'
 import ListOperatorPanel from '@mg/worker-flow-nodes/definitions/list-operator/Panel.vue'
 import LlmPanel from '@mg/worker-flow-nodes/definitions/llm/Panel.vue'
 import ToolPanel from '@mg/worker-flow-nodes/definitions/tool/Panel.vue'
-import InputVarsField from '@mg/worker-flow-forms/fields/components/InputVarsField.vue'
+import StartPlaceholderPanel from '@mg/worker-flow-nodes/definitions/start-placeholder/Panel.vue'
 import SchemaDrivenPanel from '@mg/worker-flow-nodes/ui/panels/SchemaDrivenPanel.vue'
 import { EXAMPLE_DSL } from '@mg/worker-flow-dsl'
 import { PanelHostHarness } from '../../composables/__tests__/PanelHostHarness'
@@ -65,25 +66,7 @@ describe('面板与 catalog 注册的一致性', () => {
   })
   afterEach(() => disposeStores?.())
 
-  it('Start 的 InputVarsField 渲染并能增删变量', async () => {
-    selectNew(BlockEnum.Start)
-    const wrapper = mountPanel(InputVarsField)
-
-    expect(wrapper.find('h3').text()).toBe('输入变量')
-    const before = wrapper.findAll('.input-vars-field__card').length
-
-    await wrapper.find('button.input-vars-field__link').trigger('click')
-    expect(wrapper.findAll('.input-vars-field__card')).toHaveLength(before + 1)
-
-    await wrapper.findAll('button.input-vars-field__danger')[0]!.trigger('click')
-    expect(wrapper.findAll('.input-vars-field__card')).toHaveLength(before)
-  })
-
-  /**
-   * InputVarsField 同时服务 Start 与 StartPlaceholder。若只声明 Start，
-   * 这里会因 updateNodeData 的 dev 断言而抛错。
-   */
-  it('InputVarsField 在 StartPlaceholder 节点上同样可用', async () => {
+  it('StartPlaceholder 面板渲染输入变量并能删除', async () => {
     const actions = graphActions
     const workflow = useWorkflowStore()
     actions.importYaml(`version: 0.7.0
@@ -118,16 +101,15 @@ workflow:
     const node = workflow.nodes.find((item) => item.data.type === BlockEnum.StartPlaceholder)
     expect(node).toBeTruthy()
     actions.selectNode(node!.id)
-    const wrapper = mountPanel(InputVarsField)
+    const wrapper = mountPanel(StartPlaceholderPanel)
+    await nextTick()
 
-    const before = workflow.nodes.find((item) => item.id === node!.id)?.data
-    const beforeCount = before && 'variables' in before ? (before.variables?.length ?? 0) : 0
-    expect(wrapper.findAll('.input-vars-field__card')).toHaveLength(beforeCount)
+    expect(wrapper.find('.panel-field__title').text()).toBe('输入变量')
+    expect(wrapper.findAll('.panel-input-var-item')).toHaveLength(1)
 
-    await wrapper.find('button.input-vars-field__link').trigger('click')
-
+    await wrapper.find('[aria-label="删除"]').trigger('click')
     const after = workflow.nodes.find((item) => item.id === node!.id)?.data
-    expect(after && 'variables' in after ? after.variables : null).toHaveLength(beforeCount + 1)
+    expect(after && 'variables' in after ? after.variables : null).toHaveLength(0)
   })
 
   it('SchemaDrivenPanel 渲染 TriggerSchedule 并写回', async () => {
@@ -193,17 +175,37 @@ workflow:
     const wrapper = mountPanel(CodePanel)
     await nextTick()
     expect(wrapper.find<HTMLTextAreaElement>('textarea').element.value).toBe('print(1)')
-    expect(wrapper.getComponent({ name: 'ElSelect' }).props('modelValue')).toBe('javascript')
+    expect(wrapper.find('.panel-type-selector__label').text()).toBe('JavaScript')
 
-    const before = wrapper.findAll('.code-panel__card').length
-    await wrapper.find('button.code-panel__link').trigger('click')
-    await wrapper.find('button.code-panel__link').trigger('click')
+    const before = wrapper.findAll('.panel-var-list__row').length
+    await wrapper.find('[aria-label="添加输入变量"]').trigger('click')
+    await wrapper.find('[aria-label="添加输入变量"]').trigger('click')
 
     const names = wrapper
-      .findAll<HTMLInputElement>('.code-panel__card > .el-input input')
+      .findAll<HTMLInputElement>('.panel-var-list__name input')
       .map((el) => el.element.value)
     expect(names).toHaveLength(before + 2)
     expect(names.slice(-2)).toEqual([`arg${before + 1}`, `arg${before + 2}`])
+  })
+
+  it('StartPanel 显示输入变量卡片与 sys.files 只读条目', async () => {
+    const node = useWorkflowStore().nodes.find((item) => item.data.type === BlockEnum.Start)!
+    graphActions.selectNode(node.id)
+    const wrapper = mountPanel(StartPanel)
+    await nextTick()
+
+    const rows = wrapper.findAll('.panel-input-var-item')
+    const before = rows.length
+    expect(rows.some((row) => row.text().includes('query'))).toBe(true)
+    const sysRow = rows.find((row) => row.text().includes('sys.files'))
+    expect(sysRow).toBeTruthy()
+    expect(sysRow!.text()).toContain('LEGACY')
+
+    await wrapper.findAll('[aria-label="删除"]')[0]!.trigger('click')
+    const data = useWorkflowStore().nodes.find((item) => item.id === node.id)?.data
+    // sys.* 是只读条目，可删的只有用户变量卡片
+    expect(data && 'variables' in data ? data.variables : []).toHaveLength(before - 2)
+    wrapper.unmount()
   })
 
   /**
@@ -268,7 +270,7 @@ workflow:
     }
 
     const wrapper = mountPanel(ToolPanel)
-    await wrapper.find('button.tool-panel__link').trigger('click')
+    await wrapper.find('[aria-label="添加参数"]').trigger('click')
     expect(readParams()).toEqual({ arg1: { type: 'mixed', value: '' } })
 
     await wrapper.findAll<HTMLInputElement>('.tool-panel__card input')[1]!.setValue('hello')
@@ -311,7 +313,7 @@ workflow:
     const ui = useUiStore()
     const wrapper = mountPanel(KnowledgePanel)
 
-    await wrapper.find('button.knowledge-retrieval-panel__link').trigger('click')
+    await wrapper.find('[aria-label="添加知识库"]').trigger('click')
     const input = wrapper.find<HTMLInputElement>('.knowledge-retrieval-panel__card input')
     expect(input.element.value).toBe('dataset_1')
 

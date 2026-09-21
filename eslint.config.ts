@@ -318,11 +318,7 @@ export default defineConfig(
           zones: [
             {
               target: './packages/worker-flow/core/src/domain',
-              from: [
-                './packages/worker-flow/editor',
-                './packages/worker-flow/nodes',
-                './packages/worker-flow/forms',
-              ],
+              from: ['./packages/worker-flow/editor', './packages/worker-flow/nodes'],
               message: 'domain 是纯函数层，不得依赖上层；节点规则请通过 bindNodeRules() 注入',
             },
             {
@@ -331,7 +327,6 @@ export default defineConfig(
                 './packages/worker-flow/core/src/domain',
                 './packages/worker-flow/editor',
                 './packages/worker-flow/nodes',
-                './packages/worker-flow/forms',
                 './packages/worker-flow/dsl',
               ],
               message: 'types 是最底层类型契约，不得依赖任何实现层',
@@ -341,17 +336,12 @@ export default defineConfig(
               from: [
                 './packages/worker-flow/editor/src/components',
                 './packages/worker-flow/editor/src/composables',
-                './packages/worker-flow/forms',
               ],
               message: 'store 不得反向依赖编排层与组件层',
             },
             {
               target: './packages/worker-flow/dsl',
-              from: [
-                './packages/worker-flow/editor',
-                './packages/worker-flow/forms',
-                './packages/worker-flow/nodes',
-              ],
+              from: ['./packages/worker-flow/editor', './packages/worker-flow/nodes'],
               message: 'dsl 只做序列化，仅可依赖 core',
             },
             // 扁平 .ts 路径在文件不存在时会静默空转，target/from 必须指向真实目录。
@@ -382,11 +372,6 @@ export default defineConfig(
               target: './packages/worker-flow/nodes/src',
               from: './packages/worker-flow/editor',
               message: 'nodes 生产代码不得依赖 editor；请 inject core/domain/ports 契约',
-            },
-            {
-              target: './packages/worker-flow/forms/src',
-              from: './packages/worker-flow/editor',
-              message: 'forms 不得依赖 editor；请走 PanelHost inject 契约',
             },
           ],
         },

@@ -62,6 +62,7 @@ function walkUpstream(ctx: WalkCtx, nodeId: string): NodeOutPutVar[] {
           title: source.data.title,
           vars: outputVars(ctx, source),
           isStartNode: source.data.type === BlockEnum.Start,
+          nodeType: source.data.type,
         },
         ...walk(source.id),
       ]
@@ -82,6 +83,7 @@ function walkUpstream(ctx: WalkCtx, nodeId: string): NodeOutPutVar[] {
       nodeId: start.id,
       title: start.data.title || start.data.type,
       vars: outputVars(ctx, start),
+      nodeType: start.data.type,
     })
   }
   return [...result, ...walk(current.parentNode)]

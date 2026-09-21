@@ -169,9 +169,9 @@ describe('生产节点注册表', () => {
 
   it('attaches a lazy panel loader without importing Vue panels into domain', () => {
     expect(typeof nodeRegistry.panelLoaderOf(BlockEnum.LLM)).toBe('function')
-    // Start 已 schema 化，无自定义 panelLoader；仍可通过 formSchema + SchemaDrivenPanel 打开
-    expect(nodeRegistry.panelLoaderOf(BlockEnum.Start)).toBeUndefined()
-    expect(nodeRegistry.formSchemaOf(BlockEnum.Start)).toBeTruthy()
+    // Start 已有专属 Panel.vue，不再挂 formSchema 兜底
+    expect(typeof nodeRegistry.panelLoaderOf(BlockEnum.Start)).toBe('function')
+    expect(nodeRegistry.formSchemaOf(BlockEnum.Start)).toBeUndefined()
     expect(nodeRegistry.panelLoaderOf(BlockEnum.LoopStart)).toBeUndefined()
   })
 

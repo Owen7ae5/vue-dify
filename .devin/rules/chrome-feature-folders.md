@@ -1,12 +1,11 @@
 ---
 description: Chrome feature folders — business modules vs components vs common vs barrel
-globs: packages/worker-flow/editor/src/components/workflow/chrome/**/*
 alwaysApply: false
 ---
 
 # Chrome 功能目录约定
 
-适用于 `editor/src/components/workflow/chrome/` 下按功能聚合的目录（如 `sidebar/variables/`）。**按实际需要拆，不强行凑目录。**
+适用于所有文件，按照需求进行功能聚合的目录（如 `sidebar/variables/`）。**按实际需要拆分，不强行凑目录。**
 
 ## 布局
 

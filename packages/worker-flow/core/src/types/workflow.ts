@@ -543,6 +543,8 @@ export type NodeOutPutVar = {
   title: string
   vars: Var[]
   isStartNode?: boolean
+  /** 上游节点类型，画布变量标签画节点图标用；sys/env 等虚拟组没有。 */
+  nodeType?: BlockEnum
 }
 
 export type XY = XYPosition

@@ -119,6 +119,7 @@ export function createNodeRegistry(defs: readonly AnyNodeDefinition[]) {
     },
     paletteMetas: () => paletteMetas,
     panelLoaderOf: (type: BlockEnum) => byType.get(type)?.panel,
+    bodyLoaderOf: (type: BlockEnum) => byType.get(type)?.body,
     formSchemaOf: (type: BlockEnum) => byType.get(type)?.formSchema,
     serializeOf: (data: CommonNodeType) => {
       const def = byType.get(data.type)

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { AppMode, BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { CommonNodeType } from '@mg/worker-flow-core/types/workflow'
@@ -86,22 +87,50 @@ describe('BaseNode 壳', () => {
   })
   afterEach(() => disposeStores?.())
 
-  it('Start 不渲染入口句柄，preview 是 chips', () => {
+  it('Start 不渲染入口句柄，body 显示输入变量行', async () => {
     const wrapper = mountBase(nodeOf(BlockEnum.Start))
+    // body 是异步组件：vite 惰性 transform 不在 flushPromises 的 microtask 窗口内
+    await vi.waitFor(() => expect(wrapper.findAll('.start-body__row').length).toBeGreaterThan(0))
 
     expect(ports(wrapper, 'target')).toHaveLength(0)
     expect(ports(wrapper, 'source').length).toBeGreaterThan(0)
-    expect(wrapper.findAll('.base-node__chip').map((chip) => chip.text())).toContain('query')
+    const rows = wrapper.findAll('.start-body__row')
+    expect(rows[0]!.text()).toContain('query')
+    expect(rows[0]!.text()).toContain('REQUIRED')
+    expect(rows[0]!.find('.input-var-type-icon').exists()).toBe(true)
+    expect(wrapper.find('.base-node__chip').exists()).toBe(false)
     expect(wrapper.find('.base-node__issue').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('End 不渲染出口句柄，preview 是空 chips 提示', () => {
+  it('End 不渲染出口句柄，无有效引用时 body 为空', async () => {
     const wrapper = mountBase(place(BlockEnum.End))
+    await flushPromises()
 
     expect(ports(wrapper, 'source')).toHaveLength(0)
     expect(ports(wrapper, 'target').length).toBeGreaterThan(0)
-    expect(wrapper.get('.base-node__empty').text()).toBe('设置输出变量')
+    expect(wrapper.find('.end-body').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('End 显示的是被引用的上游变量标签，而非输出名本身', async () => {
+    const end = nodeOf(BlockEnum.End)
+    const llm = nodeOf(BlockEnum.LLM)
+    // updateNodeData 会换新 data 对象，挂载前要重新读 live 引用
+    graphActions.updateNodeData(end.id, {
+      outputs: [
+        { variable: 'ignored_name', value_selector: [llm.id, 'text'] },
+        { variable: 'empty_ref', value_selector: [] },
+      ],
+    })
+    const live = useWorkflowStore().nodes.find((item) => item.id === end.id)!
+    const wrapper = mountBase({ id: live.id, data: live.data })
+    await vi.waitFor(() => expect(wrapper.findAll('.variable-label-in-node')).toHaveLength(1))
+
+    const label = wrapper.get('.variable-label-in-node')
+    expect(label.text()).toContain('text')
+    expect(label.text()).toContain('LLM')
+    expect(label.text()).not.toContain('ignored_name')
     wrapper.unmount()
   })
 

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ElButton, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
-import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
-import FieldIssue from '@mg/worker-flow-forms/fields/components/FieldIssue.vue'
+import { Plus } from '@lucide/vue'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
 import { useHostOptions } from '@mg/worker-flow-nodes/ui/composables/useHostOptions'
-import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { useWorkflowHost } from '@mg/worker-flow-nodes/core/host'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 import type { ToolParameterValue } from '@mg/worker-flow-core/types/workflow'
@@ -120,43 +121,51 @@ function currentToolValue() {
       </ElFormItem>
       <FieldIssue field="tool_name" />
 
-      <div class="tool-panel__row">
-        <h3>参数</h3>
-        <ElButton native-type="button" text class="tool-panel__link" @click="addParam">
-          添加
-        </ElButton>
-      </div>
-      <div v-for="(item, index) in params()" :key="index" class="tool-panel__card">
-        <ElInput
-          :model-value="item.name"
-          placeholder="参数名"
-          @update:model-value="updateParam(index, { name: $event })"
-        />
-        <ElInput
-          :model-value="
-            typeof item.value === 'string' || typeof item.value === 'number'
-              ? String(item.value)
-              : ''
-          "
-          placeholder="值或变量"
-          @update:model-value="updateParam(index, { value: $event })"
-        />
-        <ElButton
-          native-type="button"
-          text
-          type="danger"
-          class="tool-panel__danger"
-          @click="writeParams(params().filter((_, i) => i !== index))"
-        >
-          删除
-        </ElButton>
-      </div>
+      <PanelField title="参数">
+        <template #operations>
+          <ElButton
+            native-type="button"
+            text
+            size="small"
+            class="tool-panel__add"
+            aria-label="添加参数"
+            @click="addParam"
+          >
+            <Plus :size="16" />
+          </ElButton>
+        </template>
+        <div v-for="(item, index) in params()" :key="index" class="tool-panel__card">
+          <ElInput
+            :model-value="item.name"
+            placeholder="参数名"
+            @update:model-value="updateParam(index, { name: $event })"
+          />
+          <ElInput
+            :model-value="
+              typeof item.value === 'string' || typeof item.value === 'number'
+                ? String(item.value)
+                : ''
+            "
+            placeholder="值或变量"
+            @update:model-value="updateParam(index, { value: $event })"
+          />
+          <ElButton
+            native-type="button"
+            text
+            type="danger"
+            class="tool-panel__danger"
+            @click="writeParams(params().filter((_, i) => i !== index))"
+          >
+            删除
+          </ElButton>
+        </div>
+      </PanelField>
     </div>
   </PanelShell>
 </template>
 
 <style lang="scss" scoped>
-@use '@mg/worker-flow-forms/panel-fields.scss' as fields;
+@use '@mg/worker-flow-nodes/ui/_base/panel/fields.scss' as fields;
 
 .tool-panel {
   @include fields.fields;

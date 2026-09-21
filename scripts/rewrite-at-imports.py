@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = {
     "core": "@mg/worker-flow-core",
     "dsl": "@mg/worker-flow-dsl",
-    "forms": "@mg/worker-flow-forms",
+    "forms": "@mg/worker-flow-nodes/ui/_base",  # 历史 @/panels → 现 nodes/_base
     "nodes": "@mg/worker-flow-nodes",
     "editor": "@mg/worker-flow-editor",
 }
@@ -20,9 +20,8 @@ RULES: list[tuple[str, str, str]] = [
     ("@/composables/useWorkflowCanvas", "editor", "canvas/composables/useCanvas"),
     ("@/composables/useCanvas", "editor", "canvas/composables/useCanvas"),
     ("@/composables", "editor", "composables"),
-    ("@/components/workflow/panels/PanelShell.vue", "forms", "components/PanelShell.vue"),
-    ("@/components/workflow/panels/NodeInspector.vue", "forms", "components/NodeInspector.vue"),
-    ("@/components/workflow/panels/FormRenderer.vue", "forms", "components/FormRenderer.vue"),
+    ("@/components/workflow/panels/PanelShell.vue", "forms", "panel/PanelShell.vue"),
+    ("@/components/workflow/panels/FormRenderer.vue", "forms", "schema/FormRenderer.vue"),
     ("@/components/workflow/panels", "forms", ""),
     ("@/components/workflow/WorkflowEditor.vue", "editor", "canvas/components/WorkflowCanvas.vue"),
     ("@/components/workflow/edges/CustomEdge.vue", "editor", "canvas/components/WorkflowEdge.vue"),

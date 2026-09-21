@@ -1,7 +1,6 @@
 import { defineNode } from '@mg/worker-flow-nodes/core/registry/define'
 import { BlockEnum, InputVarType, VarType } from '@mg/worker-flow-core/types/workflow'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
-import { startFormSchema } from '@mg/worker-flow-nodes/core/form-schemas'
 
 function startVariables(): InputVar[] {
   return [
@@ -41,5 +40,6 @@ export default defineNode({
     items: (data.variables ?? []).map((item) => item.variable),
     empty: '设置输入变量',
   }),
-  formSchema: startFormSchema,
+  body: () => import('./Body.vue'),
+  panel: () => import('./Panel.vue'),
 })

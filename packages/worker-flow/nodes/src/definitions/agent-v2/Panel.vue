@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ElButton, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
-import PanelShell from '@mg/worker-flow-forms/components/PanelShell.vue'
-import FieldIssue from '@mg/worker-flow-forms/fields/components/FieldIssue.vue'
-import { usePanelCommit } from '@mg/worker-flow-forms/host/index'
+import { Plus } from '@lucide/vue'
+import { PanelShell, PanelField } from '@mg/worker-flow-nodes/ui/_base/panel'
+import { FieldIssue } from '@mg/worker-flow-nodes/ui/_base/fields'
+import { usePanelCommit } from '@mg/worker-flow-nodes/ui/_base/host/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
 const { data, commit, list } = usePanelCommit(BlockEnum.AgentV2)
@@ -56,39 +57,47 @@ const outputs = list('agent_declared_outputs', () => ({
         />
       </ElFormItem>
       <FieldIssue field="agent_task" />
-      <div class="agent-v2-panel__row">
-        <h3>声明输出</h3>
-        <ElButton native-type="button" text class="agent-v2-panel__link" @click="outputs.add()">
-          添加
-        </ElButton>
-      </div>
-      <div v-for="(item, index) in outputs.items" :key="index" class="agent-v2-panel__card">
-        <ElInput
-          :model-value="item.name"
-          placeholder="字段名"
-          @update:model-value="outputs.update(index, { name: $event })"
-        />
-        <ElInput
-          :model-value="item.type"
-          placeholder="类型"
-          @update:model-value="outputs.update(index, { type: $event })"
-        />
-        <ElButton
-          native-type="button"
-          text
-          type="danger"
-          class="agent-v2-panel__danger"
-          @click="outputs.remove(index)"
-        >
-          删除
-        </ElButton>
-      </div>
+      <PanelField title="声明输出">
+        <template #operations>
+          <ElButton
+            native-type="button"
+            text
+            size="small"
+            class="agent-v2-panel__add"
+            aria-label="添加输出"
+            @click="outputs.add()"
+          >
+            <Plus :size="16" />
+          </ElButton>
+        </template>
+        <div v-for="(item, index) in outputs.items" :key="index" class="agent-v2-panel__card">
+          <ElInput
+            :model-value="item.name"
+            placeholder="字段名"
+            @update:model-value="outputs.update(index, { name: $event })"
+          />
+          <ElInput
+            :model-value="item.type"
+            placeholder="类型"
+            @update:model-value="outputs.update(index, { type: $event })"
+          />
+          <ElButton
+            native-type="button"
+            text
+            type="danger"
+            class="agent-v2-panel__danger"
+            @click="outputs.remove(index)"
+          >
+            删除
+          </ElButton>
+        </div>
+      </PanelField>
     </div>
   </PanelShell>
 </template>
 
 <style lang="scss" scoped>
-@use '@mg/worker-flow-forms/panel-fields.scss' as fields;
+@use '@mg/worker-flow-nodes/ui/_base/panel/fields.scss' as fields;
 
 .agent-v2-panel {
   @include fields.fields;

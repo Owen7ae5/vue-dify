@@ -3,20 +3,19 @@ import { nodeRegistry } from '@mg/worker-flow-nodes'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
 
 describe('节点 formSchema', () => {
-  it('有配置面板的节点：panelLoader XOR schema-only，且必有 schema', () => {
-    const configurable = nodeRegistry.list().filter((def) => def.panel ?? def.formSchema)
-    expect(configurable.length).toBeGreaterThan(0)
-    for (const def of configurable) {
-      expect(def.formSchema, `${def.type} 缺少 formSchema`).toBeTruthy()
+  it('有自定义 Panel 的节点不挂 formSchema；schema-only 必有 schema', () => {
+    const withPanel = nodeRegistry.list().filter((def) => def.panel)
+    expect(withPanel).toHaveLength(21)
+    for (const def of withPanel) {
+      expect(def.formSchema, `${def.type} 不应再挂 formSchema 兜底`).toBeUndefined()
     }
-    // 纯 schema 节点（无自定义 Panel）
-    const schemaOnly = configurable.filter((def) => !def.panel && def.formSchema)
+
+    const schemaOnly = nodeRegistry.list().filter((def) => !def.panel && def.formSchema)
     expect(schemaOnly.map((d) => d.type).sort()).toEqual(
       [
         BlockEnum.Answer,
         BlockEnum.DataSourceEmpty,
         BlockEnum.DocExtractor,
-        BlockEnum.Start,
         BlockEnum.TemplateTransform,
         BlockEnum.TriggerPlugin,
         BlockEnum.TriggerSchedule,
@@ -27,8 +26,8 @@ describe('节点 formSchema', () => {
 
   it('自定义 panel 节点数量符合预期', () => {
     const withPanel = nodeRegistry.list().filter((def) => def.panel)
-    // 28 减去 Answer/Start/3 triggers/3 schema-only = 20
-    expect(withPanel).toHaveLength(20)
+    // 28 减去 Answer/3 triggers/3 schema-only = 21（Start 已有专属 Panel.vue）
+    expect(withPanel).toHaveLength(21)
   })
 
   it('定义带 identity serialize / deserialize / migrate，以及 create', () => {

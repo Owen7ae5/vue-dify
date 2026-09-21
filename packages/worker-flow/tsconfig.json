@@ -1,7 +1,7 @@
 {
   "include": ["./*/src/**/*.ts", "./*/src/**/*.tsx", "./*/src/**/*.vue"],
   "exclude": ["**/vite-env.d.ts"],
-  "files": ["./forms/src/vite-env.d.ts"],
+  "files": ["./nodes/src/vite-env.d.ts"],
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
@@ -15,8 +15,6 @@
       "@mg/worker-flow-core/*": ["./core/src/*"],
       "@mg/worker-flow-dsl": ["./dsl/src/index.ts"],
       "@mg/worker-flow-dsl/*": ["./dsl/src/*"],
-      "@mg/worker-flow-forms": ["./forms/src/index.ts"],
-      "@mg/worker-flow-forms/*": ["./forms/src/*"],
       "@mg/worker-flow-nodes": ["./nodes/src/index.ts"],
       "@mg/worker-flow-nodes/*": ["./nodes/src/*"],
       "@mg/worker-flow-editor": ["./editor/src/index.ts"],

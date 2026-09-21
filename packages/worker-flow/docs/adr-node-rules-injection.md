@@ -73,16 +73,16 @@ export function opensConfigPanel(type: BlockEnum, rules?: NodeRules) {
 7. `packages/worker-flow/editor/src/stores/validation/store.ts` 与 `createEditorEnvironment` 已接受 `rules`，`provideEditorStores` 注入 `productionNodeRules`。`
 8. `packages/worker-flow/editor/src/composables/graph-actions/view-commands.ts` 与 `useAvailableVariables` 使用 `session.rules` 解析变量。
 9. `packages/worker-flow/editor/src/composables/graph-actions/io.ts` 导入 DSL 时透传 `session.rules`。
-10. `packages/worker-flow/forms/src/host/panel-host.ts` 的 `PanelHost` 契约新增可选 `rules?: NodeRules`，保持 forms 包独立可用。
+10. `packages/worker-flow/nodes/src/ui/_base/host/panel-host.ts` 的 `PanelHost` 契约新增可选 `rules?: NodeRules`。
 11. `packages/worker-flow/editor/src/composables/createEditorPanelHost.ts` 从 `useGraphActions().rules` 读取 `rules` 并写入 `PanelHost`。
-12. forms 字段组件与 nodes 面板已改为 `createVariableResolver(host?.rules)`：
-    - `packages/worker-flow/forms/src/fields/components/VarPicker.vue`
-    - `packages/worker-flow/forms/src/fields/components/VarSelect.vue`
-    - `packages/worker-flow/forms/src/fields/components/VariableInput.vue`
-    - `packages/worker-flow/forms/src/components/FieldRenderer.vue`
-    - `packages/worker-flow/nodes/src/end/Panel.vue`
+12. 字段组件与节点面板已改为 `createVariableResolver(host?.rules)`：
+    - `packages/worker-flow/nodes/src/ui/_base/fields/components/VarPicker.vue`
+    - `packages/worker-flow/nodes/src/ui/_base/fields/components/VarSelect.vue`
+    - `packages/worker-flow/nodes/src/ui/_base/fields/components/VariableInput.vue`
+    - `packages/worker-flow/nodes/src/ui/_base/schema/FieldRenderer.vue`
+    - `packages/worker-flow/nodes/src/definitions/end/Panel.vue`
 13. 新增测试：
-    - `packages/worker-flow/forms/src/__tests__/panel-host-rules.dom.test.ts`，验证 `VarPicker` 通过 `PanelHost.rules` 解析上游变量。
+    - `packages/worker-flow/nodes/src/ui/_base/__tests__/panel-host-rules.dom.test.ts`，验证 `VarPicker` 通过 `PanelHost.rules` 解析上游变量。
     - `packages/worker-flow/core/src/domain/__tests__/rules-explicit-integration.test.ts` 新增 `createVariableResolver` 显式 rules 用例。
 14. 保留 `bindNodeRules` 作为少数未迁移调用点（如 core 既有测试）的兼容回退。
 
