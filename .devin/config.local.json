@@ -22,7 +22,9 @@
       "Exec(xargs wc)",
       "Exec(ls)",
       "Exec(cp)",
-      "Exec(xargs grep)"
+      "Exec(xargs grep)",
+      "Exec(mkdir)",
+      "Exec(mv)"
     ]
   }
 }
