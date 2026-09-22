@@ -8,6 +8,7 @@ import {
   ElFormItem,
   ElInput,
   ElMessage,
+  ElSpace,
 } from 'element-plus'
 import PanelInputVarTypeSelect from './InputVarTypeSelect.vue'
 import { InputVarType } from '@mg/worker-flow-core/types/workflow'
@@ -89,15 +90,12 @@ function confirm() {
     :title="editing === 'add' ? '添加变量' : '编辑变量'"
     width="460px"
     append-to-body
-    :modal="false"
-    draggable
-    :show-close="false"
     :close-on-click-modal="false"
     class="wf-layer-dialog"
     @update:model-value="close"
     @closed="close"
   >
-    <ElForm class="panel-input-var-dialog__form" label-position="top" @submit.prevent>
+    <ElForm label-position="top" @submit.prevent>
       <ElFormItem label="类型">
         <PanelInputVarTypeSelect v-model="draft.type" />
       </ElFormItem>
@@ -122,8 +120,10 @@ function confirm() {
       </ElFormItem>
     </ElForm>
     <template #footer>
-      <ElButton @click="close">取消</ElButton>
-      <ElButton type="primary" @click="confirm">确定</ElButton>
+      <ElSpace>
+        <ElButton @click="close">取消</ElButton>
+        <ElButton type="primary" @click="confirm">确定</ElButton>
+      </ElSpace>
     </template>
   </ElDialog>
 </template>

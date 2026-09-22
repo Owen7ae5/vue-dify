@@ -1,12 +1,20 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { ElButton } from 'element-plus'
 import { Variable, Pencil, Trash2, GripVertical } from '@lucide/vue'
 import InputVarTypeIcon from '../../icons/InputVarTypeIcon.vue'
 import type { InputVar } from '@mg/worker-flow-core/types/workflow'
+import { BetterCard } from '@mg/components'
 
-defineProps<{
+const props = defineProps<{
   item: InputVar
+  /** 预览。编辑态（缺省）开放拖拽、编辑、删除与悬停换操作。 */
   readonly?: boolean
+  /**
+   * 卡片悬停阴影。缺省时编辑态开启、预览态关闭。
+   * 预览态可传 true 手动打开；编辑态悬停与操作始终开启。
+   */
+  hoverable?: boolean
   showLegacyBadge?: boolean
 }>()
 
@@ -16,45 +24,53 @@ defineEmits<{
 }>()
 
 defineOptions({ name: 'PanelInputVarItem' })
+
+const preview = computed(() => !!props.readonly)
+const hoverEnabled = computed(() => !preview.value || !!props.hoverable)
 </script>
 
 <template>
-  <div class="panel-input-var-item" :class="{ 'is-readonly': readonly }">
-    <ElButton
-      role="button"
-      tag="div"
-      text
-      link
-      size="small"
-      v-if="!readonly"
-      class="panel-input-var-item__drag"
-      aria-label="拖拽排序"
-    >
-      <GripVertical :size="14" />
-    </ElButton>
-    <div class="panel-input-var-item__name">
-      <Variable :size="14" class="panel-input-var-item__icon" />
-      <span class="panel-input-var-item__variable" :title="item.variable">{{ item.variable }}</span>
-      <template v-if="item.label">
-        <span class="panel-input-var-item__dot">·</span>
-        <span class="panel-input-var-item__label" :title="String(item.label)">{{
-          item.label
+  <BetterCard
+    data-variable-item
+    size="small"
+    bordered
+    :shadow="hoverEnabled ? 'hover' : 'never'"
+    :embedded="!props.hoverable && preview"
+    :content-style="{ padding: '0 10px' }"
+  >
+    <div class="panel-input-var-item" :class="{ 'is-readonly': preview }">
+      <ElButton
+        v-if="!preview"
+        role="button"
+        tag="div"
+        text
+        link
+        size="small"
+        class="panel-input-var-item__drag"
+        aria-label="拖拽排序"
+      >
+        <GripVertical :size="14" />
+      </ElButton>
+      <div class="panel-input-var-item__name">
+        <Variable :size="14" class="panel-input-var-item__icon" />
+        <span class="panel-input-var-item__variable" :title="item.variable">{{
+          item.variable
         }}</span>
-      </template>
-      <span v-if="showLegacyBadge" class="panel-input-var-item__legacy">LEGACY</span>
-    </div>
-    <div class="panel-input-var-item__right">
-      <slot name="right">
-        <template v-if="readonly">
-          <span v-if="item.required" class="panel-input-var-item__required">必填</span>
-          <InputVarTypeIcon :type="item.type" class="panel-input-var-item__type" />
+        <template v-if="item.label">
+          <span class="panel-input-var-item__dot">·</span>
+          <span class="panel-input-var-item__label" :title="String(item.label)">{{
+            item.label
+          }}</span>
         </template>
-        <template v-else>
+        <span v-if="showLegacyBadge" class="panel-input-var-item__legacy">LEGACY</span>
+      </div>
+      <div class="panel-input-var-item__right">
+        <slot name="right">
           <span class="panel-input-var-item__meta">
             <span v-if="item.required" class="panel-input-var-item__required">必填</span>
             <InputVarTypeIcon :type="item.type" class="panel-input-var-item__type" />
           </span>
-          <span class="panel-input-var-item__actions">
+          <span v-if="!preview" class="panel-input-var-item__actions">
             <ElButton
               native-type="button"
               text
@@ -77,10 +93,10 @@ defineOptions({ name: 'PanelInputVarItem' })
               <Trash2 :size="14" />
             </ElButton>
           </span>
-        </template>
-      </slot>
+        </slot>
+      </div>
     </div>
-  </div>
+  </BetterCard>
 </template>
 
 <style scoped>
@@ -89,19 +105,10 @@ defineOptions({ name: 'PanelInputVarItem' })
   align-items: center;
   justify-content: space-between;
   height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  background: var(--el-fill-color-blank);
-  cursor: pointer;
 }
 
 .panel-input-var-item.is-readonly {
   cursor: default;
-}
-
-.panel-input-var-item:hover {
-  box-shadow: var(--el-box-shadow-lighter);
 }
 
 .panel-input-var-item__drag {

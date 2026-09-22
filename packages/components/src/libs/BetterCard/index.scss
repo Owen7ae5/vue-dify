@@ -2,7 +2,7 @@
   /* 颜色走主题，避免硬编码 */
   --better-card-border-color: var(--el-border-color-lighter);
   --better-card-bg: var(--el-bg-color);
-  --better-card-embedded-bg: var(--el-fill-color-lighter);
+  --better-card-embedded-bg: var(--el-fill-color-light);
   --better-card-action-bg: var(--el-fill-color-lighter);
   --better-card-title-color: var(--el-text-color-primary);
   --better-card-text-color: var(--el-text-color-regular);
@@ -70,6 +70,31 @@
 
   &--shadow-never {
     box-shadow: none;
+  }
+
+  &--scrollable {
+    > .better-card__header {
+      flex-shrink: 0;
+    }
+
+    .better-card__body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .better-card__content-scrollbar {
+      flex: 1 1 0;
+      min-height: 0;
+      height: 0;
+    }
+
+    .better-card__footer,
+    .better-card__action {
+      flex-shrink: 0;
+    }
   }
 
   &--embedded {

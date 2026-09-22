@@ -5,6 +5,8 @@ import type { InputVar } from '@mg/worker-flow-core/types/workflow'
 
 defineProps<{
   readonly?: boolean
+  /** 传给每一行。预览态默认无悬停，可手动打开；编辑态由行强制开启。 */
+  hoverable?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -38,6 +40,7 @@ function onRemove(index: number) {
           :key="element.variable"
           :item="element"
           :readonly="readonly"
+          :hoverable="hoverable"
           @edit="emit('edit', index)"
           @remove="onRemove(index)"
         />

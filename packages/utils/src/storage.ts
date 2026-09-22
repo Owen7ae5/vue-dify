@@ -1,5 +1,16 @@
 import localforage from 'localforage'
 
+/** JSON.parse only throws SyntaxError; malformed data is treated as missing. */
+function parseStoredJson(json: string): unknown {
+  try {
+    const parsed: unknown = JSON.parse(json)
+    return parsed
+  } catch (error: unknown) {
+    if (error instanceof SyntaxError) return null
+    throw error
+  }
+}
+
 /** The storage type */
 export type StorageType = 'local' | 'session'
 
@@ -26,11 +37,7 @@ export function createStorage<T extends object>(type: StorageType, storagePrefix
     get<K extends keyof T>(key: K): T[K] | null {
       const json = stg.getItem(`${storagePrefix}${key as string}`)
       if (json) {
-        let storageData: T[K] | null = null
-
-        try {
-          storageData = JSON.parse(json)
-        } catch {}
+        const storageData = parseStoredJson(json)
 
         // storageData may be `false` if it is boolean type
         if (storageData !== null) {
@@ -58,16 +65,16 @@ type LocalForage<T extends object> = Omit<
 > & {
   getItem<K extends keyof T>(
     key: K,
-    callback?: (err: any, value: T[K] | null) => void,
+    callback?: (err: unknown, value: T[K] | null) => void,
   ): Promise<T[K] | null>
 
   setItem<K extends keyof T>(
     key: K,
     value: T[K],
-    callback?: (err: any, value: T[K]) => void,
+    callback?: (err: unknown, value: T[K]) => void,
   ): Promise<T[K]>
 
-  removeItem(key: keyof T, callback?: (err: any) => void): Promise<void>
+  removeItem(key: keyof T, callback?: (err: unknown) => void): Promise<void>
 }
 
 type LocalforageDriver = 'local' | 'indexedDB' | 'webSQL'

@@ -96,6 +96,8 @@ const showHeader = computed(() =>
   ),
 )
 
+const showHeaderExtra = computed(() => hasHeaderExtraSlot.value || props.closable)
+
 const showBody = computed(() => hasContentSlot.value || hasFooterSlot.value || hasActionSlot.value)
 
 const isBodyCollapsed = computed(() => props.collapsible && isCollapsed.value)
@@ -145,6 +147,7 @@ const cardClass = computed(() => [
     'better-card--embedded': props.embedded,
     'better-card--collapsible': props.collapsible,
     'better-card--collapsed': isBodyCollapsed.value,
+    'better-card--scrollable': props.contentScrollable,
   },
 ])
 
@@ -218,6 +221,7 @@ defineExpose({
             </slot>
 
             <div
+              v-if="showHeaderExtra"
               class="better-card__header-extra"
               :class="{ 'better-card__header-extra--trigger': isTriggerArea('extra') }"
               @click="handleTriggerAreaClick('extra', $event)"
@@ -302,7 +306,7 @@ defineExpose({
           </div>
         </slot>
 
-        <div class="better-card__header-extra">
+        <div v-if="showHeaderExtra" class="better-card__header-extra">
           <slot name="header-extra" :collapsed="false" :toggle="toggleCollapse" />
 
           <button

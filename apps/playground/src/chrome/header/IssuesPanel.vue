@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ListChecksIcon, XIcon } from '@lucide/vue'
+import { ListChecksIcon } from '@lucide/vue'
+import { BetterCard } from '@mg/components'
 import ChecklistGroup from './ChecklistGroup.vue'
 import { useWorkflowTheme, useWorkflowValidation } from '@mg/worker-flow-editor'
 import {
@@ -47,29 +48,30 @@ function onVisible(open: boolean) {
     width="auto"
     :popper-class="layerPopperClass(isDark)"
   >
-    <div v-if="issuesOpen" class="issues-panel" data-popover>
-      <header class="issues-panel__header">
+    <BetterCard
+      v-if="issuesOpen"
+      class="issues-panel"
+      data-popover
+      size="small"
+      bordered
+      shadow="always"
+      closable
+      :segmented="{ content: true }"
+      :header-style="{ padding: '12px 12px 8px' }"
+      :content-style="{ padding: '8px 12px 12px' }"
+      @close="close"
+    >
+      <template #header>
         <div class="issues-panel__titles">
           <strong class="issues-panel__title">检查清单({{ groupCount }})</strong>
           <p v-if="groupCount" class="issues-panel__lead">发布前请解决以下问题</p>
         </div>
-        <ElButton
-          native-type="button"
-          text
-          circle
-          size="small"
-          class="issues-panel__close"
-          aria-label="关闭"
-          @click="close"
-        >
-          <XIcon :size="14" :stroke-width="2" aria-hidden="true" />
-        </ElButton>
-      </header>
+      </template>
       <div class="issues-panel__body">
         <p v-if="!groups.length" class="issues-panel__empty">没有发现问题</p>
         <ChecklistGroup v-for="group in groups" :key="group.key" :group="group" @close="close" />
       </div>
-    </div>
+    </BetterCard>
     <template #reference>
       <span data-issues-trigger>
         <ElTooltip content="检查" placement="bottom" :show-after="180">
@@ -102,16 +104,8 @@ function onVisible(open: boolean) {
 }
 
 .issues-panel {
-  display: flex;
-  flex-direction: column;
   width: var(--wf-panel-width);
   max-height: min(680px, calc(100vh - 32px));
-  overflow: hidden;
-  padding: 12px 0;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color);
-  border-radius: 12px;
-  box-shadow: var(--el-box-shadow);
 
   &__trigger {
     display: inline-flex;
@@ -125,15 +119,6 @@ function onVisible(open: boolean) {
       width: 16px;
       height: 16px;
     }
-  }
-
-  &__header {
-    display: flex;
-    flex-shrink: 0;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 0 12px 8px;
   }
 
   &__titles {
@@ -153,29 +138,9 @@ function onVisible(open: boolean) {
     line-height: 18px;
   }
 
-  &__close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--el-text-color-secondary);
-
-    &:hover {
-      background: var(--el-fill-color-darker);
-      color: var(--el-text-color-primary);
-    }
-  }
-
   &__body {
     min-height: 0;
-    padding: 0 12px;
+    max-height: min(600px, calc(100vh - 140px));
     overflow-y: auto;
     display: flex;
     flex-direction: column;

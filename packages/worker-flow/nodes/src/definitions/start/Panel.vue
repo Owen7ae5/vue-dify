@@ -70,6 +70,7 @@ function onConfirm(item: InputVar, target: number | 'add') {
           :key="item.variable"
           :item="item"
           readonly
+          hoverable
           :show-legacy-badge="item.variable === 'sys.files' && !isChat"
         >
           <template #right>

@@ -1,6 +1,5 @@
 ---
 description: Prefer any matching VueUse hook over hand-rolled browser or Vue utilities
-globs: **/*.{ts,vue}
 alwaysApply: true
 ---
 

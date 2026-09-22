@@ -3,6 +3,7 @@ import { DownloadIcon } from '@lucide/vue'
 import { ElButton } from 'element-plus'
 import { ContextMenu } from '../../menu'
 import { useWorkflowImageExport } from '@mg/worker-flow-editor/stores/image-export/index'
+import { BetterCard } from '@mg/components'
 import {
   IMAGE_EXPORT_SECTIONS,
   IMAGE_FORMATS,
@@ -36,27 +37,39 @@ function pick(format: ImageFormat, scope: ExportScope) {
     ignore="[data-operator-more-trigger]"
     @close="emit('close')"
   >
-    <div class="export-image-menu">
-      <div class="export-image-menu__head">
-        <DownloadIcon :size="16" :stroke-width="1.75" aria-hidden="true" />
-        <span>导出图片</span>
-      </div>
-      <template v-for="(section, index) in IMAGE_EXPORT_SECTIONS" :key="section.scope">
-        <div v-if="index > 0" class="export-image-menu__sep" />
-        <div class="export-image-menu__label">{{ section.label }}</div>
-        <ElButton
-          v-for="format in IMAGE_FORMATS"
-          :key="`${section.scope}-${format}`"
-          native-type="button"
-          text
-          class="export-image-menu__item"
-          :disabled="exportingImage"
-          @click="pick(format, section.scope)"
-        >
-          {{ IMAGE_FORMAT_LABEL[format] }}
-        </ElButton>
+    <BetterCard
+      data-popover
+      data-context-menu
+      size="small"
+      bordered
+      shadow="always"
+      :segmented="{ content: true }"
+      :content-style="{ padding: '8px' }"
+    >
+      <template #header>
+        <div class="export-image-menu__head">
+          <DownloadIcon :size="16" :stroke-width="1.75" aria-hidden="true" />
+          <span>导出图片</span>
+        </div>
       </template>
-    </div>
+      <div class="export-image-menu">
+        <template v-for="(section, index) in IMAGE_EXPORT_SECTIONS" :key="section.scope">
+          <div v-if="index > 0" class="export-image-menu__sep" />
+          <div class="export-image-menu__label">{{ section.label }}</div>
+          <ElButton
+            v-for="format in IMAGE_FORMATS"
+            :key="`${section.scope}-${format}`"
+            native-type="button"
+            text
+            class="export-image-menu__item"
+            :disabled="exportingImage"
+            @click="pick(format, section.scope)"
+          >
+            {{ IMAGE_FORMAT_LABEL[format] }}
+          </ElButton>
+        </template>
+      </div>
+    </BetterCard>
   </ContextMenu>
 </template>
 
@@ -81,8 +94,7 @@ function pick(format: ImageFormat, scope: ExportScope) {
   &__head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px 6px;
+    gap: 4px;
     color: var(--el-text-color-primary);
     font-size: 13px;
     line-height: 20px;

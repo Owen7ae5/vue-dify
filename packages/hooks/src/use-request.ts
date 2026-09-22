@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import type { Ref } from 'vue'
-import { createFlatRequest } from '@sa/axios'
+import { createFlatRequest } from '@mg/axios'
 import type {
   AxiosError,
   CreateAxiosDefaults,
@@ -9,7 +9,7 @@ import type {
   RequestInstanceCommon,
   RequestOption,
   ResponseType,
-} from '@sa/axios'
+} from '@mg/axios'
 import useLoading from './use-loading'
 
 export type HookRequestInstanceResponseSuccessData<ApiData> = {
@@ -29,15 +29,13 @@ export type HookRequestInstanceResponseData<ResponseData, ApiData> = {
   | HookRequestInstanceResponseFailData<ResponseData>
 )
 
-export interface HookRequestInstance<
-  ResponseData,
-  ApiData,
-  State extends Record<string, unknown>,
-> extends RequestInstanceCommon<State> {
-  <T extends ApiData = ApiData, R extends ResponseType = 'json'>(
-    config: CustomAxiosRequestConfig,
-  ): HookRequestInstanceResponseData<ResponseData, MappedType<R, T>>
-}
+export type HookRequestInstance<ResponseData, ApiData, State extends Record<string, unknown>> = (<
+  T extends ApiData = ApiData,
+  R extends ResponseType = 'json',
+>(
+  config: CustomAxiosRequestConfig,
+) => HookRequestInstanceResponseData<ResponseData, MappedType<R, T>>) &
+  RequestInstanceCommon<State>
 
 /**
  * create a hook request instance
@@ -66,7 +64,7 @@ export default function createHookRequest<
 
     startLoading()
 
-    request(config).then((res) => {
+    void request(config).then((res) => {
       if (res.data) {
         data.value = res.data as MappedType<R, T>
       } else {

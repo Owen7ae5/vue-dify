@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ElPopover } from 'element-plus'
+import { BetterCard } from '@mg/components'
 import { Check, ChevronsUpDown } from '@lucide/vue'
 import type { PanelTypeOption } from './types'
 
@@ -51,7 +52,13 @@ function pick(value: string) {
         <ChevronsUpDown v-if="!readonly" :size="12" class="panel-type-selector__chevron" />
       </div>
     </template>
-    <div class="panel-type-selector__menu">
+    <BetterCard
+      class="panel-type-selector__menu"
+      size="small"
+      bordered
+      shadow="always"
+      :content-style="{ padding: '4px' }"
+    >
       <div
         v-for="item in options"
         :key="item.value"
@@ -62,7 +69,7 @@ function pick(value: string) {
         <span>{{ item.label }}</span>
         <Check v-if="showChecked && item.value === modelValue" :size="16" />
       </div>
-    </div>
+    </BetterCard>
   </ElPopover>
 </template>
 
@@ -108,7 +115,10 @@ function pick(value: string) {
 
 <style>
 .panel-type-selector-popper.el-popover {
-  padding: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
 }
 
 .panel-type-selector-popper .panel-type-selector__menu {

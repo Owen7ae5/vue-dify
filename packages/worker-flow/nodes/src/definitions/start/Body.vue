@@ -4,7 +4,7 @@ import { Variable } from '@lucide/vue'
 import { InputVarTypeIcon } from '@mg/worker-flow-nodes/ui/_base/icons'
 import { useNodeView } from '@mg/worker-flow-nodes/ui/bodies/index'
 import { BlockEnum } from '@mg/worker-flow-core/types/workflow'
-
+import { BetterCard } from '@mg/components'
 defineOptions({ name: 'StartNodeBody' })
 
 const { data } = useNodeView(BlockEnum.Start)
@@ -15,16 +15,24 @@ const vars = computed(() => data.value.variables ?? [])
 
 <template>
   <div v-if="vars.length" class="start-body">
-    <div v-for="item in vars" :key="item.variable" class="start-body__row">
-      <div class="start-body__name">
-        <Variable :size="14" class="start-body__icon" />
-        <span class="start-body__var">{{ item.variable }}</span>
+    <BetterCard
+      v-for="item in vars"
+      :key="item.variable"
+      size="small"
+      embedded
+      :content-style="{ padding: '0 10px' }"
+    >
+      <div class="start-body__row">
+        <div class="start-body__name">
+          <Variable :size="14" class="start-body__icon" />
+          <span class="start-body__var">{{ item.variable }}</span>
+        </div>
+        <div class="start-body__meta">
+          <span v-if="item.required" class="start-body__required">必填</span>
+          <InputVarTypeIcon :type="item.type" class="start-body__type" />
+        </div>
       </div>
-      <div class="start-body__meta">
-        <span v-if="item.required" class="start-body__required">必填</span>
-        <InputVarTypeIcon :type="item.type" class="start-body__type" />
-      </div>
-    </div>
+    </BetterCard>
   </div>
 </template>
 
@@ -35,15 +43,11 @@ const vars = computed(() => data.value.variables ?? [])
   gap: 4px;
   margin-top: 10px;
 }
-
 .start-body__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 24px;
-  padding: 0 4px 0 8px;
-  border-radius: 6px;
-  background: var(--el-fill-color-light);
+  height: 32px;
 }
 
 .start-body__name {

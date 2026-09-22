@@ -195,7 +195,7 @@ function onNavKeydown(event: KeyboardEvent) {
   const nav = event.currentTarget
   if (!(nav instanceof HTMLElement)) return
 
-  const tabs = [...nav.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])')]
+  const tabs = Array.from(nav.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])'))
   if (!tabs.length) return
 
   const current = document.activeElement
@@ -210,8 +210,8 @@ function onNavKeydown(event: KeyboardEvent) {
   if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length
   if (event.key === 'Home') next = 0
   if (event.key === 'End') next = tabs.length - 1
-  const nextTab = tabs[next]
-  if (next === index) return
+  const nextTab = tabs.at(next)
+  if (nextTab == null || next === index) return
 
   event.preventDefault()
   nextTab.click()

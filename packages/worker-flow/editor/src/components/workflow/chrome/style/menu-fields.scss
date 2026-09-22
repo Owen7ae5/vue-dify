@@ -4,12 +4,7 @@
   flex-direction: column;
   min-width: 188px;
   max-height: calc(100vh - 16px);
-  padding: 6px;
   overflow-y: auto;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color);
-  border-radius: 10px;
-  box-shadow: var(--el-box-shadow);
 }
 
 @mixin item {

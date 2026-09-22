@@ -172,17 +172,6 @@ html.dark {
 }
 
 /******************** 组件样式 ********************/
-/* 弹窗/消息框/气泡框 - 圆角与标题字重 */
-.el-dialog,
-.el-message-box,
-.el-popover {
-  border-radius: var(--el-border-radius-base);
-
-  &__header {
-    color: var(--el-text-color-primary);
-    font-weight: var(--el-font-weight-bold);
-  }
-}
 
 /* 全局样式重置 */
 html,
@@ -247,4 +236,15 @@ a {
   &:hover {
     color: var(--el-color-primary-light-3);
   }
+}
+.el-message-box {
+  --el-messagebox-border-radius: var(--el-border-radius-base);
+}
+.el-popover {
+  --el-popover-border-radius: var(--el-border-radius-base);
+}
+.el-dialog__title,
+.el-message-box__title,
+.el-popover__title {
+  font-weight: var(--el-font-weight-bold);
 }

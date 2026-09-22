@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { ElButton } from 'element-plus'
 import ContextMenu from './ContextMenu.vue'
+import { BetterCard } from '@mg/components'
 import { chordLabel } from '@mg/worker-flow-editor/composables/hotkeys/index'
 import { useGraphActions } from '@mg/worker-flow-editor/composables/useGraphActions'
 import { nodeMenuEntries } from '@mg/worker-flow-core/domain/chrome'
@@ -102,30 +103,40 @@ function run(id: NodeMenuAction) {
     ignore="[data-node-more]"
     @close="close"
   >
-    <div class="node-context-menu">
-      <template v-for="entry in entries" :key="entry.id">
-        <div v-if="entry.type === 'sep'" class="node-context-menu__sep" />
-        <ElButton
-          v-else
-          native-type="button"
-          text
-          class="node-context-menu__item"
-          :class="{ 'node-context-menu__item--danger': entry.danger }"
-          :disabled="disabled(entry)"
-          @click="run(entry.id)"
-        >
-          {{ entry.label }}
-          <span
-            v-if="entry.switch"
-            class="node-context-menu__switch"
-            :class="{ 'node-context-menu__switch--on': showAuthor }"
-          />
-          <span v-else-if="shortcut(entry.id)" class="node-context-menu__kbd">{{
-            shortcut(entry.id)
-          }}</span>
-        </ElButton>
-      </template>
-    </div>
+    <BetterCard
+      data-popover
+      data-context-menu
+      size="small"
+      bordered
+      shadow="always"
+      :segmented="{ content: true }"
+      :content-style="{ padding: '8px' }"
+    >
+      <div class="node-context-menu">
+        <template v-for="entry in entries" :key="entry.id">
+          <div v-if="entry.type === 'sep'" class="node-context-menu__sep" />
+          <ElButton
+            v-else
+            native-type="button"
+            text
+            class="node-context-menu__item"
+            :class="{ 'node-context-menu__item--danger': entry.danger }"
+            :disabled="disabled(entry)"
+            @click="run(entry.id)"
+          >
+            {{ entry.label }}
+            <span
+              v-if="entry.switch"
+              class="node-context-menu__switch"
+              :class="{ 'node-context-menu__switch--on': showAuthor }"
+            />
+            <span v-else-if="shortcut(entry.id)" class="node-context-menu__kbd">{{
+              shortcut(entry.id)
+            }}</span>
+          </ElButton>
+        </template>
+      </div>
+    </BetterCard>
   </ContextMenu>
 </template>
 

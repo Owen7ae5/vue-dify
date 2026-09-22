@@ -5,6 +5,7 @@ import { CLICK_COMMAND, COMMAND_PRIORITY_LOW } from 'lexical'
 import { useLexicalComposer } from '../lexical/composer'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElButton, ElInput, ElPopover } from 'element-plus'
+import { BetterCard } from '@mg/components'
 import {
   layerPopperClass,
   popoverVisible,
@@ -151,69 +152,73 @@ const triggerRef = computed(() =>
     width="auto"
     :popper-class="layerPopperClass(chromeUi.isDark.value)"
   >
-    <div
+    <BetterCard
       v-if="store.linkAnchorElement"
       class="link-editor nodrag nopan nowheel"
       data-popover
+      size="small"
+      bordered
+      shadow="always"
+      :content-style="{ padding: '6px 8px' }"
       @mousedown.stop
     >
-      <template v-if="!store.linkOperatorShow">
-        <ElInput
-          v-model="draft"
-          class="link-editor__url"
-          size="small"
-          placeholder="https://"
-          autofocus
-          @keydown.enter.prevent.stop="save"
-          @keydown.escape.prevent.stop="cancel"
-        />
-        <ElButton native-type="button" text class="link-editor__ok" @click="save">确定</ElButton>
-      </template>
-      <template v-else>
-        <ElButton
-          native-type="button"
-          text
-          class="link-editor__action"
-          title="打开链接"
-          @click="openLink"
-        >
-          打开
-        </ElButton>
-        <span class="link-editor__url-text" :title="draft">{{ draft }}</span>
-        <ElButton
-          native-type="button"
-          text
-          class="link-editor__action"
-          title="编辑"
-          @click.stop="editLink"
-        >
-          编辑
-        </ElButton>
-        <ElButton
-          native-type="button"
-          text
-          class="link-editor__action"
-          title="取消链接"
-          @click="unlink"
-        >
-          取消链接
-        </ElButton>
-      </template>
-    </div>
+      <div class="link-editor__bar">
+        <template v-if="!store.linkOperatorShow">
+          <ElInput
+            v-model="draft"
+            class="link-editor__url"
+            size="small"
+            placeholder="https://"
+            autofocus
+            @keydown.enter.prevent.stop="save"
+            @keydown.escape.prevent.stop="cancel"
+          />
+          <ElButton native-type="button" text class="link-editor__ok" @click="save">确定</ElButton>
+        </template>
+        <template v-else>
+          <ElButton
+            native-type="button"
+            text
+            class="link-editor__action"
+            title="打开链接"
+            @click="openLink"
+          >
+            打开
+          </ElButton>
+          <span class="link-editor__url-text" :title="draft">{{ draft }}</span>
+          <ElButton
+            native-type="button"
+            text
+            class="link-editor__action"
+            title="编辑"
+            @click.stop="editLink"
+          >
+            编辑
+          </ElButton>
+          <ElButton
+            native-type="button"
+            text
+            class="link-editor__action"
+            title="取消链接"
+            @click="unlink"
+          >
+            取消链接
+          </ElButton>
+        </template>
+      </div>
+    </BetterCard>
   </ElPopover>
 </template>
 
 <style lang="scss" scoped>
 .link-editor {
+  max-width: min(360px, calc(100vw - 16px));
+}
+
+.link-editor__bar {
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: min(360px, calc(100vw - 16px));
-  padding: 6px 8px;
-  border: 1px solid var(--el-border-color);
-  border-radius: 10px;
-  background: var(--el-bg-color);
-  box-shadow: var(--el-box-shadow);
 }
 
 .link-editor__url {

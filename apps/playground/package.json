@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@lucide/vue": "^1.46.0",
+    "@mg/components": "workspace:*",
     "@mg/worker-flow-core": "workspace:*",
     "@mg/worker-flow-dsl": "workspace:*",
     "@mg/worker-flow-editor": "workspace:*",

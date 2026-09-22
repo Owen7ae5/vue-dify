@@ -14,15 +14,15 @@ export type ContentType =
   | 'application/x-www-form-urlencoded'
   | 'application/octet-stream'
 
-export type ResponseTransform<Input = any, Output = any> = (
+export type ResponseTransform<Input = unknown, Output = unknown> = (
   input: Input,
 ) => Output | Promise<Output>
 
-export interface RequestOption<
+export type RequestOption<
   ResponseData,
   ApiData = ResponseData,
   State extends Record<string, unknown> = Record<string, unknown>,
-> {
+> = {
   /**
    * The default state
    */
@@ -78,7 +78,7 @@ export interface RequestOption<
   onError: (error: AxiosError<ResponseData>) => void | Promise<void>
 }
 
-interface ResponseMap {
+type ResponseMap = {
   blob: Blob
   text: string
   arrayBuffer: ArrayBuffer
@@ -87,7 +87,7 @@ interface ResponseMap {
 }
 export type ResponseType = keyof ResponseMap | 'json'
 
-export type MappedType<R extends ResponseType, JsonType = any> = R extends keyof ResponseMap
+export type MappedType<R extends ResponseType, JsonType = unknown> = R extends keyof ResponseMap
   ? ResponseMap[R]
   : JsonType
 
@@ -98,7 +98,7 @@ export type CustomAxiosRequestConfig<R extends ResponseType = 'json'> = Omit<
   responseType?: R
 }
 
-export interface RequestInstanceCommon<State extends Record<string, unknown>> {
+export type RequestInstanceCommon<State extends Record<string, unknown>> = {
   /**
    * cancel all request
    *
@@ -110,14 +110,13 @@ export interface RequestInstanceCommon<State extends Record<string, unknown>> {
 }
 
 /** The request instance */
-export interface RequestInstance<
+export type RequestInstance<
   ApiData,
   State extends Record<string, unknown>,
-> extends RequestInstanceCommon<State> {
-  <T extends ApiData = ApiData, R extends ResponseType = 'json'>(
+> = RequestInstanceCommon<State> &
+  (<T extends ApiData = ApiData, R extends ResponseType = 'json'>(
     config: CustomAxiosRequestConfig<R>,
-  ): Promise<MappedType<R, T>>
-}
+  ) => Promise<MappedType<R, T>>)
 
 export type FlatResponseSuccessData<ResponseData, ApiData> = {
   data: ApiData
@@ -134,12 +133,11 @@ export type FlatResponseFailData<ResponseData> = {
 export type FlatResponseData<ResponseData, ApiData> =
   FlatResponseSuccessData<ResponseData, ApiData> | FlatResponseFailData<ResponseData>
 
-export interface FlatRequestInstance<
+export type FlatRequestInstance<
   ResponseData,
   ApiData,
   State extends Record<string, unknown>,
-> extends RequestInstanceCommon<State> {
-  <T extends ApiData = ApiData, R extends ResponseType = 'json'>(
+> = RequestInstanceCommon<State> &
+  (<T extends ApiData = ApiData, R extends ResponseType = 'json'>(
     config: CustomAxiosRequestConfig<R>,
-  ): Promise<FlatResponseData<ResponseData, MappedType<R, T>>>
-}
+  ) => Promise<FlatResponseData<ResponseData, MappedType<R, T>>>)

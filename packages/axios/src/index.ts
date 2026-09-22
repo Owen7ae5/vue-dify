@@ -1,7 +1,7 @@
 import { create, AxiosError } from 'axios'
 import type { AxiosResponse, CreateAxiosDefaults, InternalAxiosRequestConfig } from 'axios'
 import axiosRetry from 'axios-retry'
-import { nanoid } from '@sa/utils'
+import { nanoid } from '@mg/utils'
 import { createAxiosConfig, createDefaultOptions, createRetryOptions } from './options'
 import { transformResponse } from './shared'
 import { BACKEND_ERROR_CODE, REQUEST_ID_KEY } from './constant'
@@ -47,23 +47,21 @@ function createCommonRequest<
       abortControllerMap.set(requestId, abortController)
     }
 
-    // handle config by hook
-    const handledConfig = opts.onRequest?.(config) || config
-
-    return handledConfig
+    return opts.onRequest(config)
   })
 
   instance.interceptors.response.use(
     async (response) => {
-      const responseType: ResponseType = (response.config?.responseType as ResponseType) || 'json'
+      const body = response as AxiosResponse<ResponseData>
+      const responseType = (body.config.responseType ?? 'json') as ResponseType
 
-      await transformResponse(response)
+      await transformResponse(body)
 
-      if (responseType !== 'json' || opts.isBackendSuccess(response)) {
-        return Promise.resolve(response)
+      if (responseType !== 'json' || opts.isBackendSuccess(body)) {
+        return Promise.resolve(body)
       }
 
-      const fail = await opts.onBackendFail(response, instance)
+      const fail = await opts.onBackendFail(body, instance)
       if (fail) {
         return fail
       }
@@ -71,9 +69,9 @@ function createCommonRequest<
       const backendError = new AxiosError<ResponseData>(
         'the backend request error',
         BACKEND_ERROR_CODE,
-        response.config,
-        response.request,
-        response,
+        body.config,
+        body.request,
+        body,
       )
 
       await opts.onError(backendError)
@@ -122,7 +120,7 @@ export function createRequest<ResponseData, ApiData, State extends Record<string
   >(config: CustomAxiosRequestConfig) {
     const response: AxiosResponse<ResponseData> = await instance(config)
 
-    const responseType = response.config?.responseType || 'json'
+    const responseType = response.config.responseType ?? 'json'
 
     if (responseType === 'json') {
       return opts.transform(response)
@@ -161,7 +159,7 @@ export function createFlatRequest<ResponseData, ApiData, State extends Record<st
     try {
       const response: AxiosResponse<ResponseData> = await instance(config)
 
-      const responseType = response.config?.responseType || 'json'
+      const responseType = response.config.responseType ?? 'json'
 
       if (responseType === 'json') {
         const data = await opts.transform(response)

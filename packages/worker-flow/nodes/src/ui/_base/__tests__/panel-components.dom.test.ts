@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { PanelField, PanelTypeSelector, EditorFrame } from '../panel'
-import { PanelVarList, PanelOutputVarList, PanelInputVarList } from '../variable'
+import { PanelVarList, PanelOutputVarList, PanelInputVarList, PanelInputVarItem } from '../variable'
 import { InputVarType } from '@mg/worker-flow-core/types/workflow'
 import type { CodeOutputSchema, InputVar } from '@mg/worker-flow-core/types/workflow'
 
@@ -163,6 +163,66 @@ describe('PanelInputVarList', () => {
     await row.trigger('mouseenter')
     await row.find('[aria-label="编辑"]').trigger('click')
     expect(wrapper.emitted('edit')?.at(-1)).toEqual([1])
+    wrapper.unmount()
+  })
+
+  it('预览列表默认无悬停、无编辑操作，可手动打开悬停', () => {
+    const preview = mount(PanelInputVarList, { props: { modelValue: items, readonly: true } })
+    expect(preview.find('[aria-label="编辑"]').exists()).toBe(false)
+    expect(preview.find('[aria-label="拖拽排序"]').exists()).toBe(false)
+    expect(preview.find('.better-card--shadow-hover').exists()).toBe(false)
+    expect(preview.find('.better-card--shadow-never').exists()).toBe(true)
+    preview.unmount()
+
+    const hoverable = mount(PanelInputVarList, {
+      props: { modelValue: items, readonly: true, hoverable: true },
+    })
+    expect(hoverable.find('[aria-label="编辑"]').exists()).toBe(false)
+    expect(hoverable.find('[aria-label="删除"]').exists()).toBe(false)
+    expect(hoverable.find('[aria-label="拖拽排序"]').exists()).toBe(false)
+    expect(hoverable.find('.better-card--shadow-hover').exists()).toBe(true)
+    hoverable.unmount()
+  })
+})
+
+describe('PanelInputVarItem', () => {
+  const item: InputVar = {
+    variable: 'query',
+    type: InputVarType.textInput,
+    label: '查询',
+    required: true,
+  }
+
+  it('编辑态开启拖拽、操作和悬停，忽略 hoverable 关闭', () => {
+    const wrapper = mount(PanelInputVarItem, { props: { item, hoverable: false } })
+    expect(wrapper.find('[aria-label="拖拽排序"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="编辑"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="删除"]').exists()).toBe(true)
+    expect(wrapper.find('.better-card--shadow-hover').exists()).toBe(true)
+    expect(wrapper.find('.panel-input-var-item.is-readonly').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('预览态默认关闭悬停，保留必填与类型', () => {
+    const wrapper = mount(PanelInputVarItem, { props: { item, readonly: true } })
+    expect(wrapper.find('[aria-label="编辑"]').exists()).toBe(false)
+    expect(wrapper.find('[aria-label="拖拽排序"]').exists()).toBe(false)
+    expect(wrapper.find('.better-card--shadow-never').exists()).toBe(true)
+    expect(wrapper.find('.better-card--embedded').exists()).toBe(true)
+    expect(wrapper.find('.panel-input-var-item__required').exists()).toBe(true)
+    expect(wrapper.find('.input-var-type-icon').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('预览态可以手动打开悬停，编辑操作保持关闭', () => {
+    const wrapper = mount(PanelInputVarItem, {
+      props: { item, readonly: true, hoverable: true },
+    })
+    expect(wrapper.find('.better-card--shadow-hover').exists()).toBe(true)
+    expect(wrapper.find('.panel-input-var-item.is-readonly').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="编辑"]').exists()).toBe(false)
+    expect(wrapper.find('[aria-label="删除"]').exists()).toBe(false)
+    expect(wrapper.find('[aria-label="拖拽排序"]').exists()).toBe(false)
     wrapper.unmount()
   })
 })

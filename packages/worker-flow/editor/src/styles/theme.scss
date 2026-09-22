@@ -24,16 +24,29 @@
   background: color-mix(in srgb, var(--el-text-color-primary) 38%, transparent);
 }
 
+:is(.el-popper.wf-layer-popper) {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  .better-card.better-card--medium {
+    --better-card-padding-block: 15px;
+    --better-card-padding-inline: 20px;
+  }
+}
+.better-card.better-card--medium {
+  --better-card-padding-block: 15px;
+  --better-card-padding-inline: 20px;
+}
 .wf-config-provider {
   display: contents;
 }
 
-:is(.wf-theme, .wf-layer-popper) .el-button + .el-button {
+:is(.wf-theme, .wf-layer-popper, .wf-layer-dialog) .el-button + .el-button {
   margin-left: 0 !important;
 }
 
 /* 表单控件：未聚焦时无边框 + 浅灰底，聚焦后恢复默认主色边框 */
-:is(.wf-theme, .wf-layer-dialog) {
+:is(.wf-theme, .wf-layer-dialog, .wf-layer-popper) {
   .el-input__wrapper,
   .el-textarea__inner,
   .el-select__wrapper {

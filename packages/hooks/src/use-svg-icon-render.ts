@@ -7,7 +7,7 @@ import type { Component } from 'vue'
  * @param SvgIcon Svg icon component
  */
 export default function useSvgIconRender(SvgIcon: Component) {
-  interface IconConfig {
+  type IconConfig = {
     /** Iconify icon name */
     icon?: string
     /** Local icon name */

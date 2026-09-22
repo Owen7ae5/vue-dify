@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import { ElButton, ElUpload, type UploadFile, type UploadInstance } from 'element-plus'
 import ContextMenu from './ContextMenu.vue'
+import { BetterCard } from '@mg/components'
 import { chordLabel } from '@mg/worker-flow-editor/composables/useWorkflowHotkeys'
 import { useGraphActions } from '@mg/worker-flow-editor/composables/useGraphActions'
 import { useWorkflowDsl } from '@mg/worker-flow-editor/composables/useWorkflowDsl'
@@ -70,40 +71,50 @@ function onImport(file: UploadFile) {
 
 <template>
   <ContextMenu :x="x" :y="y" @close="close">
-    <div class="pane-context-menu">
-      <ElButton native-type="button" text class="pane-context-menu__item" @click="addNode">
-        添加节点
-      </ElButton>
-      <ElButton native-type="button" text class="pane-context-menu__item" @click="addNote">
-        添加注释
-      </ElButton>
-      <div class="pane-context-menu__sep" />
-      <ElButton
-        native-type="button"
-        text
-        class="pane-context-menu__item"
-        :disabled="!canPaste"
-        @click="pasteHere"
-      >
-        粘贴到这里
-        <span class="pane-context-menu__kbd">{{ chordLabel('paste') }}</span>
-      </ElButton>
-      <div class="pane-context-menu__sep" />
-      <ElButton native-type="button" text class="pane-context-menu__item" @click="exportDsl">
-        导出 DSL
-      </ElButton>
-      <ElUpload
-        ref="uploadRef"
-        class="pane-context-menu__import"
-        action="#"
-        accept=".yml,.yaml"
-        :auto-upload="false"
-        :show-file-list="false"
-        :on-change="onImport"
-      >
-        <ElButton native-type="button" text class="pane-context-menu__item">导入应用</ElButton>
-      </ElUpload>
-    </div>
+    <BetterCard
+      data-popover
+      data-context-menu
+      size="small"
+      bordered
+      shadow="always"
+      :segmented="{ content: true }"
+      :content-style="{ padding: '8px' }"
+    >
+      <div class="pane-context-menu">
+        <ElButton native-type="button" text class="pane-context-menu__item" @click="addNode">
+          添加节点
+        </ElButton>
+        <ElButton native-type="button" text class="pane-context-menu__item" @click="addNote">
+          添加注释
+        </ElButton>
+        <div class="pane-context-menu__sep" />
+        <ElButton
+          native-type="button"
+          text
+          class="pane-context-menu__item"
+          :disabled="!canPaste"
+          @click="pasteHere"
+        >
+          粘贴到这里
+          <span class="pane-context-menu__kbd">{{ chordLabel('paste') }}</span>
+        </ElButton>
+        <div class="pane-context-menu__sep" />
+        <ElButton native-type="button" text class="pane-context-menu__item" @click="exportDsl">
+          导出 DSL
+        </ElButton>
+        <ElUpload
+          ref="uploadRef"
+          class="pane-context-menu__import"
+          action="#"
+          accept=".yml,.yaml"
+          :auto-upload="false"
+          :show-file-list="false"
+          :on-change="onImport"
+        >
+          <ElButton native-type="button" text class="pane-context-menu__item">导入应用</ElButton>
+        </ElUpload>
+      </div>
+    </BetterCard>
   </ContextMenu>
 </template>
 

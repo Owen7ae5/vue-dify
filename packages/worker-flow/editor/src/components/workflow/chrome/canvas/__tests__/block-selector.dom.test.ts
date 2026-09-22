@@ -125,6 +125,35 @@ describe('BlockSelector 接线', () => {
     wrapper.unmount()
   })
 
+  it('点在说明浮层上不会关掉选择器', async () => {
+    const canvas = useCanvasStore()
+    const actions = useGraphActions()
+    const start = useWorkflowStore().nodes.find((node) => node.data.type === BlockEnum.Start)
+    expect(start).toBeTruthy()
+
+    actions.openSelector(start!.id, 'source', { x: 80, y: 80 })
+    const wrapper = mountWith(BlockSelector, { attachTo: document.body })
+    await flushPromises()
+
+    const item = wrapper
+      .findAll('button.block-selector__item')
+      .find((button) => button.text().includes('LLM'))
+    expect(item).toBeTruthy()
+    await item!.trigger('mouseenter')
+    await flushLayer()
+
+    const tip = document.body.querySelector('.block-selector__tip')
+    expect(tip).toBeTruthy()
+    expect(tip!.closest('.block-selector')).toBeTruthy()
+    tip!.dispatchEvent(
+      new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }),
+    )
+    await flushLayer()
+
+    expect(canvas.selector.open).toBe(true)
+    wrapper.unmount()
+  })
+
   it('在选择器外 pointerdown 会关闭', async () => {
     const canvas = useCanvasStore()
     const actions = useGraphActions()

@@ -11,18 +11,19 @@ export function createDefaultOptions<
 >(options?: Partial<RequestOption<ResponseData, ApiData, State>>) {
   const opts: RequestOption<ResponseData, ApiData, State> = {
     defaultState: {} as State,
-    transform: async (response) => response.data as unknown as ApiData,
-    transformBackendResponse: async (response) => response.data as unknown as ApiData,
-    onRequest: async (config) => config,
+    transform: (response) => response.data as unknown as ApiData,
+    transformBackendResponse: (response) => response.data as unknown as ApiData,
+    onRequest: (config) => config,
     isBackendSuccess: (_response) => true,
-    onBackendFail: async () => {},
-    onError: async () => {},
+    onBackendFail: () => Promise.resolve(),
+    onError: () => undefined,
   }
 
-  if (options?.transform) {
-    opts.transform = options.transform
-  } else {
-    opts.transform = options?.transformBackendResponse || opts.transform
+  if (!options?.transform) {
+    // v2 alias; removed in v3. Callers may still pass only this field.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- supported until the v3 removal
+    const legacyTransform = options?.transformBackendResponse
+    if (legacyTransform) opts.transform = legacyTransform
   }
 
   Object.assign(opts, options)

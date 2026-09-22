@@ -60,8 +60,6 @@ const triggerRef = computed(() => {
     role="menu"
     :popper-class="layerPopperClass(theme.isDark)"
   >
-    <div data-popover data-context-menu>
-      <slot />
-    </div>
+    <slot />
   </ElPopover>
 </template>

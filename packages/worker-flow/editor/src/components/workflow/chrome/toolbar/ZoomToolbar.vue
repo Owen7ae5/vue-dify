@@ -4,6 +4,7 @@ import { useVueFlow } from '@vue-flow/core'
 import { CheckIcon, ScanIcon, ZoomInIcon, ZoomOutIcon } from '@lucide/vue'
 import { ElButton, ElCard, ElTooltip } from 'element-plus'
 import { ContextMenu } from '../menu'
+import { BetterCard } from '@mg/components'
 import { chordLabel, type ChordId } from '@mg/worker-flow-editor/composables/hotkeys/index'
 import type { PopoverBox } from '@mg/worker-flow-core/domain/chrome'
 import { useCanvasStore } from '@mg/worker-flow-editor/stores/canvas/index'
@@ -115,39 +116,51 @@ function toggleMiniMap() {
       ignore="[data-zoom-trigger]"
       @close="closeMenu"
     >
-      <div class="zoom-toolbar__menu">
-        <ElButton
-          v-for="preset in PRESETS"
-          :key="preset.value"
-          native-type="button"
-          text
-          class="zoom-toolbar__item"
-          @click="setZoom(preset.value)"
-        >
-          {{ preset.label }}
-          <span v-if="preset.chord" class="zoom-toolbar__kbd">{{ chordLabel(preset.chord) }}</span>
-        </ElButton>
-        <ElButton native-type="button" text class="zoom-toolbar__item" @click="fit">
-          <span class="zoom-toolbar__left">
-            <ScanIcon class="zoom-toolbar__ico" :stroke-width="1.75" aria-hidden="true" />
-            自适应视图
-          </span>
-          <span class="zoom-toolbar__kbd">{{ chordLabel('fitView') }}</span>
-        </ElButton>
-        <div class="zoom-toolbar__sep" />
-        <ElButton native-type="button" text class="zoom-toolbar__item" @click="toggleMiniMap">
-          <span class="zoom-toolbar__left">
-            <CheckIcon
-              v-if="canvas.showMiniMap"
-              class="zoom-toolbar__ico zoom-toolbar__ico--check"
-              :stroke-width="2.25"
-              aria-hidden="true"
-            />
-            <span v-else class="zoom-toolbar__ico" aria-hidden="true" />
-            小地图
-          </span>
-        </ElButton>
-      </div>
+      <BetterCard
+        data-popover
+        data-context-menu
+        size="small"
+        bordered
+        shadow="always"
+        :segmented="{ content: true }"
+        :content-style="{ padding: '8px' }"
+      >
+        <div class="zoom-toolbar__menu">
+          <ElButton
+            v-for="preset in PRESETS"
+            :key="preset.value"
+            native-type="button"
+            text
+            class="zoom-toolbar__item"
+            @click="setZoom(preset.value)"
+          >
+            {{ preset.label }}
+            <span v-if="preset.chord" class="zoom-toolbar__kbd">{{
+              chordLabel(preset.chord)
+            }}</span>
+          </ElButton>
+          <ElButton native-type="button" text class="zoom-toolbar__item" @click="fit">
+            <span class="zoom-toolbar__left">
+              <ScanIcon class="zoom-toolbar__ico" :stroke-width="1.75" aria-hidden="true" />
+              自适应视图
+            </span>
+            <span class="zoom-toolbar__kbd">{{ chordLabel('fitView') }}</span>
+          </ElButton>
+          <div class="zoom-toolbar__sep" />
+          <ElButton native-type="button" text class="zoom-toolbar__item" @click="toggleMiniMap">
+            <span class="zoom-toolbar__left">
+              <CheckIcon
+                v-if="canvas.showMiniMap"
+                class="zoom-toolbar__ico zoom-toolbar__ico--check"
+                :stroke-width="2.25"
+                aria-hidden="true"
+              />
+              <span v-else class="zoom-toolbar__ico" aria-hidden="true" />
+              小地图
+            </span>
+          </ElButton>
+        </div>
+      </BetterCard>
     </ContextMenu>
   </div>
 </template>

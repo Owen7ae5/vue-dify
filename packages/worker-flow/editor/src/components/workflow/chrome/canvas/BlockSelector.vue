@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { SearchIcon } from '@lucide/vue'
-import { ElButton, ElInput, ElSpace, ElPopover, type InputInstance } from 'element-plus'
+import {
+  ElButton,
+  ElInput,
+  ElSpace,
+  ElPopover,
+  type InputInstance,
+  type Measurable,
+} from 'element-plus'
 import { BlockIcon } from '@mg/worker-flow-nodes/ui/index'
 import { useGraphActions } from '@mg/worker-flow-editor/composables/useGraphActions'
 import {
@@ -11,6 +18,7 @@ import {
   groupPaletteMetas,
   selectorAllowed,
   selectorTitle,
+  type PaletteMeta,
 } from '@mg/worker-flow-core/domain/chrome'
 import {
   layerPopperClass,
@@ -24,6 +32,7 @@ import { useCanvasStore } from '@mg/worker-flow-editor/stores/canvas/index'
 import { useWorkflowMetaStore } from '@mg/worker-flow-editor/stores/workflow-meta/index'
 import { useThemeStore } from '@mg/worker-flow-editor/stores/theme/index'
 import type { BlockEnum } from '@mg/worker-flow-core/types/workflow'
+import { BetterCard } from '@mg/components'
 
 const props = withDefaults(
   defineProps<{
@@ -41,10 +50,13 @@ const meta = useWorkflowMetaStore()
 const actions = useGraphActions()
 const keyword = ref('')
 const searchRef = useTemplateRef<InputInstance>('searchRef')
+const tipItem = ref<PaletteMeta | null>(null)
+const tipVirtualRef = ref<Measurable | undefined>()
 
 watch(
   () => canvas.selector.open,
   async (open) => {
+    tipItem.value = null
     if (!open) return
     keyword.value = ''
     await nextTick()
@@ -74,6 +86,29 @@ const items = computed(() => {
 })
 
 const groups = computed(() => groupPaletteMetas(items.value))
+
+watch(items, (list) => {
+  if (!tipItem.value) return
+  if (!list.some((item) => item.type === tipItem.value?.type)) tipItem.value = null
+})
+
+function showTip(item: PaletteMeta, event: MouseEvent) {
+  const current = event.currentTarget
+  if (!(current instanceof HTMLElement)) return
+  tipItem.value = item
+  tipVirtualRef.value = current
+}
+
+function hideTip(event: MouseEvent) {
+  const next = event.relatedTarget
+  if (
+    next instanceof Element &&
+    (next.closest('.block-selector__tip') || next.closest('.block-selector__item'))
+  ) {
+    return
+  }
+  tipItem.value = null
+}
 
 function pick(type: BlockEnum, event: MouseEvent) {
   commitSelector(canvas.selector.mode, type, {
@@ -119,90 +154,109 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
     :show-after="0"
     trigger="click"
     width="auto"
+    :gpu-acceleration="false"
     :popper-class="layerPopperClass(theme.isDark)"
   >
-    <div v-if="canvas.selector.open" class="block-selector" data-popover>
-      <header class="block-selector__head">
-        <div class="block-selector__heading">{{ heading }}</div>
-        <ElInput
-          ref="searchRef"
-          v-model="keyword"
-          class="block-selector__search"
-          placeholder="搜索节点"
-        >
-          <template #prefix>
-            <SearchIcon :size="14" :stroke-width="2" aria-hidden="true" />
-          </template>
-        </ElInput>
-      </header>
+    <BetterCard
+      v-if="canvas.selector.open"
+      class="block-selector"
+      data-popover
+      size="small"
+      bordered
+      shadow="always"
+      :segmented="{ content: true }"
+      content-scrollable
+      :header-style="{ padding: '12px 12px 8px' }"
+      :content-style="{ padding: '8px' }"
+    >
+      <template #header>
+        <header class="block-selector__head">
+          <div class="block-selector__heading">{{ heading }}</div>
+          <ElInput
+            ref="searchRef"
+            v-model="keyword"
+            class="block-selector__search"
+            placeholder="搜索节点"
+          >
+            <template #prefix>
+              <SearchIcon :size="14" :stroke-width="2" aria-hidden="true" />
+            </template>
+          </ElInput>
+        </header>
+      </template>
+
       <div class="block-selector__list">
         <section v-for="group in groups" :key="group.group" class="block-selector__group">
           <h3 v-if="group.title" class="block-selector__group-title">{{ group.title }}</h3>
-          <ElPopover
+          <ElButton
             v-for="item in group.children"
             :key="item.type"
-            trigger="hover"
-            placement="right"
-            :show-arrow="false"
-            :offset="16"
-            transition="none"
-            :show-after="0"
-            :hide-after="0"
-            :teleported="teleported"
-            :persistent="false"
-            width="auto"
-            :popper-class="layerPopperClass(theme.isDark)"
+            native-type="button"
+            text
+            class="block-selector__item"
+            @mouseenter="showTip(item, $event)"
+            @mouseleave="hideTip"
+            @click.stop="pick(item.type, $event)"
           >
-            <template #reference>
-              <ElButton
-                native-type="button"
-                text
-                class="block-selector__item"
-                @click.stop="pick(item.type, $event)"
-              >
-                <ElSpace>
-                  <BlockIcon :type="item.type" />
-                  <strong class="block-selector__name">{{ item.title }}</strong>
-                </ElSpace>
-              </ElButton>
-            </template>
-            <div class="block-selector__tip" data-popover>
-              <ElSpace>
-                <BlockIcon :type="item.type" />
-                <strong class="block-selector__tip-title">{{ item.title }}</strong>
-              </ElSpace>
-              <p v-if="item.description" class="block-selector__tip-desc">{{ item.description }}</p>
-            </div>
-          </ElPopover>
+            <ElSpace>
+              <BlockIcon :type="item.type" />
+              <strong class="block-selector__name">{{ item.title }}</strong>
+            </ElSpace>
+          </ElButton>
         </section>
         <div v-if="!items.length" class="block-selector__empty">没有匹配的节点</div>
       </div>
-    </div>
+      <ElPopover
+        v-if="tipItem"
+        virtual-triggering
+        :virtual-ref="tipVirtualRef"
+        :visible="true"
+        placement="right"
+        :offset="0"
+        :show-arrow="false"
+        transition="none"
+        :teleported="false"
+        strategy="fixed"
+        :persistent="false"
+        width="auto"
+        :popper-class="layerPopperClass(theme.isDark)"
+      >
+        <BetterCard
+          class="block-selector__tip"
+          data-popover
+          size="small"
+          bordered
+          shadow="always"
+          :header-style="{ paddingBottom: '0' }"
+          :content-style="{ paddingTop: '0', paddingBottom: '0' }"
+          @mouseleave="hideTip"
+        >
+          <template #header>
+            <ElSpace>
+              <BlockIcon :type="tipItem.type" />
+              <strong class="block-selector__tip-title">{{ tipItem.title }}</strong>
+            </ElSpace>
+          </template>
+          <p v-if="tipItem.description" class="block-selector__tip-desc">
+            {{ tipItem.description }}
+          </p>
+        </BetterCard>
+      </ElPopover>
+    </BetterCard>
   </ElPopover>
 </template>
 
 <style lang="scss" scoped>
 .block-selector {
-  display: flex;
-  flex-direction: column;
-  width: 320px;
-  min-height: min(500px, calc(100vh - 24px));
-  max-height: min(500px, calc(100vh - 24px));
-  overflow: hidden;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color);
-  border-radius: 16px;
-  box-shadow: var(--el-box-shadow);
+  width: 300px;
+  height: min(500px, calc(100vh - 24px));
 
   &__head {
-    flex-shrink: 0;
-    padding: 12px 12px 8px;
-    border-bottom: 1px solid var(--el-border-color);
-    background: var(--el-bg-color);
+    flex: 1;
+    min-width: 0;
   }
 
   &__heading {
-    font-size: 13px;
     font-weight: 600;
     color: var(--el-text-color-primary);
   }
@@ -211,23 +265,9 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
     margin-top: 8px;
   }
 
-  &__list {
-    flex: 1;
-    overflow: auto;
-    padding: 8px;
-  }
-
-  &__group {
-    & + & {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--el-border-color);
-    }
-  }
-
   &__group-title {
     padding: 0 8px;
-    font-size: 11px;
+    font-size: var(--el-font-size-small);
     font-weight: 600;
     color: var(--el-text-color-secondary);
     text-transform: uppercase;
@@ -240,8 +280,7 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
     width: 100%;
     padding: 6px 8px;
     border-radius: 8px;
-    font-size: 12px;
-    color: var(--el-text-color-primary);
+    font-size: var(--el-font-size-base);
 
     &:hover {
       background: var(--el-fill-color-light);
@@ -253,20 +292,16 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
   }
 
   &__tip {
-    width: 220px;
-    padding: 12px;
-    background: var(--el-bg-color);
-    border-radius: 12px;
+    width: 200px;
   }
 
   &__tip-title {
-    font-size: 13px;
+    font-size: var(--better-card-title-size);
     font-weight: 600;
   }
 
   &__tip-desc {
-    margin-top: 4px;
-    font-size: 11px;
+    font-size: var(--el-font-size-small);
     color: var(--el-text-color-secondary);
     line-height: 1.6;
   }
@@ -274,7 +309,7 @@ const popoverOffset = computed(() => canvas.selector.anchor?.offset ?? props.off
   &__empty {
     padding: 16px;
     text-align: center;
-    font-size: 12px;
+    font-size: var(--el-font-size-small);
     color: var(--el-text-color-secondary);
   }
 }

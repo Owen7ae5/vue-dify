@@ -3,7 +3,7 @@ import type { Ref, VNodeChild } from 'vue'
 import useBoolean from './use-boolean'
 import useLoading from './use-loading'
 
-export interface PaginationData<T> {
+export type PaginationData<T> = {
   data: T[]
   pageNum: number
   pageSize: number
@@ -18,7 +18,7 @@ type Transform<ResponseData, ApiData, Pagination extends boolean> = (
   response: ResponseData,
 ) => GetApiData<ApiData, Pagination>
 
-export type TableColumnCheckTitle = string | ((...args: any) => VNodeChild)
+export type TableColumnCheckTitle = string | ((...args: unknown[]) => VNodeChild)
 
 export type TableColumnCheck = {
   key: string
@@ -28,7 +28,7 @@ export type TableColumnCheck = {
   fixed: 'left' | 'right' | 'unFixed'
 }
 
-export interface UseTableOptions<ResponseData, ApiData, Column, Pagination extends boolean> {
+export type UseTableOptions<ResponseData, ApiData, Column, Pagination extends boolean> = {
   /**
    * api function to get table data
    */
@@ -120,7 +120,7 @@ export default function useTable<ResponseData, ApiData, Column, Pagination exten
   }
 
   if (immediate) {
-    getData()
+    void getData()
   }
 
   return {
