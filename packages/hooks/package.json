@@ -1,0 +1,18 @@
+{
+  "name": "@mg/hooks",
+  "version": "2.2.0",
+  "typesVersions": {
+    "*": {
+      "*": [
+        "./src/*"
+      ]
+    }
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mg/axios": "workspace:*",
+    "@mg/utils": "workspace:*"
+  }
+}

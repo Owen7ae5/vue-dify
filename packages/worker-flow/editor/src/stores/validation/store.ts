@@ -1,6 +1,6 @@
 import { computed, reactive, shallowRef } from 'vue'
 import { watchDebounced } from '@vueuse/core'
-import useContext from '@mg/worker-flow-editor/stores/use-context'
+import { useContext } from '@mg/hooks'
 import { type NodeRules } from '@mg/worker-flow-core/domain/node-rules'
 import {
   byCodeThenNode,

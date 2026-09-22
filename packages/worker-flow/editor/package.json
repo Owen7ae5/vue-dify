@@ -17,7 +17,11 @@
   "dependencies": {
     "@mg/worker-flow-core": "workspace:*",
     "@mg/worker-flow-dsl": "workspace:*",
-    "@mg/worker-flow-nodes": "workspace:*"
+    "@mg/worker-flow-nodes": "workspace:*",
+    "@mg/hooks": "workspace:*",
+    "@mg/utils": "workspace:*",
+    "@mg/axios": "workspace:*",
+    "@mg/components": "workspace:*"
   },
   "peerDependencies": {
     "@lucide/vue": "^1.46.0",

@@ -1,5 +1,5 @@
 import { computed, markRaw, reactive, shallowRef } from 'vue'
-import useContext from '@mg/worker-flow-editor/stores/use-context'
+import { useContext } from '@mg/hooks'
 import {
   classifyHistoryEvent,
   HistoryEvent,

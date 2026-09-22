@@ -1,5 +1,5 @@
 import { reactive, ref } from 'vue'
-import useContext from '@mg/worker-flow-editor/stores/use-context'
+import { useContext } from '@mg/hooks'
 import { AppMode } from '@mg/worker-flow-core/types/workflow'
 import type {
   WorkflowDependency,

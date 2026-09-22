@@ -73,9 +73,12 @@ function save() {
   <ElPopover
     v-bind="popoverVisible(open, onVisible)"
     placement="left-start"
-    :width="320"
+    :width="420"
     :teleported="teleported"
     trigger="click"
+    :hide-after="0"
+    :show-after="0"
+    :show-arrow="false"
   >
     <template #reference>
       <ElButton native-type="button" type="primary" class="variable-edit-popover__trigger">
@@ -83,13 +86,13 @@ function save() {
         {{ addLabel }}
       </ElButton>
     </template>
-    <ElForm class="variable-edit-popover" label-position="top" size="small" @submit.prevent="save">
+    <ElForm class="variable-edit-popover" label-position="top" @submit.prevent="save">
       <strong class="variable-edit-popover__title">{{ isEdit ? '编辑变量' : '添加变量' }}</strong>
       <ElFormItem label="名称">
         <ElInput v-model="name" placeholder="变量名" />
       </ElFormItem>
       <ElFormItem label="类型">
-        <ElSelect v-model="valueType">
+        <ElSelect v-model="valueType" :teleported="false">
           <ElOption
             v-for="option in types"
             :key="option.value"
@@ -120,11 +123,7 @@ function save() {
 <style lang="scss" scoped>
 .variable-edit-popover {
   display: grid;
-  gap: 8px;
-
-  &__trigger {
-    width: 100%;
-  }
+  gap: 16px;
 
   &__title {
     font-size: 14px;

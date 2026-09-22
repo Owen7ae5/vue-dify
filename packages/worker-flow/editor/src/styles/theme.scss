@@ -24,17 +24,6 @@
   background: color-mix(in srgb, var(--el-text-color-primary) 38%, transparent);
 }
 
-.wf-layer-popper {
-  padding: 0 !important;
-  min-width: unset !important;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.wf-layer-popper .el-popper__arrow {
-  display: none;
-}
 .wf-config-provider {
   display: contents;
 }

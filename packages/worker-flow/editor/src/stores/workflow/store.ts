@@ -1,5 +1,5 @@
 import { computed, markRaw, reactive, ref, shallowRef } from 'vue'
-import useContext from '@mg/worker-flow-editor/stores/use-context'
+import { useContext } from '@mg/hooks'
 import { DEFAULT_VIEWPORT } from '@mg/worker-flow-core/constants/workflow'
 import {
   canAddPrevTo,

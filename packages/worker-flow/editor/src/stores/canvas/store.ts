@@ -3,7 +3,7 @@
  * 面板目标在 `useUiStore`，图持久态在 `useWorkflowStore`。
  */
 import { reactive, ref, shallowRef } from 'vue'
-import useContext from '@mg/worker-flow-editor/stores/use-context'
+import { useContext } from '@mg/hooks'
 import {
   activeSelectorNodeId,
   isClickedNode as matchClickedNode,

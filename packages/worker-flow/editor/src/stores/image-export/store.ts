@@ -1,5 +1,5 @@
 import { computed, reactive, shallowRef, type ComputedRef } from 'vue'
-import useContext from '@mg/worker-flow-editor/stores/use-context'
+import { useContext } from '@mg/hooks'
 import type {
   ExportImageOptions,
   WorkflowImageExportApi,

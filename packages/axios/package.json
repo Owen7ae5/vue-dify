@@ -1,0 +1,23 @@
+{
+  "name": "@mg/axios",
+  "version": "2.2.0",
+  "typesVersions": {
+    "*": {
+      "*": [
+        "./src/*"
+      ]
+    }
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mg/utils": "workspace:*",
+    "axios": "1.20.0",
+    "axios-retry": "4.5.0",
+    "qs": "6.16.0"
+  },
+  "devDependencies": {
+    "@types/qs": "6.9.18"
+  }
+}

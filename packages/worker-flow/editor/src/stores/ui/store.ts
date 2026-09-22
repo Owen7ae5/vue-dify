@@ -4,7 +4,7 @@
  */
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { useTimeoutFn } from '@vueuse/core'
-import useContext from '@mg/worker-flow-editor/stores/use-context'
+import { useContext } from '@mg/hooks'
 import {
   DEFAULT_EDITOR_VIEWPORT,
   NODE_PANEL_MIN_WIDTH,

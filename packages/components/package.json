@@ -1,0 +1,30 @@
+{
+  "name": "@mg/components",
+  "version": "0.0.1",
+  "typesVersions": {
+    "*": {
+      "*": [
+        "./src/*"
+      ]
+    }
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.vue",
+      "./src/*.d.ts",
+      "./src/*/index.ts",
+      "./src/*/index.vue"
+    ]
+  },
+  "peerDependencies": {
+    "@element-plus/icons-vue": ">=2.3.2",
+    "element-plus": ">=2.14.0",
+    "vue": ">=3.5.0"
+  },
+  "dependencies": {
+    "@mg/utils": "workspace:*"
+  }
+}
