@@ -14,6 +14,7 @@ dist-ssr
 *.local
 coverage
 .pnpm-store
+.dify-src
 
 # 本项目锁定 pnpm，其他包管理器的 lockfile 不应入库
 package-lock.json
